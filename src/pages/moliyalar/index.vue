@@ -175,12 +175,20 @@
                   <option value="">Tanlang...</option>
                   <option v-for="m in mijozlar" :key="m.id" :value="m.id">{{ m.nomi }} ({{ fmtShort(m.balans) }})</option>
                 </select>
+                <!-- Mijoz to'lovi qarzidan oshmaydi (backend §26) -->
+                <div v-if="tolovMijoz" class="km-qarz" :class="{ yoq: mijozQarz <= 0 }">
+                  <span v-if="mijozQarz > 0">Qarz: <b>{{ fmtSum(mijozQarz) }} so'm</b></span>
+                  <span v-else>Mijozning qarzi yo'q — to'lov qabul qilib bo'lmaydi</span>
+                  <button v-if="mijozQarz > 0" type="button" class="km-qarz-b" :disabled="Number(addForm.summa) === mijozQarz" @click="addForm.summa = mijozQarz">Qarzni to'liq yopish</button>
+                </div>
               </div>
 
               <div class="km-row2">
                 <div class="km-field">
                   <label>Summa</label>
                   <NumberInput v-model="addForm.summa" v-maydon:summa="af" css-class="km-in" placeholder="0"/>
+                  <small v-if="tolovXato && mijozQarz > 0" class="km-fx">{{ tolovXato }}</small>
+                  <small v-else-if="tolovServerXato" class="km-fx">{{ tolovServerXato }}</small>
                 </div>
                 <div class="km-field">
                   <label>To'lov usuli</label>
@@ -205,11 +213,11 @@
                 <label>Izoh</label>
                 <input v-model="addForm.izoh" v-maydon:izoh="af" class="km-in" placeholder="Ixtiyoriy..."/>
               </div>
-              <div class="km-err" v-if="addErr">{{ addErr }}</div>
+              <div class="km-err" v-if="addErr && addErr !== tolovServerXato">{{ addErr }}</div>
             </div>
             <div class="km-ft">
               <button class="km-cancel" @click="addModal = false">Bekor qilish</button>
-              <button class="km-save" :class="addForm.tur" :disabled="saving || !addForm.summa" @click="saveAmal">
+              <button class="km-save" :class="addForm.tur" :disabled="saving || !addForm.summa || !!tolovXato" :title="tolovXato" @click="saveAmal">
                 <span v-if="saving" class="ks-spin-sm"/>
                 {{ saving ? 'Saqlanmoqda...' : (addForm.tur === 'kirim' ? 'Kirim qo\'shish' : 'Chiqim qo\'shish') }}
               </button>
@@ -230,7 +238,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useQidiruv } from '@/composables/useQidiruv'
@@ -298,6 +306,19 @@ function showToast(msg: string, type = 'ok') {
 }
 
 const katOptions = computed(() => KAT_ALL.filter(k => k.tur === addForm.tur))
+/* Mijoz to'lovi (kirim, mijoz_tolov) qarzdan oshmaydi — backend §26. Qarz = manfiy balans.
+   Tasdiq kutayotgan plastik to'lovlarni backend ayiradi: uning 400 xabari summa maydoni ostida o'zicha ko'rinadi. */
+const tolovMijoz = computed<any>(() => (addForm.tur === 'kirim' && addForm.kategoriya === 'mijoz_tolov' && addForm.mijoz_id
+  ? mijozlar.value.find(m => String(m.id) === String(addForm.mijoz_id)) || null : null))
+const mijozQarz = computed(() => (tolovMijoz.value ? Math.max(0, Math.round(-(Number(tolovMijoz.value.balans) || 0) * 100) / 100) : 0))
+const tolovXato = computed(() => {
+  if (!tolovMijoz.value) return ''
+  if (mijozQarz.value <= 0) return "Mijozning qarzi yo'q"
+  if (Number(addForm.summa) > mijozQarz.value) return `Qarzdan ko'p bo'lmaydi: ko'pi bilan ${fmtSum(mijozQarz.value)} so'm`
+  return ''
+})
+const tolovServerXato = ref('')
+watch(() => [addForm.summa, addForm.mijoz_id, addForm.kategoriya], () => { tolovServerXato.value = '' })
 
 const qd = useQidiruv<any>({
   matn: search, yuklanmoqda: loading,
@@ -338,8 +359,9 @@ function openAdd(tur: string) {
 }
 async function saveAmal() {
   if (saving.value) return
-  addErr.value = ''
+  addErr.value = ''; tolovServerXato.value = ''
   if (!af.tekshir()) return
+  if (tolovXato.value) return
   if (addForm.kategoriya === 'mijoz_tolov' && !addForm.mijoz_id) { addErr.value = 'Mijoz tanlanmagan'; return }
   saving.value = true
   try {
@@ -358,9 +380,12 @@ async function saveAmal() {
     sorov.yangila()
     addModal.value = false
     showToast(addForm.tur === 'kirim' ? 'Kirim qo\'shildi' : 'Chiqim qo\'shildi')
+    if (addForm.kategoriya === 'mijoz_tolov') loadMijozlar()   // balans o'zgardi — keyingi to'lovda yangi qarz ko'rinsin
     await load()
   } catch (e: any) {
     addErr.value = af.server(e)
+    // Mijoz to'lovida backend rad etsa (qarzdan ko'p, plastik tasdiq kutmoqda) — xabar summa ostida, o'zgarishsiz
+    if (tolovMijoz.value && e?.status === 400 && addErr.value) { tolovServerXato.value = addErr.value; loadMijozlar() }
   } finally {
     saving.value = false
   }
@@ -524,6 +549,13 @@ onMounted(() => { load(); loadMijozlar(); xarajatApi.kassalar().then((d: any) =>
 .km-in { height:38px; padding:0 11px; border:1.5px solid #e2e8f0; border-radius:9px; font-size:13.5px; color:#1e293b; outline:none; transition:.13s; box-sizing:border-box; }
 .km-in:focus { border-color:#8b5cf6; }
 .km-row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.km-qarz { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; font-size:12.5px; color:#374151; }
+.km-qarz b { color:#b45309; }
+.km-qarz.yoq { color:#dc2626; }
+.km-qarz-b { border:1px solid #d1d5db; background:#fff; color:#6d28d9; font:inherit; font-size:12px; font-weight:600; padding:4px 10px; border-radius:7px; cursor:pointer; white-space:nowrap; }
+.km-qarz-b:hover:not(:disabled) { background:#f5f3ff; border-color:#c4b5fd; }
+.km-qarz-b:disabled { opacity:.5; cursor:default; }
+.km-fx { display:block; margin-top:4px; font-size:12px; color:#dc2626; }
 .km-err { font-size:12px; color:#dc2626; background:#fef2f2; padding:8px 11px; border-radius:8px; }
 .km-ft { display:flex; align-items:center; justify-content:space-between; padding:13px 18px; border-top:1px solid #f1f5f9; background:#f8fafc; }
 .km-cancel { padding:8px 16px; border-radius:9px; border:1.5px solid #e2e8f0; background:#fff; font-size:13px; font-weight:600; color:#334155; cursor:pointer; }
