@@ -41,6 +41,8 @@ const sahifa = ref(1)
 const yuklanmoqda = ref(false)
 const xato = ref('')
 
+/* Tovar almashtirishda yozilgan yangi sotuv cheki (backend §36): izohi "Almashtirish:" bilan boshlanadi */
+const almashtirishmi = (r: any) => /^\s*almashtirish\s*:/i.test(String(r?.izoh || ''))
 const jami = computed(() => data.value?.jami || { soni: 0, summa: 0, naqd: 0, qarz: 0, dona: 0, uzoq: 0, mijozlar: 0, mashinalar: 0 })
 /* Agent sahifasida "Sklad" tanlansa backend ro'yxatda faqat skladni qaytaradi — agent tugmalari yo'qolmasligi
    uchun oxirgi agentlar ro'yxati saqlab turiladi; Sklad tugmasi esa doim alohida turadi. */
@@ -312,7 +314,7 @@ const IKON = {
               </td>
               <td class="mj">
                 <b>{{ r.mijoz_nomi || '—' }}</b>
-                <small>#{{ r.raqam }}<span v-if="r.oflayn" class="as-tag" title="Internetsiz qilingan, keyin yuborilgan">oflayn</span><span v-if="r.manba === 'web'" class="as-tag web" title="Xodim nomidan webdan kiritilgan (Sotuv qilish)">web</span><span v-if="r.holat === 'bekor'" class="as-tag bad" :title="r.bekor_sababi || ''">bekor</span><span v-else-if="r.takror" class="as-tag bad" title="Takror chek ehtimoli: shu mijozga, shu summaga 2 soat ichida yana chek bor">takror?</span></small>
+                <small>#{{ r.raqam }}<span v-if="r.oflayn" class="as-tag" title="Internetsiz qilingan, keyin yuborilgan">oflayn</span><span v-if="almashtirishmi(r)" class="as-tag alm" :title="r.izoh">almashtirish</span><span v-if="r.manba === 'web'" class="as-tag web" title="Xodim nomidan webdan kiritilgan (Sotuv qilish)">web</span><span v-if="r.holat === 'bekor'" class="as-tag bad" :title="r.bekor_sababi || ''">bekor</span><span v-else-if="r.takror" class="as-tag bad" title="Takror chek ehtimoli: shu mijozga, shu summaga 2 soat ichida yana chek bor">takror?</span></small>
               </td>
               <td class="ag"><span v-if="r.kanal === 'sklad'" class="as-sklad">Sklad · xodimsiz</span><template v-else>{{ r.agent_nomi || '—' }}</template></td>
               <td class="tv">
@@ -553,6 +555,7 @@ svg { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; s
 .as-t .qz { color:#b45309; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .as-tag { margin-left:6px; padding:0 5px; border-radius:5px; background:var(--hov); color:var(--mut); font-size:10.5px; font-weight:600; }
 .as-tag.web { background:var(--acc-soft); color:var(--acc); }
+.as-tag.alm { background:color-mix(in srgb, #0891b2 14%, transparent); color:#0e7490; }
 .as-joy { display:inline-block; padding:2px 7px; border-radius:6px; font-size:11.5px; font-weight:600; white-space:nowrap; }
 .as-joy.ok { color:#047857; background:color-mix(in srgb, #059669 10%, transparent); }
 .as-joy.bad { color:#b91c1c; background:color-mix(in srgb, #dc2626 10%, transparent); }
