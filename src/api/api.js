@@ -176,6 +176,8 @@ export const dashboardApi = {
 
 /* ── Mobil hisobotlar API (audit, sotmaslik, agent savdo, marshrut) ── */
 export const hisobotApi = {
+  /** Oy bo'yicha mijozlar faolligi (reyting): oy=YYYY-MM, min_zakaz, agent_id, holat=faol|nofaol, search, page */
+  mijozFaollik:        (params = {}) => request(`/hisobot/mijoz-faollik${qs(params)}`),
   agentlar:   ()             => request('/hisobot/agentlar'),
   audit:      (params = {}) => { const q = new URLSearchParams(params).toString(); return request(`/hisobot/audit${q ? '?' + q : ''}`) },
   sotmaslik:  (params = {}) => { const q = new URLSearchParams(params).toString(); return request(`/hisobot/sotmaslik${q ? '?' + q : ''}`) },
