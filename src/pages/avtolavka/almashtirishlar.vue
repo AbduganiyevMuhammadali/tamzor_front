@@ -2,8 +2,10 @@
 /* ALMASHTIRISHLAR JURNALI (backend §36) — faqat ko'rish. Almashtirish agent ilovasida qilinadi:
    mijoz tovarni qaytaradi, o'rniga boshqa tovar oladi; farq naqd yoki qarz orqali yopiladi.
      GET /avtolavka/almashtirishlar?dan&gacha&agent_id&mijoz_id&search&page&limit
-   §36 matni qo'lda bo'lmagani uchun javob maydonlari bir nechta ehtimoliy nom bilan o'qiladi (`ol`). */
-import { ref, reactive, onMounted } from 'vue'
+   Javob: { jami: { soni, qaytgan, yangi, farq }, rows: [savdo_almashtirish + qaytgan[], berilgan[]] }, sahifada 100 ta.
+   farq = yangi_summa − qaytgan_summa (musbat — mijoz qo'shimcha to'laydi); farq_usul: 'naqd' | 'balans'.
+   Backendda matnli qidiruv yo'q — qidiruv yuklangan sahifa ichida (mijoz, raqam, agent) ishlaydi. */
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 // @ts-ignore
 import { avtolavkaApi, agentApi } from '@/api/api'
@@ -21,7 +23,7 @@ const massiv = (d: any, ...k: string[]): any[] => (Array.isArray(d) ? d : (k.map
 const bugun = new Date(), oyBoshi = new Date(bugun.getFullYear(), bugun.getMonth(), 1)
 const f = reactive({ dan: kun(oyBoshi), gacha: kun(bugun), agent_id: route.query.agent ? String(route.query.agent) : '', mijoz_id: route.query.mijoz ? String(route.query.mijoz) : '', page: 1 })
 const search = ref(typeof route.query.q === 'string' ? route.query.q : '')
-const LIMIT = 50
+const LIMIT = 100
 const rows = ref<any[]>([])
 const jami = ref({ soni: 0, qaytgan: 0, berilgan: 0, farq: 0 })
 const agentlar = ref<any[]>([])
@@ -35,7 +37,7 @@ function qatorMap(r: any) {
   return {
     asl: r, id: ol(r, 'id'), raqam: String(ol(r, 'raqam') ?? '#' + ol(r, 'id')), sana: ol(r, 'sana', 'createdAt', 'vaqt'),
     agent: String(ol(r, 'agent.nomi', 'agent.fullname', 'agent_nomi') ?? '—'), mijoz: String(ol(r, 'mijoz.nomi', 'mijoz_nomi') ?? '—'),
-    aslChek: ol(r, 'asl_sotuv.raqam', 'sotuv.raqam', 'asl_chek.raqam', 'asl_raqam', 'asl_chek'), yangiChek: ol(r, 'yangi_sotuv.raqam', 'yangi_chek.raqam', 'yangi_raqam', 'yangi_chek'),
+    aslChek: ol(r, 'asl_sotuv.raqam', 'sotuv.raqam', 'asl_chek.raqam', 'asl_raqam', 'asl_chek'), yangiChek: ol(r, 'ariza_raqam', 'yangi_sotuv.raqam', 'yangi_chek.raqam', 'yangi_raqam', 'yangi_chek'),
     qaytgan, berilgan,
     // Farq: musbat — mijoz qo'shimcha to'laydi, manfiy — mijozga qaytariladi
     farq: farqXom !== undefined ? Number(farqXom) || 0 : berilgan - qaytgan,
@@ -50,18 +52,17 @@ function farqBelgi(r: any): { nom: string; sinf: string } | null {
 }
 
 const qd = useQidiruv<any>({
-  matn: search, yuklanmoqda,
+  matn: ref(''), yuklanmoqda,
   kalit: () => [f.dan, f.gacha, f.agent_id, f.mijoz_id, f.page],
   yukla: m => {
     xato.value = ''
     const p: Record<string, any> = Object.fromEntries(Object.entries({ ...f, limit: LIMIT }).filter(([, v]) => v !== '' && v != null))
-    if (m) p.search = m
     return avtolavkaApi.almashtirishlar(p)
   },
   qolla: d => {
     rows.value = massiv(d, 'data', 'rows').map(qatorMap)
     const j = d?.jami || {}
-    const q = Number(ol(j, 'qaytgan_summa', 'qaytgan', 'qaytarilgan_summa')), b = Number(ol(j, 'berilgan_summa', 'berilgan'))
+    const q = Number(ol(j, 'qaytgan', 'qaytgan_summa', 'qaytarilgan_summa')), b = Number(ol(j, 'yangi', 'berilgan_summa', 'berilgan', 'yangi_summa'))
     jami.value = {
       soni: Number(ol(j, 'soni')) || rows.value.length,
       qaytgan: Number.isFinite(q) ? q : rows.value.reduce((s, r) => s + r.qaytgan, 0),
@@ -72,6 +73,11 @@ const qd = useQidiruv<any>({
   xato: e => { xato.value = xatoMatn(e); rows.value = [] },
 })
 const yukla = () => qd.qayta()
+/* Qidiruv — yuklangan sahifa ichida */
+const korinadi = computed(() => {
+  const m = search.value.trim().toLowerCase()
+  return m ? rows.value.filter(r => [r.mijoz, r.raqam, r.agent, r.aslChek, r.yangiChek].some(x => String(x || '').toLowerCase().includes(m))) : rows.value
+})
 function filtr() {
   if (f.dan && f.gacha && f.dan > f.gacha) { xato.value = "Boshlanish sanasi tugash sanasidan keyin bo'lmasin"; return }
   f.page = 1; yukla()
@@ -83,7 +89,7 @@ const chekYol = (r: any, raqam: string) => { const g = new Date(r.sana || Date.n
 const t = reactive<{ ochiq: boolean; r: any; qaytgan: any[]; berilgan: any[]; yuklanmoqda: boolean; xato: string }>({ ochiq: false, r: null, qaytgan: [], berilgan: [], yuklanmoqda: false, xato: '' })
 const tovarMap = (q: any) => ({
   nomi: String(ol(q, 'tovar_nomi', 'nomi', 'tovar.nomi') ?? '—'), dona: Number(ol(q, 'dona', 'jami_dona', 'miqdor')) || 0,
-  narx: Number(ol(q, 'narx')) || 0, summa: Number(ol(q, 'summa')) || 0, yaroqsiz: !!ol(q, 'yaroqsiz', 'brak') || Number(ol(q, 'yaroqsiz_dona', 'brak_dona')) > 0,
+  narx: Number(ol(q, 'narx')) || 0, summa: Number(ol(q, 'summa')) || 0, yaroqsiz: q?.yaroqli === false || !!ol(q, 'yaroqsiz', 'brak') || Number(ol(q, 'yaroqsiz_dona', 'brak_dona')) > 0,
 })
 function tovarlarniOl(d: any) {
   t.qaytgan = massiv(d, 'qaytgan', 'qaytgan_tovarlar', 'qaytgan.qatorlar', 'qaytarilgan', 'qaytarish.qatorlar').map(tovarMap)
@@ -123,7 +129,7 @@ onMounted(() => {
     <div class="pl-fil">
       <input v-model="f.dan" type="date" :max="f.gacha || undefined" @change="filtr"/><span class="pl-mut">—</span><input v-model="f.gacha" type="date" :min="f.dan || undefined" @change="filtr"/>
       <select v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
-      <input v-model="search" class="al-q" maxlength="100" placeholder="Mijoz nomi yoki raqam" @input="f.page = 1" @keydown.enter="qd.darhol()"/>
+      <input v-model="search" class="al-q" maxlength="100" placeholder="Mijoz, agent yoki raqam" title="Yuklangan ro'yxat ichida qidiradi"/>
       <button v-if="f.mijoz_id" class="pl-btn sm" @click="f.mijoz_id = ''; filtr()">Mijoz filtri × </button>
     </div>
 
@@ -133,7 +139,7 @@ onMounted(() => {
       <table class="pl-tbl">
         <thead><tr><th>Raqam</th><th>Sana</th><th>Agent</th><th>Mijoz</th><th>Asl chek</th><th class="r">Qaytgan</th><th class="r">Berilgan</th><th class="r">Farq</th></tr></thead>
         <tbody>
-          <tr v-for="r in rows" :key="r.id" class="bos" title="Tafsilotni ochish" @click="och(r)">
+          <tr v-for="r in korinadi" :key="r.id" class="bos" title="Tafsilotni ochish" @click="och(r)">
             <td><b>{{ r.raqam }}</b></td>
             <td>{{ vaqt(r.sana) }}</td>
             <td>{{ r.agent }}</td>
@@ -149,6 +155,7 @@ onMounted(() => {
         </tbody>
         <tfoot v-if="rows.length"><tr><td colspan="5">Jami: {{ jami.soni }} ta</td><td class="r m">{{ fmt(jami.qaytgan) }}</td><td class="r m">{{ fmt(jami.berilgan) }}</td><td class="r m">{{ jami.farq > 0 ? '+' : '' }}{{ fmt(jami.farq) }}</td></tr></tfoot>
       </table>
+      <div v-if="rows.length && !korinadi.length" class="pl-bosh"><b>Qidiruv bo'yicha topilmadi</b>Shu sahifadagi {{ rows.length }} ta hujjat ichida "{{ search }}" yo'q.</div>
       <div v-if="!rows.length && !yuklanmoqda && !xato" class="pl-bosh"><b>Bu davrda almashtirish yo'q</b>Agent ilovada tovarni almashtirganda shu yerda chiqadi.</div>
       <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
     </div>

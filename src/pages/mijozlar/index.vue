@@ -114,7 +114,16 @@
           <option value="false">Nofaol</option>
         </select>
       </div>
-      <button class="mj-clear-btn" v-if="hasFilter" @click="clearFilters">
+      <div v-if="tgQollab" class="mj-fsel-wrap" :class="{ on: fTg }" title="Shu sahifadagi mijozlar ichida filtrlaydi">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+        <select class="mj-fsel" v-model="fTg">
+          <option value="">Telegram</option>
+          <option value="yoq">Ulanmaganlar</option>
+          <option value="faol">Ulanganlar</option>
+          <option value="bloklangan">Bloklaganlar</option>
+        </select>
+      </div>
+      <button class="mj-clear-btn" v-if="hasFilter || fTg" @click="clearFilters(); fTg = ''">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         Tozalash
       </button>
@@ -155,7 +164,10 @@
                 <button class="mj-add-btn mj-add-btn--sm" @click="hasFilter ? clearFilters() : openCreate()">{{ hasFilter ? 'Filtrlarni tozalash' : "+ Qo'shish" }}</button>
               </td>
             </tr>
-            <tr v-for="(m, i) in rows" :key="m.id" class="mj-tr" @click="openDetail(m)">
+            <tr v-if="rows.length && !tgRows.length">
+              <td colspan="9" class="mj-empty"><p>Bu sahifada Telegram filtri bo'yicha mijoz yo'q</p><button class="mj-add-btn mj-add-btn--sm" @click="fTg = ''">Filtrni olib tashlash</button></td>
+            </tr>
+            <tr v-for="(m, i) in tgRows" :key="m.id" class="mj-tr" @click="openDetail(m)">
               <td class="td-num">{{ (page - 1) * perPage + i + 1 }}</td>
               <td>
                 <div class="mj-name-cell">
@@ -199,6 +211,9 @@
               </td>
               <td>
                 <span class="mj-faol" :class="m.faol ? 'on' : 'off'"><i/>{{ m.faol ? 'Faol' : 'Nofaol' }}</span>
+                <span v-if="m.telegram === 'faol'" class="mj-tg ok" title="Telegram botga ulangan">Telegram: ulangan</span>
+                <span v-else-if="m.telegram === 'bloklangan'" class="mj-tg bad" title="Mijoz botni bloklagan — xabar yetmaydi">Telegram: bloklagan</span>
+                <span v-else-if="tgQollab" class="mj-tg yoq" title="Telegram botga ulanmagan">Telegram: —</span>
               </td>
               <td class="td-act" @click.stop>
                 <div class="mj-acts">
@@ -391,6 +406,7 @@
               <button class="mj-mtab" :class="{ 'mj-mtab--on': formTab === 'visit' }" @click="formTab = 'visit'">Tashrif & Lokatsiya</button>
               <button class="mj-mtab" :class="{ 'mj-mtab--on': formTab === 'qoldiq', 'mj-mtab--dot': form.boshlangich_yon !== 'yoq' }" @click="formTab = 'qoldiq'">Boshlang'ich qoldiq</button>
               <button v-if="editId" class="mj-mtab" :class="{ 'mj-mtab--on': formTab === 'skidka' }" @click="formTab = 'skidka'">Skidkalar</button>
+              <button v-if="editId" class="mj-mtab" :class="{ 'mj-mtab--on': formTab === 'telegram' }" @click="formTab = 'telegram'">Telegram</button>
             </div>
 
             <div class="mj-modal-body">
@@ -546,6 +562,8 @@
               <!-- TAB: Tashrif & Lokatsiya -->
               <!-- TAB: Skidkalar (backend §31) — o'zi saqlaydi, pastdagi "Saqlash"ga bog'liq emas -->
               <MijozSkidka v-if="editId && formTab === 'skidka'" :mijoz-id="editId"/>
+              <!-- TAB: Telegram (backend §34) — bog'lanishlar va oxirgi xabarlar -->
+              <MijozTelegram v-if="editId && formTab === 'telegram'" :mijoz-id="editId" :agent-id="form.agent_id"/>
 
               <div v-show="formTab === 'visit'" class="mj-visit-tab">
 
@@ -623,8 +641,8 @@
             <p class="mj-error" v-if="formError">{{ formError }}</p>
 
             <div class="mj-modal-foot">
-              <button class="mj-btn-cancel" @click="showModal = false">{{ formTab === 'skidka' ? 'Yopish' : 'Bekor qilish' }}</button>
-              <button v-if="formTab !== 'skidka'" class="mj-btn-save" @click="saveMijoz" :disabled="saving">
+              <button class="mj-btn-cancel" @click="showModal = false">{{ formTab === 'skidka' || formTab === 'telegram' ? 'Yopish' : 'Bekor qilish' }}</button>
+              <button v-if="formTab !== 'skidka' && formTab !== 'telegram'" class="mj-btn-save" @click="saveMijoz" :disabled="saving">
                 <span class="mj-spinner mj-spinner--sm" v-if="saving"/>
                 <span v-else>{{ editId ? 'Saqlash' : "Qo'shish" }}</span>
               </button>
@@ -643,6 +661,7 @@ import NumberInput from '@/components/NumberInput.vue'
 import { api } from '@/api/api'
 import BuyumKorish from '@/components/BuyumKorish.vue'
 import MijozSkidka from '@/components/MijozSkidka.vue'
+import MijozTelegram from '@/components/MijozTelegram.vue'
 import { agentApi } from '@/api/api'
 import { useForma } from '@/validation/useForma'
 import { tozala } from '@/validation/qoidalar'
@@ -662,6 +681,10 @@ const avRang = (id) => AV_RANG[(Number(id) || 0) % AV_RANG.length]
 const view       = ref('list')
 const rows       = ref([])
 const mapRows    = ref([])
+/* Telegram holati (backend §34): 'faol' | 'bloklangan' | null. Filtr frontendda — joriy sahifa ichida */
+const fTg        = ref('')
+const tgQollab   = computed(() => rows.value.some(r => r && 'telegram' in r))
+const tgRows     = computed(() => !fTg.value ? rows.value : rows.value.filter(r => (fTg.value === 'yoq' ? !r.telegram : r.telegram === fTg.value)))
 const total      = ref(0)
 const loading    = ref(false)
 const page       = ref(1)
@@ -1176,6 +1199,8 @@ onUnmounted(() => { if (leafletMap) { leafletMap.remove(); leafletMap = null } }
 .mj-qoldiq-nat.neg { background:#fef2f2; color:#991b1b; } .mj-qoldiq-nat.pos { background:#ecfdf5; color:#065f46; }
 .mj-qoldiq-joriy { font-size:12.5px; color:#475569; }
 .mj-qoldiq-joriy b.pos { color:#10b981; } .mj-qoldiq-joriy b.neg { color:#ef4444; } .mj-qoldiq-joriy b.zero { color:#64748b; }
+.mj-tg { display:block; margin-top:3px; font-size:11px; font-weight:600; white-space:nowrap; }
+.mj-tg.ok { color:#15803d; } .mj-tg.bad { color:#dc2626; } .mj-tg.yoq { color:var(--muted, #9ca3af); font-weight:400; }
 .mj-faol { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; }
 .mj-faol i { width:7px; height:7px; border-radius:50%; background:currentColor; }
 .mj-faol.on  { color:#16a34a; }

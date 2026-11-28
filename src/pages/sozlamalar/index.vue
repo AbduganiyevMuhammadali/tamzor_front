@@ -36,6 +36,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { key: 'inventar',    label: 'Inventar turi',              icon: 'clipboard', accent: '#7c3aed' },
       { key: 'bonus',       label: 'Bonuslar va chegirmalar',    icon: 'gift',      accent: '#7c3aed' },
       { key: 'yuk-imzo',    label: 'Yuk dalolatnomasi',          icon: 'clipboard', accent: '#7c3aed' },
+      { key: 'telegram',    label: 'Telegram bot',               icon: 'camera',    accent: '#7c3aed' },
     ],
   },
 ]
@@ -77,6 +78,7 @@ const PAGE_COMPONENTS: Record<string, ReturnType<typeof defineAsyncComponent>> =
   xavfsizlik:         defineAsyncComponent(() => import('./xavfsizlik/index.vue')),
   reyting:            defineAsyncComponent(() => import('./reyting/index.vue')),
   'yuk-imzo':         defineAsyncComponent(() => import('./yuk-imzo/index.vue')),
+  telegram:           defineAsyncComponent(() => import('./telegram/index.vue')),
 }
 
 const activeKey = ref('tovar')
