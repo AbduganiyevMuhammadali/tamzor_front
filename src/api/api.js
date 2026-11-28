@@ -468,6 +468,10 @@ export const avtolavkaApi = {
   /** Agent omborida hozir turgan tovar (qabul uchun kutilayotgan ro'yxat) */
   qoldiq:          (agent_id)    => request(`/avtolavka/qoldiq?agent_id=${agent_id}`),
   qabulCreate:     (body)        => request('/avtolavka/qabul', { method: 'POST', body: JSON.stringify(body) }),
+  /** Agentlardagi brak: parametrsiz — brakli agentlar; { agent_id } — shu agentdagi brak tovarlar */
+  brak:            (params = {}) => request(`/avtolavka/brak${qs(params)}`),
+  /** Agent brakini kompaniyaga qabul qilish: { agent_id, qatorlar?:[{tovar_id, dona}], izoh } — qatorlarsiz: hammasi */
+  brakQabul:       (body)        => request('/avtolavka/brak-qabul', { method: 'POST', body: JSON.stringify(body) }),
   /** Bugun yopilgan kunni qayta ochish — bir kunda yangi reys: { agent_id } */
   kunQaytaOch:     (body)        => request('/avtolavka/kun/qayta-och', { method: 'POST', body: JSON.stringify(body) }),
   /** Bir agent, bir kun: tovar + pul balansi, tafsilot bilan */

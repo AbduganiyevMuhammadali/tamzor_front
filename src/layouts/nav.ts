@@ -122,6 +122,7 @@ export const MODULLAR: Modul[] = [
       { yol: '/avtolavka', nom: 'Yuk berish va qabul', izoh: 'Agentga yuk berish, undagi qoldiq, kun oxirida qabul', ikon: IK.mashina, aniq: true, badge: { k: 'avtolavka.yuklanmagan', ton: 'ish', matn: 'yuk berilmagan' }, kalit: 'kochma savdo yuk berish qoldiq astatka ostatka vansell van sell won sell markaz' },
       { yol: '/avtolavka/sotuvlar', nom: 'Agent sotuvlari', izoh: 'Agentlar va skladdan sotilgan cheklar: naqd, qarz, joy', ikon: IK.chek, kalit: 'Van Sell agent sotuvlari chek savdo jurnal naqd qarz sklad' },
       { yol: '/avtolavka/qaytarishlar', nom: 'Qaytarishlar', izoh: 'Agent mijozdan qaytarib olgan tovarlar', ikon: IK.qaytar, kalit: 'qaytarish vozvrat brak yaroqsiz' },
+      { yol: '/avtolavka/brak', nom: 'Brak qabul', izoh: "Agentlardagi yaroqsiz tovarni kompaniya brak omboriga qabul qilish", ikon: IK.qaytar, kalit: 'brak qabul yaroqsiz agent braki brak ombori' },
       { yol: '/avtolavka/kochirish', nom: "Ko'chirishlar", izoh: 'Bir agentdagi tovarni boshqa agentga o\'tkazish', ikon: IK.almash, ruxsat: KOCHIRISH_KORISH, kalit: 'kochirish peremesheniya agentdan agentga otkazish qoldiq' },
       { yol: '/avtolavka/sotuv', nom: 'Sotuv qilish', izoh: 'Agent nomidan yoki skladdan webdan sotish', ikon: IK.savat, kalit: 'Van Sell sotish sotuv kiritish agent nomidan qolda web naqd qarz' },
     ] },

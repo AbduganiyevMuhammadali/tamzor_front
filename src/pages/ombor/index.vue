@@ -90,6 +90,7 @@
               @click="activeOmbor = o"
             >{{ o }}</button>
           </div>
+          <RouterLink v-if="/^Agent:.*\(brak\)\s*$/i.test(activeOmbor || '')" to="/avtolavka/brak" class="od-brak-link">Bu agent braki — brakni kompaniyaga qabul qilish ›</RouterLink>
 
           <div class="od-qoldiq-list">
             <div class="od-qoldiq-row" v-for="(q, i) in filteredQoldiqlar.slice(0, 8)" :key="i">
@@ -413,4 +414,6 @@ const navCards = [
 @media (max-width: 1100px) { .od-main-grid { grid-template-columns: 1fr; } .od-nav-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px)  { .od-kpi-grid { grid-template-columns: repeat(2, 1fr); } .od-nav-grid { grid-template-columns: 1fr 1fr; } .od-page { padding: 16px; } }
 .od-chip--brak { border-style:dashed; color:#b91c1c; }
+.od-brak-link { display:inline-block; margin:6px 0 2px; font-size:12.5px; font-weight:600; color:#b91c1c; text-decoration:none; }
+.od-brak-link:hover { text-decoration:underline; }
 </style>

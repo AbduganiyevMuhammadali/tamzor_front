@@ -289,6 +289,7 @@ function voqeaMatn(v: any) {
     case 'sotmaslik': return { t: v.mijoz, s: `Savdo bo'lmadi${v.sabab ? ' — ' + v.sabab : ''}` }
     case 'mijozda': return { t: v.mijoz, s: 'Agent hozir shu mijozda' }
     case 'tolov': return { t: v.mijoz, s: `Qarz to'lovi · ${fmtSum(v.summa)} so'm naqd` }
+    case 'brak_qabul': return { t: `Brak qabul · ${v.raqam || ''}`, s: `${fmtDona(v.dona)} kg brak kompaniya brak omboriga` }
     case 'qabul': return { t: `Qoldiq skladga · ${v.raqam}`, s: `${fmtDona(v.dona)} kg${v.brak ? ` · brak ${fmtDona(v.brak)}` : ''}${v.farq ? ` · farq ${fmtDona(v.farq)}` : ' · farqsiz'}` }
     case 'kun_ochildi': return { t: 'Kun qayta ochildi', s: `${(v.soni || 1) + 1}-reys — yana yuk berish, savdo va topshirish` }
     case 'kassa': return { t: 'Pul kassaga', s: `${fmtSum(v.summa)} so'm${v.kutilgan - v.summa > 0.5 ? ` · kamomad ${fmtSum(v.kutilgan - v.summa)}` : ' · to\'liq'}` }
