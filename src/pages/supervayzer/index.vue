@@ -98,7 +98,7 @@
             <span class="sv-dot" :class="agent.online?'sv-dot--on':'sv-dot--off'"/>
           </div>
           <div class="sv-card-info">
-            <div class="sv-card-name">{{ agent.fullname }}<RouterLink v-if="agent.diller" :to="`/dillerlar/${agent.id}`" class="sv-super sv-super--diller" title="Diller kartasini ochish" @click.stop>Diller{{ agent.diller_qarz ? ' · qarzi ' + fmtPul(agent.diller_qarz) : '' }}</RouterLink><span v-if="agent.narx_ozgartirish" class="sv-super sv-super--narx" title="Ilovada narxni o'zgartira oladi">Narx ✎</span><span v-if="agent.super_agent" class="sv-super" :title="`Super agent · ${boysunuvchilar(agent.id).length} ta agent biriktirilgan`">Super · {{ boysunuvchilar(agent.id).length }}</span></div>
+            <div class="sv-card-name">{{ agent.fullname }}<RouterLink v-if="agent.diller" :to="`/dillerlar/${agent.id}`" class="sv-super sv-super--diller" title="Diller kartasini ochish" @click.stop>Diller{{ agent.diller_qarz ? ' · qarzi ' + fmtPul(agent.diller_qarz) : '' }}</RouterLink><span v-if="agent.narx_ozgartirish" class="sv-super sv-super--narx" title="Ilovada narxni o'zgartira oladi">Narx ✎</span><span v-if="agent.mijoz_tahrir && !agent.diller" class="sv-super sv-super--mijoz" title="Ilovada mijozni tahrirlay oladi (telefon, manzil, lokatsiya)">Mijoz ✎</span><span v-if="agent.super_agent" class="sv-super" :title="`Super agent · ${boysunuvchilar(agent.id).length} ta agent biriktirilgan`">Super · {{ boysunuvchilar(agent.id).length }}</span></div>
             <div class="sv-card-meta">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               {{ agent.hudud || '—' }}<template v-if="agent.super_agent_nomi"> · {{ agent.super_agent_nomi }}</template>
@@ -816,6 +816,20 @@
                   </label>
                 </div>
 
+                <!-- Mijozni ilovada tahrirlash ruxsati (backend §27). Standart — o'chiq. Dillerga doim ruxsat — belgi ko'rsatilmaydi -->
+                <div v-if="mijozTahrirQollab && !form.diller" class="fm-field fm-field--full">
+                  <label class="fm-check-card" :class="{ 'fm-check-card--on': form.mijoz_tahrir }">
+                    <input type="checkbox" v-model="form.mijoz_tahrir" class="fm-check-input"/>
+                    <span class="fm-check-box">
+                      <svg v-if="form.mijoz_tahrir" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <span class="fm-check-txt">
+                      <b>Mijozni tahrirlash (telefon, manzil, lokatsiya)</b>
+                      <small>Yoqilmasa agent ilovada mijozni umuman o'zgartira olmaydi</small>
+                    </span>
+                  </label>
+                </div>
+
                 <!-- Super agent: agentlarni boshqaruvchi agent. Maydonlar faqat backend qo'llasa chiqadi -->
                 <template v-if="superQollab && !form.diller">
                   <div class="fm-field">
@@ -1151,6 +1165,7 @@ const vanTugma  = ref(false)
 const superQollab = ref(false)
 const narxQollab = ref(false)   // backend narx_ozgartirish maydonini qaytarsa (§20)
 const dillerQollab = ref(false) // backend diller maydonini qaytarsa (§24)
+const mijozTahrirQollab = ref(false) // backend mijoz_tahrir maydonini qaytarsa (§27)
 const filterDiller = ref('')
 // Agent puli: qo'lidagi naqd va kutilayotganlar — /kassalar/agentlar (eski backendda yo'q, shunda ko'rsatilmaydi)
 const pulAgent = ref(null)
@@ -1168,7 +1183,7 @@ function emptyForm() {
     territoriya_id:'', plan_summa:'', bonus_foiz:'', ish_boshlagan:'',
     tashrif_kunlari:[], boshlanish_manzil:'', transport:'',
     kredit_limit:'', max_chegirma:'', izoh:'',
-    mashina_raqam:'', radius_km:'', avtolavka:true, super_agent:false, super_agent_id:'', narx_ozgartirish:false, diller:false,
+    mashina_raqam:'', radius_km:'', avtolavka:true, super_agent:false, super_agent_id:'', narx_ozgartirish:false, mijoz_tahrir:false, diller:false,
     login:'', parol:''
   }
 }
@@ -1213,6 +1228,7 @@ function openEdit(agent) {
     super_agent:       !!agent.super_agent,
     super_agent_id:    agent.super_agent_id || '',
     narx_ozgartirish:  !!agent.narx_ozgartirish,
+    mijoz_tahrir:      !!agent.mijoz_tahrir,
     diller:            !!agent.diller,
     login:             agent.login || '',
     parol:             '',   // hech qachon to'ldirilmaydi — bo'sh qolsa o'zgarmaydi
@@ -1265,6 +1281,8 @@ async function saveAgent() {
     // Eski backend noma'lum maydonga 400 beradi — super agent maydonlari faqat qo'llansa yuboriladi
     if (!superQollab.value) { delete body.super_agent; delete body.super_agent_id }
     if (narxQollab.value) body.narx_ozgartirish = !!form.value.narx_ozgartirish; else delete body.narx_ozgartirish
+    // Mijozni tahrirlash ruxsati: dillerga yuborilmaydi (unga doim ruxsat), eski backendga ham
+    if (mijozTahrirQollab.value && !form.value.diller) body.mijoz_tahrir = !!form.value.mijoz_tahrir; else delete body.mijoz_tahrir
     if (dillerQollab.value) {
       body.diller = !!form.value.diller
       // Dillerga super agent va narx ruxsati tegishli emas
@@ -1338,6 +1356,7 @@ async function load() {
     // Super agent ma'lumoti statistikada bo'lmasa — spravochnikdan olinadi
     const spr = new Map((sprav.value.agentlar || []).map(a => [a.id, a]))
     narxQollab.value = rawAgents.some(a => a && 'narx_ozgartirish' in a)
+    mijozTahrirQollab.value = rawAgents.some(a => a && 'mijoz_tahrir' in a)
     dillerQollab.value = [...rawAgents, ...(sprav.value.agentlar || [])].some(a => a && 'diller' in a)
     const dq = new Map((sprav.value.agentlar || []).map(a => [a.id, a.diller]))
     rawAgents.forEach(a => { if (a.diller === undefined) a.diller = dq.get(a.id) })
@@ -1391,6 +1410,7 @@ function normalizeAgent(a) {
     super_agent_nomi:  a.super_agent_nomi || a.superAgent?.fullname || '',
     pul:               a.pul || null,
     narx_ozgartirish:  !!a.narx_ozgartirish,
+    mijoz_tahrir:      !!a.mijoz_tahrir,
     diller:            !!a.diller,
     diller_qarz:       a.diller_qarz == null ? null : Number(a.diller_qarz),
     plan_summa,
@@ -2086,6 +2106,7 @@ onUnmounted(() => { if (routeMap) routeMap.remove() })
 .sv-super { margin-left:6px; padding:1px 7px; border-radius:999px; background:#ede9fe; color:#6d28d9; font-size:10.5px; font-weight:700; vertical-align:middle; }
 .sv-super--diller { background:#dbeafe; color:#1d4ed8; text-decoration:none; }
 .sv-super--narx { background:#fef3c7; color:#92400e; }
+.sv-super--mijoz { background:#dcfce7; color:#166534; }
 .sv-chip--super { background:#ede9fe; color:#6d28d9; font-weight:700; }
 .sv-boysun { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; font-size:12.5px; color:#475569; }
 .sv-boysun-a { padding:3px 9px; border:1px solid #ddd6fe; border-radius:999px; background:#f5f3ff; color:#5b21b6; font-size:12px; cursor:pointer; }
