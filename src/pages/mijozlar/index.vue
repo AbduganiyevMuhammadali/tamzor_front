@@ -390,6 +390,7 @@
               <button class="mj-mtab" :class="{ 'mj-mtab--on': formTab === 'extra' }" @click="formTab = 'extra'">Yuridik</button>
               <button class="mj-mtab" :class="{ 'mj-mtab--on': formTab === 'visit' }" @click="formTab = 'visit'">Tashrif & Lokatsiya</button>
               <button class="mj-mtab" :class="{ 'mj-mtab--on': formTab === 'qoldiq', 'mj-mtab--dot': form.boshlangich_yon !== 'yoq' }" @click="formTab = 'qoldiq'">Boshlang'ich qoldiq</button>
+              <button v-if="editId" class="mj-mtab" :class="{ 'mj-mtab--on': formTab === 'skidka' }" @click="formTab = 'skidka'">Skidkalar</button>
             </div>
 
             <div class="mj-modal-body">
@@ -543,6 +544,9 @@
               </div>
 
               <!-- TAB: Tashrif & Lokatsiya -->
+              <!-- TAB: Skidkalar (backend §31) — o'zi saqlaydi, pastdagi "Saqlash"ga bog'liq emas -->
+              <MijozSkidka v-if="editId && formTab === 'skidka'" :mijoz-id="editId"/>
+
               <div v-show="formTab === 'visit'" class="mj-visit-tab">
 
                 <!-- Tashrif qismi -->
@@ -619,8 +623,8 @@
             <p class="mj-error" v-if="formError">{{ formError }}</p>
 
             <div class="mj-modal-foot">
-              <button class="mj-btn-cancel" @click="showModal = false">Bekor qilish</button>
-              <button class="mj-btn-save" @click="saveMijoz" :disabled="saving">
+              <button class="mj-btn-cancel" @click="showModal = false">{{ formTab === 'skidka' ? 'Yopish' : 'Bekor qilish' }}</button>
+              <button v-if="formTab !== 'skidka'" class="mj-btn-save" @click="saveMijoz" :disabled="saving">
                 <span class="mj-spinner mj-spinner--sm" v-if="saving"/>
                 <span v-else>{{ editId ? 'Saqlash' : "Qo'shish" }}</span>
               </button>
@@ -638,6 +642,7 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { api } from '@/api/api'
 import BuyumKorish from '@/components/BuyumKorish.vue'
+import MijozSkidka from '@/components/MijozSkidka.vue'
 import { agentApi } from '@/api/api'
 import { useForma } from '@/validation/useForma'
 import { tozala } from '@/validation/qoidalar'

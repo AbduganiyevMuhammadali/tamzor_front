@@ -206,6 +206,9 @@ const limitOshadi = computed(() => !!mijoz.value && mijoz.value.kredit_limit > 0
 const qatorSumma = (t: any) => Math.round(son(miqdor.value[t.tovar_id]) * son(narx.value[t.tovar_id]))
 const ortiqmi = (t: any) => son(miqdor.value[t.tovar_id]) > t.qoldiq + 0.0005
 function hammasi(t: any) { if (!sotilmaydi(t)) miqdor.value[t.tovar_id] = String(t.qoldiq) }
+/* Mijozga tovar bo'yicha skidka (backend §31): narx xaritasida asl_narx kelsa — narx allaqachon skidkali */
+const skidkali = (t: any) => Number(t.asl_narx) > 0 && Number(t.asl_narx) > Number(t.narx)
+const skidkaIzoh = (t: any) => `Mijoz skidkasi${t.skidka ? ': ' + (t.skidka.tur === 'foiz' ? t.skidka.qiymat + '%' : fmtSum(t.skidka.qiymat) + " so'm") : ''} — asl narx ${fmtSum(t.asl_narx)}`
 function narxOzgardi(t: any) { narxQolda.value[t.tovar_id] = son(narx.value[t.tovar_id]) !== t.narx }
 function olib(t: any) { miqdor.value[t.tovar_id] = '' }
 
@@ -464,12 +467,14 @@ const IKON = {
                     <td class="r">
                       <template v-if="viloyatQoida">
                         <b v-if="!sotilmaydi(t)" class="ws-nx-r">{{ fmtSum(t.narx) }}</b>
+                        <small v-if="skidkali(t)" class="ws-asl ws-sk" :title="skidkaIzoh(t)"><s>{{ fmtSum(t.asl_narx) }}</s><i>skidka</i></small>
                         <small v-if="sotilmaydi(t)" class="ws-asl bad">Narx belgilanmagan</small>
                         <small v-else class="ws-asl">{{ t.narx_manba === 'ruyxat' ? 'toifa narxi' : 'viloyat narxi' }}</small>
                       </template>
                       <NumberInput v-else css-class="ws-in nx" :class="{ bad: son(narx[t.tovar_id]) <= 0 && son(miqdor[t.tovar_id]) > 0, edited: narxQolda[t.tovar_id] }"
                              v-model="narx[t.tovar_id]" :bosh="''" :placeholder="t.narx > 0 ? '' : 'narx'" :aria-label="`${t.tovar_nomi} narxi`" @input="narxOzgardi(t)"/>
                       <small v-if="viloyatQoida"/>
+                      <small v-else-if="skidkali(t) && !narxQolda[t.tovar_id]" class="ws-asl ws-sk" :title="skidkaIzoh(t)"><s>{{ fmtSum(t.asl_narx) }}</s><i>skidka</i></small>
                       <small v-else-if="narxQolda[t.tovar_id] && t.narx > 0" class="ws-asl">asl {{ fmtSum(t.narx) }}</small>
                       <small v-else-if="t.narx_manba === 'yoq'" class="ws-asl bad">narx yo'q</small>
                     </td>
@@ -759,6 +764,9 @@ textarea.ws-in { height:auto; padding:8px 9px; resize:vertical; width:100%; }
 .ws-jami span { font-size:13px; color:var(--mut); }
 .ws-jami b { font-size:24px; font-weight:600; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
 .ws-jami small { font-size:12.5px; font-weight:500; color:var(--mut); }
+.ws-sk { display:inline-flex; align-items:center; gap:5px; }
+.ws-sk s { color:var(--mut); }
+.ws-sk i { font-style:normal; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:999px; background:#dcfce7; color:#166534; }
 .ws-tolov { display:flex; flex-direction:column; gap:10px; }
 .ws-yoq td { opacity:.55; } .ws-yoq .ws-asl.bad { opacity:1; }
 .ws-nx-r { display:block; font-variant-numeric:tabular-nums; }
