@@ -489,6 +489,8 @@ export const avtolavkaApi = {
 export const agentApi = {
   /** Agent pul daftari: { agent, pul, davr, tarix } — dan, gacha, limit */
   pul:         (id, params = {}) => request(`/agents/${id}/pul${qs(params)}`),
+  /** Agentning oylik KPI'si: oy=YYYY-MM (berilmasa — joriy oy) */
+  kpi:         (id, params = {}) => request(`/agents/${id}/kpi${qs(params)}`),
   /** Barcha agentlar (statistika bilan) */
   getAll:       (params = {}) => {
     const q = new URLSearchParams(params).toString()

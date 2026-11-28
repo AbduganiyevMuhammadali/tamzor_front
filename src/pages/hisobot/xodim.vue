@@ -11,6 +11,7 @@ import KpiKarta from './kit/KpiKarta.vue'
 import UstunGrafik from './kit/UstunGrafik.vue'
 import HalqaGrafik from './kit/HalqaGrafik.vue'
 import ReytingRoyxat from './kit/ReytingRoyxat.vue'
+import AgentKpi from './kit/AgentKpi.vue'
 import { fmtMiqdor, davr, useYuklash, qisqa, fmt, foizFmt, ozgarish, sanaQisqa, csvYukla, IKON, RANG, GURUH_NOM } from './kit/hisobot'
 
 const route = useRoute()
@@ -140,6 +141,9 @@ function eksport() {
           :ton="d.qarz.muddati_otgan > 0 ? 'err' : 'brand'"
           :izoh="`${d.qarz.qarzdor} qarzdor · muddati o'tgan ${qisqa(d.qarz.muddati_otgan)}`"/>
       </div>
+
+      <!-- ═══ OYLIK KPI (o'z oy tanlovi bilan) ═══ -->
+      <AgentKpi :agent-id="ag.id"/>
 
       <!-- ═══ DINAMIKA ═══ -->
       <section class="hs-karta">
