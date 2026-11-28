@@ -12,6 +12,7 @@ import NumberInput from '@/components/NumberInput.vue'
 // @ts-ignore
 import { avtolavkaApi, hisobotApi, kassalarApi } from '@/api/api'
 import { useQidiruv } from '@/composables/useQidiruv'
+import YukHujjatlar from '@/components/YukHujjatlar.vue'
 
 const props = defineProps<{ agentId: number; sana: string }>()
 const emit = defineEmits<{ (e: 'yop'): void; (e: 'ozgardi'): void; (e: 'yuk'): void }>()
@@ -557,6 +558,9 @@ onMounted(yangila)
           </div>
         </div>
       </section>
+
+      <!-- ═══ YUK HUJJATLARI: agent imzosi, tuzatish, dalolatnoma (backend §32) ═══ -->
+      <YukHujjatlar :agent-id="agentId" :sana="sana" @ozgardi="yukla(); emit('ozgardi')"/>
 
       <!-- ═══ TAFSILOT ═══ -->
       <nav v-if="bosqich > 0" class="kp-tabs">

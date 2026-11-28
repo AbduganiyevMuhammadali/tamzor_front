@@ -141,6 +141,16 @@ export const faylTuri = (yol) => {
   const k = String(yol || '').split('?')[0].split('.').pop().toLowerCase()
   return RASM_KENG.includes(k) ? 'rasm' : k ? k.toUpperCase() : ''
 }
+/** Himoyalangan rasm (imzo, chek) → data URL: <img src> va chop etiladigan alohida oynada ishlatish uchun */
+export async function faylDataUrl(yol) {
+  const token = getToken()
+  const manzil = /^https?:/.test(yol) ? yol : API_ILDIZ + yol
+  const res = await fetch(manzil, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (res.status === 401) { window.dispatchEvent(new CustomEvent('sellz:session-expired')); throw new Error('session_expired') }
+  if (!res.ok) throw new Error(res.status === 404 ? 'Fayl topilmadi' : `Faylni ochib bo'lmadi (${res.status})`)
+  const blob = await res.blob()
+  return await new Promise((ok, rad) => { const o = new FileReader(); o.onload = () => ok(String(o.result)); o.onerror = () => rad(new Error("Faylni o'qib bo'lmadi")); o.readAsDataURL(blob) })
+}
 export async function faylniOch(yol, nomi = 'chek') {
   if (!yol) return
   const oyna = window.open('', '_blank')
@@ -451,6 +461,10 @@ export const avtolavkaApi = {
   /** Agentning mobil so'rovini rad etish: { sabab } — agent ilovada ko'radi */
   yuklashRad:      (id, body = {}) => request(`/avtolavka/yuklash/${id}/rad`, { method: 'PATCH', body: JSON.stringify(body) }),
   yuklashDelete:   (id)          => request(`/avtolavka/yuklash/${id}`, { method: 'DELETE' }),
+  /** Agent rad etgan (yoki imzo kutayotgan) yukni tuzatish: { qatorlar:[{tovar_id, dona}] } — yana imzoga ketadi */
+  yuklashTuzat:    (id, body)    => request(`/avtolavka/yuklash/${id}/tuzat`, { method: 'PATCH', body: JSON.stringify(body) }),
+  /** Yuk dalolatnomasi: firma, qatorlar, imzo_holat, agent_imzo, imzo_vaqt */
+  dalolatnoma:     (id)          => request(`/avtolavka/yuklash/${id}/dalolatnoma`),
   /** Agent omborida hozir turgan tovar (qabul uchun kutilayotgan ro'yxat) */
   qoldiq:          (agent_id)    => request(`/avtolavka/qoldiq?agent_id=${agent_id}`),
   qabulCreate:     (body)        => request('/avtolavka/qabul', { method: 'POST', body: JSON.stringify(body) }),

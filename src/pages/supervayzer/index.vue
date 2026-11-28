@@ -853,6 +853,18 @@
                       </span>
                     </label>
                   </div>
+                  <!-- Super agent kuzatuv ruxsatlari (backend §33): biriktirilgan agentlarining qaysi bo'limlarini ilovada ko'radi -->
+                  <div v-if="kuzatuvQollab && form.super_agent" class="fm-field fm-field--full">
+                    <label class="fm-label">Kuzatuvda ko'radi</label>
+                    <div class="fm-kuz">
+                      <label v-for="k in KUZATUV" :key="k.k" class="fm-kuz-b" :class="{ on: form.super_kuzatuv[k.k] }">
+                        <input type="checkbox" v-model="form.super_kuzatuv[k.k]"/>
+                        <span class="fm-check-box"><svg v-if="form.super_kuzatuv[k.k]" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>
+                        {{ k.nom }}
+                      </label>
+                    </div>
+                    <small class="fm-hint">Faqat ko'rish. Super agent biriktirilgan agentlarining shu bo'limlarini ilovada ko'radi</small>
+                  </div>
                 </template>
 
                 <div class="fm-grid2">
@@ -1166,6 +1178,7 @@ const superQollab = ref(false)
 const narxQollab = ref(false)   // backend narx_ozgartirish maydonini qaytarsa (§20)
 const dillerQollab = ref(false) // backend diller maydonini qaytarsa (§24)
 const mijozTahrirQollab = ref(false) // backend mijoz_tahrir maydonini qaytarsa (§27)
+const kuzatuvQollab = ref(false)     // backend super_kuzatuv maydonini qaytarsa (§33)
 const filterDiller = ref('')
 // Agent puli: qo'lidagi naqd va kutilayotganlar — /kassalar/agentlar (eski backendda yo'q, shunda ko'rsatilmaydi)
 const pulAgent = ref(null)
@@ -1177,13 +1190,22 @@ const superAgentlar = computed(() => agents.value.filter(a => a.super_agent && !
 const superTanlov = computed(() => superAgentlar.value.filter(a => a.faol !== false && a.id !== modal.value?.id))
 const boysunuvchilar = (id) => agents.value.filter(a => a.super_agent_id === id)
 
+/* Super agent kuzatuvda ko'radigan bo'limlar — hammasi standart yoqilgan */
+const KUZATUV = [
+  { k: 'bugun', nom: 'Bugungi savdo' }, { k: 'mijozlar', nom: 'Mijozlar va marshrut' }, { k: 'qarz', nom: 'Mijozlar qarzi' },
+  { k: 'sklad', nom: 'Sklad' }, { k: 'kassa', nom: 'Kassa va pul' }, { k: 'cheklar', nom: 'Chek tarixi' }, { k: 'kpi', nom: 'Oylik KPI' },
+]
+// function — yuqoriga ko'tariladi: emptyForm() bundan oldin chaqiriladi (shu sabab kalitlar ichkarida)
+function kuzatuvBosh(x = null) {
+  return Object.fromEntries(['bugun', 'mijozlar', 'qarz', 'sklad', 'kassa', 'cheklar', 'kpi'].map(k => [k, !(x && typeof x === 'object' && x[k] === false)]))
+}
 function emptyForm() {
   return {
     fullname:'', telefon:'', passport:'', tugilgan_sana:'',
     territoriya_id:'', plan_summa:'', bonus_foiz:'', ish_boshlagan:'',
     tashrif_kunlari:[], boshlanish_manzil:'', transport:'',
     kredit_limit:'', max_chegirma:'', izoh:'',
-    mashina_raqam:'', radius_km:'', avtolavka:true, super_agent:false, super_agent_id:'', narx_ozgartirish:false, mijoz_tahrir:false, diller:false,
+    mashina_raqam:'', radius_km:'', avtolavka:true, super_agent:false, super_agent_id:'', narx_ozgartirish:false, mijoz_tahrir:false, diller:false, super_kuzatuv: kuzatuvBosh(),
     login:'', parol:''
   }
 }
@@ -1229,6 +1251,7 @@ function openEdit(agent) {
     super_agent_id:    agent.super_agent_id || '',
     narx_ozgartirish:  !!agent.narx_ozgartirish,
     mijoz_tahrir:      !!agent.mijoz_tahrir,
+    super_kuzatuv:     kuzatuvBosh(agent.super_kuzatuv),
     diller:            !!agent.diller,
     login:             agent.login || '',
     parol:             '',   // hech qachon to'ldirilmaydi — bo'sh qolsa o'zgarmaydi
@@ -1283,6 +1306,11 @@ async function saveAgent() {
     if (narxQollab.value) body.narx_ozgartirish = !!form.value.narx_ozgartirish; else delete body.narx_ozgartirish
     // Mijozni tahrirlash ruxsati: dillerga yuborilmaydi (unga doim ruxsat), eski backendga ham
     if (mijozTahrirQollab.value && !form.value.diller) body.mijoz_tahrir = !!form.value.mijoz_tahrir; else delete body.mijoz_tahrir
+    // Kuzatuv ruxsatlari faqat super agentga yuboriladi; hammasi yoqilgan bo'lsa null (cheklov yo'q)
+    if (kuzatuvQollab.value && superQollab.value && form.value.super_agent && !form.value.diller) {
+      const kz = Object.fromEntries(KUZATUV.map(k => [k.k, form.value.super_kuzatuv?.[k.k] !== false]))
+      body.super_kuzatuv = Object.values(kz).every(Boolean) ? null : kz
+    }
     if (dillerQollab.value) {
       body.diller = !!form.value.diller
       // Dillerga super agent va narx ruxsati tegishli emas
@@ -1357,6 +1385,7 @@ async function load() {
     const spr = new Map((sprav.value.agentlar || []).map(a => [a.id, a]))
     narxQollab.value = rawAgents.some(a => a && 'narx_ozgartirish' in a)
     mijozTahrirQollab.value = rawAgents.some(a => a && 'mijoz_tahrir' in a)
+    kuzatuvQollab.value = rawAgents.some(a => a && 'super_kuzatuv' in a)
     dillerQollab.value = [...rawAgents, ...(sprav.value.agentlar || [])].some(a => a && 'diller' in a)
     const dq = new Map((sprav.value.agentlar || []).map(a => [a.id, a.diller]))
     rawAgents.forEach(a => { if (a.diller === undefined) a.diller = dq.get(a.id) })
@@ -1411,6 +1440,7 @@ function normalizeAgent(a) {
     pul:               a.pul || null,
     narx_ozgartirish:  !!a.narx_ozgartirish,
     mijoz_tahrir:      !!a.mijoz_tahrir,
+    super_kuzatuv:     a.super_kuzatuv || null,
     diller:            !!a.diller,
     diller_qarz:       a.diller_qarz == null ? null : Number(a.diller_qarz),
     plan_summa,
@@ -2107,6 +2137,12 @@ onUnmounted(() => { if (routeMap) routeMap.remove() })
 .sv-super--diller { background:#dbeafe; color:#1d4ed8; text-decoration:none; }
 .sv-super--narx { background:#fef3c7; color:#92400e; }
 .sv-super--mijoz { background:#dcfce7; color:#166534; }
+.fm-kuz { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; }
+.fm-kuz-b { display:flex; align-items:center; gap:8px; padding:9px 11px; border:1px solid var(--card-border, #e5e7eb); border-radius:10px; font-size:13px; cursor:pointer; user-select:none; }
+.fm-kuz-b.on { border-color:#c4b5fd; background:rgba(124,58,237,.06); }
+.fm-kuz-b input { position:absolute; opacity:0; pointer-events:none; }
+.fm-kuz-b .fm-check-box { flex-shrink:0; margin-top:0; }
+.fm-kuz-b.on .fm-check-box { background:#7c3aed; border-color:#7c3aed; }
 .sv-chip--super { background:#ede9fe; color:#6d28d9; font-weight:700; }
 .sv-boysun { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; font-size:12.5px; color:#475569; }
 .sv-boysun-a { padding:3px 9px; border:1px solid #ddd6fe; border-radius:999px; background:#f5f3ff; color:#5b21b6; font-size:12px; cursor:pointer; }

@@ -93,6 +93,7 @@ const tasdiq = ref(false)
 const saqlanmoqda = ref(false)
 const saqlashXato = ref('')
 const natija = ref<any>(null)
+const imzoBlok = ref(false)
 
 const agent = computed(() => agentlar.value.find(a => a.id === agentId.value) || null)
 const sklad = computed(() => agentId.value === 'sklad')
@@ -280,6 +281,8 @@ async function sot() {
     agentlarniYukla()
   } catch (e: any) {
     saqlashXato.value = e?.message || "Sotuvni saqlab bo'lmadi"
+    // Agent yuk dalolatnomasini imzolamagan / rad etgan (backend §32) — nima qilishni ko'rsatamiz
+    imzoBlok.value = !sklad.value && /dalolatnoma|rad etilgan/i.test(saqlashXato.value)
     // Mashina qoldig'i boshqa joyda o'zgargan bo'lishi mumkin — yangilab qo'yamiz
     tayyorYukla()
   } finally {
@@ -599,6 +602,7 @@ const IKON = {
           </dl>
           <p class="ws-modal-p">{{ sklad ? `Tovar asosiy skladdan chiqadi, naqd ${nqNomi && naqdKassaKerak ? `«${nqNomi}» kassasiga` : 'kassaga'} tushadi; sotuv ${fmtKun(sana)} kuniga yoziladi.` : `Tovar ${agent?.fullname}dagi yukdan chiqadi va sotuv uning ${fmtKun(sana)} kuniga yoziladi.` }} Yozilgan sotuv bekor qilinmaydi, xato faqat vozvrat (qaytarish) bilan to'g'rilanadi. Tovar va summani tekshirib oling.</p>
           <p v-if="saqlashXato" class="ws-muammo">{{ saqlashXato }}</p>
+          <p v-if="saqlashXato && imzoBlok" class="ws-izoh">Agent ilovada yuk dalolatnomasini imzolashi kerak. Agent rad etgan bo'lsa, yukni tuzating: <RouterLink :to="{ path: '/avtolavka', query: { agent: String(agentId), sana } }" class="ws-link">agent kuni → Yuk hujjatlari</RouterLink>.</p>
           <div class="ws-modal-ft">
             <button class="ws-btn" :disabled="saqlanmoqda" @click="tasdiq = false">Ortga</button>
             <button class="ws-btn pri" :disabled="saqlanmoqda" @click="sot">{{ saqlanmoqda ? 'Saqlanmoqda…' : 'Ha, sotish' }}</button>
