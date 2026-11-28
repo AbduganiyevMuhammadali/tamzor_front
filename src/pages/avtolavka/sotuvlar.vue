@@ -12,6 +12,11 @@ import { useQidiruv } from '@/composables/useQidiruv'
 
 const route = useRoute()
 const router = useRouter()
+/* Sahifa turi (backend §28): 'agent' — Agent sotuvlari (Sklad · xodimsiz shu yerda filtr tugmasi, tur=sklad);
+   'diller' — dillerning O'Z mijozlariga sotuvi (kompaniya daromadi emas, bu yerdan bekor qilinmaydi).
+   Berilmasa (optom jurnali) — avvalgidek, tur yuborilmaydi. */
+const props = defineProps<{ tur?: 'agent' | 'diller' }>()
+const dillerSahifa = computed(() => props.tur === 'diller')
 const admin = computed(() => authStore.isAdmin.value)   // sotuvni bekor qilish faqat Admin/Programmer
 
 const pad = (v: number) => String(v).padStart(2, '0')
@@ -37,7 +42,17 @@ const yuklanmoqda = ref(false)
 const xato = ref('')
 
 const jami = computed(() => data.value?.jami || { soni: 0, summa: 0, naqd: 0, qarz: 0, dona: 0, uzoq: 0, mijozlar: 0, mashinalar: 0 })
-const agentlar = computed<any[]>(() => data.value?.agentlar || [])
+/* Agent sahifasida "Sklad" tanlansa backend ro'yxatda faqat skladni qaytaradi — agent tugmalari yo'qolmasligi
+   uchun oxirgi agentlar ro'yxati saqlab turiladi; Sklad tugmasi esa doim alohida turadi. */
+const agentRoyxat = ref<any[]>([])
+const skladJami = ref<any>(null)
+const agentlar = computed<any[]>(() => (props.tur === 'agent' ? agentRoyxat.value : data.value?.agentlar || []))
+function royxatSaqla(d: any) {
+  if (props.tur !== 'agent') return
+  const r: any[] = d?.agentlar || []
+  if (agentId.value === 'sklad') skladJami.value = r.find(a => a.id === 'sklad') || null
+  else agentRoyxat.value = r.filter(a => a.id !== 'sklad')
+}
 const radius = computed(() => data.value?.radius || 300)
 const yanaBor = computed(() => rows.value.length < jami.value.soni)
 const birKun = computed(() => dan.value === gacha.value)
@@ -68,6 +83,7 @@ const sarlavhaDavr = computed(() => {
 
 function paramsYasa(matn: string, page: number) {
   const params: Record<string, any> = { dan: dan.value, gacha: gacha.value, page }
+  if (props.tur) params.tur = dillerSahifa.value ? 'diller' : agentId.value === 'sklad' ? 'sklad' : 'agent'
   if (agentId.value === 'sklad') params.kanal = 'sklad'
   else if (agentId.value) params.agent_id = agentId.value
   if (tolov.value) params.tolov = tolov.value
@@ -80,7 +96,7 @@ const qd = useQidiruv<any>({
   matn: search, yuklanmoqda,
   kalit: () => [dan.value, gacha.value, agentId.value, tolov.value, korinish.value],
   yukla: m => { xato.value = ''; return avtolavkaApi.sotuvlar(paramsYasa(m, 1)) },
-  qolla: d => { data.value = d; sahifa.value = d.sahifa; rows.value = d.rows },
+  qolla: d => { data.value = d; royxatSaqla(d); sahifa.value = d.sahifa; rows.value = d.rows },
   xato: e => { xato.value = e?.message || 'Yuklab bo\'lmadi' },
 })
 /* qoshish — "Yana ko'rsatish": keyingi sahifa mavjud ro'yxatga qo'shiladi.
@@ -94,6 +110,7 @@ async function yukla(qoshish = false) {
     const d = await avtolavkaApi.sotuvlar(paramsYasa(qd.amal.value, sahifa.value + 1))
     if (eskirdi()) return
     data.value = d
+    royxatSaqla(d)
     sahifa.value = d.sahifa
     rows.value = [...asos, ...d.rows]
     yuklanmoqda.value = false
@@ -184,8 +201,8 @@ const IKON = {
       <div class="as-head-l">
         <span class="as-head-ic"><svg viewBox="0 0 24 24" v-html="IKON.chek"/></span>
         <div>
-          <h1 class="as-h1">Van Sell sotuvlari</h1>
-          <p class="as-sub">Agentlar mijozga joyida sotgan cheklar.</p>
+          <h1 class="as-h1">{{ dillerSahifa ? 'Diller sotuvlari' : tur === 'agent' ? 'Agent sotuvlari' : 'Van Sell sotuvlari' }}</h1>
+          <p class="as-sub">{{ dillerSahifa ? "Dillerlar o'z mijozlariga sotgan cheklar — kompaniya daromadi emas, faqat kuzatuv uchun." : 'Agentlar mijozga joyida sotgan cheklar.' }}</p>
         </div>
       </div>
       <div class="as-davr">
@@ -197,7 +214,7 @@ const IKON = {
           <span>—</span>
           <input type="date" v-model="gacha" :min="dan" :max="bugun()" aria-label="Tugash sanasi"/>
         </div>
-        <RouterLink :to="{ path: '/avtolavka/sotuv', query: agentId ? { agent: String(agentId) } : {} }" class="as-btn pri" title="Xodim ilovadan sota olmasa — uning nomidan webdan sotish">+ Sotuv qilish</RouterLink>
+        <RouterLink v-if="!dillerSahifa" :to="{ path: '/avtolavka/sotuv', query: agentId ? { agent: String(agentId) } : {} }" class="as-btn pri" title="Xodim ilovadan sota olmasa — uning nomidan webdan sotish">+ Sotuv qilish</RouterLink>
       </div>
     </header>
 
@@ -214,9 +231,9 @@ const IKON = {
       <div class="as-k ok">
         <span class="as-k-ic"><svg viewBox="0 0 24 24" v-html="IKON.hamyon"/></span>
         <div class="as-k-b">
-          <span class="as-k-l">Naqd olindi</span>
+          <span class="as-k-l">{{ dillerSahifa ? "To'landi (naqd va plastik)" : 'Naqd olindi' }}</span>
           <b class="as-k-v">{{ fmtMln(jami.naqd) }}<small>{{ fmtMlnU(jami.naqd) }}</small></b>
-          <span class="as-k-s">savdoning {{ foiz(jami.naqd, jami.summa) }}% · agent kassaga topshiradi</span>
+          <span class="as-k-s">savdoning {{ foiz(jami.naqd, jami.summa) }}% · {{ dillerSahifa ? 'pul dillerda qoladi' : 'agent kassaga topshiradi' }}</span>
         </div>
       </div>
       <div class="as-k warn">
@@ -224,7 +241,7 @@ const IKON = {
         <div class="as-k-b">
           <span class="as-k-l">Qarzga berildi</span>
           <b class="as-k-v">{{ fmtMln(jami.qarz) }}<small>{{ fmtMlnU(jami.qarz) }}</small></b>
-          <span class="as-k-s">mijozlar balansiga yozildi</span>
+          <span class="as-k-s">{{ dillerSahifa ? 'diller mijozlarining qarzi' : 'mijozlar balansiga yozildi' }}</span>
         </div>
       </div>
       <div class="as-k" :class="{ bad: jami.uzoq > 0 }">
@@ -232,7 +249,7 @@ const IKON = {
         <div class="as-k-b">
           <span class="as-k-l">{{ jami.uzoq > 0 ? 'Mijozdan uzoqda sotilgan' : 'Mijozlar' }}</span>
           <b class="as-k-v">{{ jami.uzoq > 0 ? jami.uzoq : jami.mijozlar }}<small>{{ jami.uzoq > 0 ? 'ta chek' : 'ta' }}</small></b>
-          <span class="as-k-s">{{ jami.uzoq > 0 ? `${radius} m dan uzoq · ${jami.mijozlar} ta mijoz` : `${jami.mashinalar} ta agentdan` }}</span>
+          <span class="as-k-s">{{ jami.uzoq > 0 ? `${radius} m dan uzoq · ${jami.mijozlar} ta mijoz` : `${jami.mashinalar} ta ${dillerSahifa ? 'dillerdan' : 'agentdan'}` }}</span>
         </div>
       </div>
     </section>
@@ -240,8 +257,11 @@ const IKON = {
     <!-- ═══ JURNAL ═══ -->
     <section class="as-card">
       <div class="as-bar">
-        <div class="as-mash" role="group" aria-label="Agent">
-          <button :class="{ on: !agentId }" @click="agentId = null">Hammasi</button>
+        <div class="as-mash" role="group" :aria-label="dillerSahifa ? 'Diller' : 'Agent'">
+          <button :class="{ on: !agentId }" @click="agentId = null">{{ dillerSahifa ? 'Barcha dillerlar' : tur === 'agent' ? 'Barcha agentlar' : 'Hammasi' }}</button>
+          <button v-if="tur === 'agent'" class="sklad" :class="{ on: agentId === 'sklad' }" @click="agentId = agentId === 'sklad' ? null : 'sklad'" title="Skladdan, xodimsiz sotilgan cheklar">
+            <svg viewBox="0 0 24 24" v-html="IKON.sklad"/>Sklad · xodimsiz<span v-if="agentId === 'sklad' && skladJami">{{ fmtMln(skladJami.summa) }}</span>
+          </button>
           <button v-for="a in agentlar" :key="a.id" :class="{ on: agentId === a.id, sklad: a.id === 'sklad' }" @click="agentId = agentId === a.id ? null : a.id" :title="`${a.soni} ta chek · ${fmtSum(a.summa)} so'm`">
             <svg viewBox="0 0 24 24" v-html="a.id === 'sklad' ? IKON.sklad : IKON.mashina"/>{{ a.fullname }}<span>{{ fmtMln(a.summa) }}</span>
           </button>
@@ -257,7 +277,7 @@ const IKON = {
             <button :class="{ on: tolov === 'qarz' }" @click="tolov = 'qarz'">Qarzga</button>
           </div>
           <button class="as-chip warn" :class="{ on: korinish === 'takror' }" @click="korinish = korinish === 'takror' ? '' : 'takror'"
-            title="Shu mijozga, shu agentdan, aynan shu summaga 2 soat ichida yana chek bor — xodim ikki marta bosgan bo'lishi mumkin">
+            title="Shu mijozga, shu sotuvchidan, aynan shu summaga 2 soat ichida yana chek bor — xodim ikki marta bosgan bo'lishi mumkin">
             <svg viewBox="0 0 24 24" v-html="IKON.ogoh"/>Takror ehtimoli<span v-if="korinish !== 'bekor' && jami.takror">{{ jami.takror }}</span>
           </button>
           <button class="as-chip" :class="{ on: korinish === 'bekor' }" @click="korinish = korinish === 'bekor' ? '' : 'bekor'" title="Admin bekor qilgan cheklar (sabab bilan)">
@@ -270,8 +290,9 @@ const IKON = {
       <div v-else-if="yuklanmoqda && !rows.length" class="as-empty">Yuklanmoqda…</div>
       <div v-else-if="!rows.length && korinish === 'bekor'" class="as-empty"><b>Bu davrda bekor qilingan chek yo'q</b><span>Takror yoki xato chekni ochib, "Sotuvni bekor qilish" bosilsa shu yerda sabab bilan ko'rinadi.</span></div>
       <div v-else-if="!rows.length && korinish === 'takror'" class="as-empty"><b>Takror chek ehtimoli topilmadi</b><span>Bitta mijozga, bitta agentdan, aynan bir xil summaga 2 soat ichida ikki chek bo'lsa shu yerda chiqadi.</span></div>
+      <div v-else-if="!rows.length && dillerSahifa" class="as-empty"><b>Bu davrda diller sotuvi yo'q</b><span>Dillerlar o'z mijozlariga ilovadan sotganda cheklar shu yerda ko'rinadi. Davrni o'zgartirib ko'ring.</span></div>
       <div v-else-if="!rows.length" class="as-empty">
-        <b>Bu davrda Van Sell sotuvi yo'q</b>
+        <b>Bu davrda {{ agentId === 'sklad' ? 'skladdan sotuv' : 'Van Sell sotuvi' }} yo'q</b>
         <span>Sotuvlar xodim telefonidagi ilovadan tushadi. Davrni o'zgartirib ko'ring yoki <RouterLink :to="{ path: '/avtolavka/sotuv', query: agentId ? { agent: String(agentId) } : {} }" class="as-link">xodim nomidan webdan soting</RouterLink>.</span>
       </div>
 
@@ -279,8 +300,8 @@ const IKON = {
         <table class="as-t">
           <thead>
             <tr>
-              <th>Vaqt</th><th>Mijoz</th><th>Agent</th><th>Tovar</th>
-              <th class="r">Summa</th><th class="r">Naqd</th><th class="r">Qarz</th><th>Joy</th>
+              <th>Vaqt</th><th>Mijoz</th><th>{{ dillerSahifa ? 'Diller' : 'Agent' }}</th><th>Tovar</th>
+              <th class="r">Summa</th><th class="r">{{ dillerSahifa ? 'Naqd / plastik' : 'Naqd' }}</th><th class="r">Qarz</th><th>Joy</th>
             </tr>
           </thead>
           <tbody>
@@ -299,7 +320,10 @@ const IKON = {
                 <small>{{ fmtDona(r.dona) }} kg</small>
               </td>
               <td class="r sm">{{ fmtSum(r.summa) }}</td>
-              <td class="r nq">{{ r.naqd > 0 ? fmtSum(r.naqd) : '—' }}</td>
+              <td class="r nq">
+                <template v-if="r.plastik > 0">{{ fmtSum(r.plastik) }}<small>plastik</small></template>
+                <template v-else>{{ r.naqd > 0 ? fmtSum(r.naqd) : '—' }}<small v-if="dillerSahifa && r.naqd > 0">naqd</small></template>
+              </td>
               <td class="r qz">
                 <template v-if="r.qarz > 0.5">{{ fmtSum(r.qarz) }}<small v-if="r.tolov_sana">{{ r.tolov_sana.slice(5).split('-').reverse().join('.') }} gacha</small></template>
                 <template v-else>—</template>
@@ -335,7 +359,8 @@ const IKON = {
 
           <div class="as-d-flow">
             <svg viewBox="0 0 24 24" v-html="IKON.mashina"/>
-            <span v-if="tanlangan.kanal === 'sklad'">Van Sell: <b>skladdan, xodimsiz</b> — admin webdan sotgan. Tovar asosiy skladdan chiqqan, naqd to'g'ridan-to'g'ri {{ (tanlangan.kassa?.nomi || tanlangan.kassa_nomi) ? `«${tanlangan.kassa?.nomi || tanlangan.kassa_nomi}» kassasida` : 'kassada' }} (inkassatsiya shart emas).</span>
+            <span v-if="tanlangan.tur === 'diller' || dillerSahifa">Diller sotuvi: <b>{{ tanlangan.agent_nomi }}</b> o'z omboridagi tovarni o'z mijoziga sotgan. Pul va qarz dillerning o'zida — kompaniya daromadiga kirmaydi.</span>
+            <span v-else-if="tanlangan.kanal === 'sklad'">Van Sell: <b>skladdan, xodimsiz</b> — admin webdan sotgan. Tovar asosiy skladdan chiqqan, naqd to'g'ridan-to'g'ri {{ (tanlangan.kassa?.nomi || tanlangan.kassa_nomi) ? `«${tanlangan.kassa?.nomi || tanlangan.kassa_nomi}» kassasida` : 'kassada' }} (inkassatsiya shart emas).</span>
             <span v-else-if="tanlangan.manba === 'web'">Van Sell: <b>{{ tanlangan.agent_nomi }}</b> nomidan <b>webdan</b> kiritilgan — tovar undagi yukdan chiqqan, naqd uning hisobida.</span>
             <span v-else>Van Sell: <b>{{ tanlangan.agent_nomi }}</b> o'zidagi yukdan joyida sotgan va shu zahoti topshirgan.</span>
           </div>
@@ -377,7 +402,7 @@ const IKON = {
 
           <div class="as-d-pul">
             <div><span>Summa</span><b>{{ fmtSum(tanlangan.summa) }}</b></div>
-            <div class="ok"><span>Naqd olindi</span><b>{{ fmtSum(tanlangan.naqd) }}</b></div>
+            <div class="ok"><span>{{ tanlangan.plastik > 0 ? 'Plastik' : 'Naqd olindi' }}</span><b>{{ fmtSum(tanlangan.plastik > 0 ? tanlangan.plastik : tanlangan.naqd) }}</b></div>
             <div :class="{ warn: tanlangan.qarz > 0.5 }"><span>Qarzga</span><b>{{ fmtSum(tanlangan.qarz) }}</b><small v-if="tanlangan.qarz > 0.5 && tanlangan.tolov_sana">to'lov sanasi {{ tanlangan.tolov_sana }}</small></div>
           </div>
 
@@ -435,7 +460,7 @@ const IKON = {
           </div>
 
           <div class="as-d-ft">
-            <button v-if="admin && tanlangan.holat !== 'bekor' && !bekorOchiq" class="as-btn danger ghost" @click="bekorOchiq = true" title="Takror yoki xato yozilgan chek — ombor, kassa, mijoz qarzi, bonus teskari yoziladi">
+            <button v-if="admin && tanlangan.holat !== 'bekor' && !bekorOchiq && !dillerSahifa && tanlangan.bekor_mumkin !== false" class="as-btn danger ghost" @click="bekorOchiq = true" title="Takror yoki xato yozilgan chek — ombor, kassa, mijoz qarzi, bonus teskari yoziladi">
               <svg viewBox="0 0 24 24" v-html="IKON.bekor"/>Sotuvni bekor qilish
             </button>
             <RouterLink :to="kunPaneli(tanlangan)" class="as-btn">Agentning shu kuni ›</RouterLink>
@@ -524,6 +549,7 @@ svg { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; s
 .as-t .tv-n { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink2); }
 .as-t .sm { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .as-t .nq { color:#059669; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.as-t .nq small { display:block; font-size:11px; font-weight:400; color:var(--mut); }
 .as-t .qz { color:#b45309; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .as-tag { margin-left:6px; padding:0 5px; border-radius:5px; background:var(--hov); color:var(--mut); font-size:10.5px; font-weight:600; }
 .as-tag.web { background:var(--acc-soft); color:var(--acc); }

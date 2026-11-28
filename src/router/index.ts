@@ -41,7 +41,8 @@ const router = createRouter({
         { path: 'sotuvlar/:eski(.*)',    redirect: '/avtolavka/sotuvlar' },
         // Avtolavka — butun jarayon bitta markazda (yuklash, savdo, qabul, kassa, solishtirma)
         { path: 'avtolavka',             name: 'Avtolavka',            meta: { module: 'avtolavka', ...D }, component: () => import('../pages/avtolavka/index.vue') },
-        { path: 'avtolavka/sotuvlar',    name: 'AvtolavkaSotuvlar',    meta: { module: 'avtolavka', ...D }, component: () => import('../pages/avtolavka/sotuvlar.vue') },
+        { path: 'avtolavka/sotuvlar',    name: 'AvtolavkaSotuvlar',    meta: { module: 'avtolavka', ...D }, component: () => import('../pages/avtolavka/agent-sotuvlar.vue') },
+        { path: 'dillerlar/sotuvlar',    name: 'DillerSotuvlar',       meta: { module: 'avtolavka', ...D }, component: () => import('../pages/dillerlar/sotuvlar.vue') },
         { path: 'dillerlar',           name: 'Dillerlar',         meta: { ruxsat: DILLER_KORISH, ...D }, component: () => import('../pages/dillerlar/index.vue') },
         { path: 'dillerlar/:id(\\d+)',  name: 'DillerKarta',       meta: { ruxsat: DILLER_KORISH, ...D }, component: () => import('../pages/dillerlar/karta.vue') },
         { path: 'buyumlar',            name: 'Buyumlar',          meta: { ruxsat: KOCHIRISH_KORISH, tab: 'royxat', ...D },     component: () => import('../pages/buyumlar/index.vue') },

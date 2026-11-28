@@ -252,6 +252,16 @@ const tovarMaks = computed(() => Math.max(1, ...tovarlar.value.map(t => t.chekla
 const agentOch = (a: any) => (a.id === 'sklad' || optom.value ? router.push(sotuvYoli.value) : router.push({ path: '/avtolavka', query: { agent: a.id } }))
 
 /* ── Pul va ombor ─────────────────────────────────────── */
+/* Sotuv kanallari (backend §28): agent, sklad, distributsiya, dillerga berish — kompaniya sotuvi;
+   "diller_sotuv" — dillerning o'z mijozlariga sotuvi, kompaniya daromadi emas: jamiga qo'shilmaydi, alohida ko'rsatiladi. */
+const KANAL_NOM: Record<string, string> = { agent: 'Agent', sklad: 'Sklad · xodimsiz', distributsiya: 'Distributsiya', dillerga_berish: 'Dillerga berish' }
+const KANAL_RANG: Record<string, string> = { agent: '#7c3aed', sklad: '#0891b2', distributsiya: '#059669', dillerga_berish: '#d97706' }
+const kanalBor = computed(() => Array.isArray(asos.value?.kanallar))
+const kanallar = computed<any[]>(() => (asos.value?.kanallar || []).filter((k: any) => k.kompaniya_sotuvi !== false && k.kanal !== 'diller_sotuv')
+  .map((k: any) => ({ ...k, nom: KANAL_NOM[k.kanal] || k.kanal, rang: KANAL_RANG[k.kanal] || '#64748b' })))
+const kanalJami = computed(() => kanallar.value.reduce((s, k) => s + (Number(k.summa) || 0), 0))
+const dillerOz = computed<any>(() => (asos.value?.kanallar || []).find((k: any) => k.kanal === 'diller_sotuv') || null)
+const kanalUlush = (v: number) => (kanalJami.value > 0 ? Math.round((Number(v) || 0) / kanalJami.value * 100) : 0)
 const kassa = computed<any>(() => asos.value?.moliya || {})
 const qarz = computed<any>(() => asos.value?.debitorlik || {})
 const qarzdorlar = computed<any[]>(() => (asos.value?.top_qarzdorlar || []).slice(0, 3))
@@ -464,6 +474,24 @@ const birinchi = computed(() => !agg.value && yuklanmoqda.value)
         </ol>
         <div v-else class="bosh-h"><b>Sotuv yo'q</b><small>{{ davrDa }} tovar sotilmagan</small></div>
       </article>
+    </section>
+
+    <!-- ══════════ SOTUV KANALLARI ══════════ -->
+    <section v-if="kanalBor" class="karta kn">
+      <div class="pk-hd"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" v-html="IK.kassa"/></span><b>Sotuv kanallari</b><small>shu oy · kompaniya sotuvi {{ pulQ(kanalJami) }}</small></div>
+      <div class="kn-l">
+        <div v-for="k in kanallar" :key="k.kanal" class="kn-q">
+          <span class="kn-n"><i :style="{ background: k.rang }"/>{{ k.nom }}</span>
+          <span class="kn-b"><i :style="{ width: kanalUlush(k.summa) + '%', background: k.rang }"/></span>
+          <b>{{ pulQ(k.summa) }}</b>
+          <small>{{ kanalUlush(k.summa) }}% · {{ fmtNum(k.son) }} ta chek</small>
+        </div>
+      </div>
+      <div v-if="dillerOz" class="kn-d" title="Diller o'z omboridagi tovarni o'z mijozlariga sotgani. Kompaniya daromadi dillerga tovar berilganda hisoblangan — bu summa umumiy sotuvga qo'shilmaydi">
+        <span class="kn-n"><i/>Diller o'z sotuvi <em>(kompaniya daromadi emas)</em></span>
+        <b>{{ pulQ(dillerOz.summa) }}</b>
+        <small>{{ fmtNum(dillerOz.son) }} ta chek · jamiga qo'shilmagan</small>
+      </div>
     </section>
 
     <!-- ══════════ PUL VA OMBOR ══════════ -->
@@ -689,6 +717,25 @@ const birinchi = computed(() => !agg.value && yuklanmoqda.value)
 /* ── Pul va ombor ── */
 .bolim { display:flex; align-items:center; gap:12px; margin-top:6px; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--mut); }
 .bolim i { flex:1; height:1px; background:var(--line); }
+.kn { display:flex; flex-direction:column; gap:14px; }
+.kn-l { display:flex; flex-direction:column; gap:10px; }
+.kn-q, .kn-d { display:grid; grid-template-columns:170px minmax(0, 1fr) 120px 150px; align-items:center; gap:14px; font-size:13px; }
+.kn-n { display:inline-flex; align-items:center; gap:8px; font-weight:500; }
+.kn-n i { width:9px; height:9px; border-radius:3px; flex-shrink:0; }
+.kn-b { height:8px; border-radius:4px; background:var(--hov); overflow:hidden; }
+.kn-b i { display:block; height:100%; border-radius:4px; min-width:2px; }
+.kn-q b, .kn-d b { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+.kn-q small, .kn-d small { color:var(--mut); font-size:12px; white-space:nowrap; }
+.kn-d { grid-template-columns:minmax(0, 1fr) auto auto; padding:10px 12px; border:1px dashed var(--line); border-radius:10px; background:var(--hov); color:var(--ink2, var(--ink)); }
+.kn-d .kn-n i { background:#94a3b8; }
+.kn-d em { font-style:normal; color:var(--mut); font-weight:400; }
+@media (max-width:760px) {
+  .kn-q { grid-template-columns:1fr auto; }
+  .kn-q .kn-b { grid-column:1 / -1; order:3; }
+  .kn-q small { grid-column:1 / -1; order:4; }
+  .kn-d { grid-template-columns:1fr auto; }
+  .kn-d small { grid-column:1 / -1; }
+}
 .pul { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
 .pk { display:flex; flex-direction:column; gap:10px; text-decoration:none; color:inherit; transition:border-color .15s, transform .15s; }
 .pk:hover { border-color:var(--brand-200); transform:translateY(-1px); }

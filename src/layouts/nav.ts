@@ -120,7 +120,7 @@ export const MODULLAR: Modul[] = [
   { key: 'avtolavka', perm: 'avtolavka', nom: 'Van Sell', izoh: 'Agentga yuk berish → savdo → qoldiq va naqdni qabul qilish', ikon: IK.mashina, yol: '/avtolavka', zanjir: true, faqat: 'distributsiya',
     sahifalar: [
       { yol: '/avtolavka', nom: 'Yuk berish va qabul', izoh: 'Agentga yuk berish, undagi qoldiq, kun oxirida qabul', ikon: IK.mashina, aniq: true, badge: { k: 'avtolavka.yuklanmagan', ton: 'ish', matn: 'yuk berilmagan' }, kalit: 'kochma savdo yuk berish qoldiq astatka ostatka vansell van sell won sell markaz' },
-      { yol: '/avtolavka/sotuvlar', nom: 'Sotuvlar', izoh: 'Agentlar sotgan cheklar: naqd, qarz, joy', ikon: IK.chek, kalit: 'Van Sell chek savdo jurnal naqd qarz' },
+      { yol: '/avtolavka/sotuvlar', nom: 'Agent sotuvlari', izoh: 'Agentlar va skladdan sotilgan cheklar: naqd, qarz, joy', ikon: IK.chek, kalit: 'Van Sell agent sotuvlari chek savdo jurnal naqd qarz sklad' },
       { yol: '/avtolavka/qaytarishlar', nom: 'Qaytarishlar', izoh: 'Agent mijozdan qaytarib olgan tovarlar', ikon: IK.qaytar, kalit: 'qaytarish vozvrat brak yaroqsiz' },
       { yol: '/avtolavka/kochirish', nom: "Ko'chirishlar", izoh: 'Bir agentdagi tovarni boshqa agentga o\'tkazish', ikon: IK.almash, ruxsat: KOCHIRISH_KORISH, kalit: 'kochirish peremesheniya agentdan agentga otkazish qoldiq' },
       { yol: '/avtolavka/sotuv', nom: 'Sotuv qilish', izoh: 'Agent nomidan yoki skladdan webdan sotish', ikon: IK.savat, kalit: 'Van Sell sotish sotuv kiritish agent nomidan qolda web naqd qarz' },
@@ -147,7 +147,8 @@ export const MODULLAR: Modul[] = [
     ] },
   { key: 'dillerlar', perm: 'avtolavka', nom: 'Dillerlar', izoh: 'Hamkor sotuvchilar: tovar berish, qarz, to\'lov', ikon: IK.dokon, yol: '/dillerlar', zanjir: true, faqat: 'distributsiya', match: ['/dillerlar'],
     sahifalar: [
-      { yol: '/dillerlar', nom: "Dillerlar ro'yxati", izoh: 'Qarzi, ombori, mijozlari', ikon: IK.dokon, ruxsat: DILLER_KORISH, kalit: 'diller hamkor sotuvchi qarz berish tolov qaytarish' },
+      { yol: '/dillerlar', nom: "Dillerlar ro'yxati", izoh: 'Qarzi, ombori, mijozlari', ikon: IK.dokon, aniq: true, ruxsat: DILLER_KORISH, kalit: 'diller hamkor sotuvchi qarz berish tolov qaytarish' },
+      { yol: '/dillerlar/sotuvlar', nom: 'Diller sotuvlari', izoh: "Dillerlar o'z mijozlariga sotgan cheklar", ikon: IK.chek, kalit: 'diller sotuvlari chek jurnal naqd plastik qarz' },
     ] },
   { key: 'buyumlar', perm: 'avtolavka', nom: 'Buyumlar', izoh: 'Sotilmaydigan jihozlar: muzlatgich, stend, banner — kimda nechta', ikon: IK.quti, yol: '/buyumlar', zanjir: true, faqat: 'distributsiya',
     sahifalar: [
