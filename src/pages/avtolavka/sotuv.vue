@@ -94,6 +94,8 @@ const saqlanmoqda = ref(false)
 const saqlashXato = ref('')
 const natija = ref<any>(null)
 const imzoBlok = ref(false)
+/* Mijozni botga ulash majburiy (backend §40): xabar o'zgarishsiz, yonida mijoz kartasining Telegram tabiga havola */
+const tgBlok = computed(() => /Telegram botga ulanmagan|botni bloklagan/i.test(saqlashXato.value))
 
 const agent = computed(() => agentlar.value.find(a => a.id === agentId.value) || null)
 const sklad = computed(() => agentId.value === 'sklad')
@@ -576,7 +578,7 @@ const IKON = {
 
             <button class="ws-btn pri full" :disabled="!!muammo" @click="sotishOch">Sotish · {{ fmtSum(jami) }} so'm</button>
             <p v-if="muammo && qatorlar.length" class="ws-muammo">{{ muammo }}</p>
-            <p v-if="saqlashXato && !tasdiq" class="ws-muammo">{{ saqlashXato }}</p>
+            <p v-if="saqlashXato && !tasdiq" class="ws-muammo">{{ saqlashXato }}<RouterLink v-if="tgBlok && mijozId" :to="{ path: '/mijozlar', query: { mijoz: String(mijozId), tab: 'telegram' } }" class="ws-tg">Mijoz kartasini ochish ›</RouterLink></p>
             <p v-if="sklad" class="ws-izoh">Sotuv <b>skladdan, xodimsiz</b> yoziladi: tovar asosiy skladdan chiqadi, naqd to'g'ridan-to'g'ri {{ nqNomi && naqdKassaKerak ? `«${nqNomi}» kassasiga` : 'kassaga' }} tushadi, qarz mijoz balansiga. Bonus hech kimga yozilmaydi.</p>
             <p v-else class="ws-izoh">Sotuv <b>{{ agent?.fullname }}</b> nomidan yoziladi: tovar undagi yukdan chiqadi, naqd uning qo'lida turadi (keyin topshiradi), bonus ham unga.</p>
           </section>
@@ -602,7 +604,7 @@ const IKON = {
             <div v-if="qarz > 0.5"><dt>Qarzga</dt><dd class="warn">{{ fmtSum(qarz) }} so'm · {{ fmtKun(tolovSana) }} gacha</dd></div>
           </dl>
           <p class="ws-modal-p">{{ sklad ? `Tovar asosiy skladdan chiqadi, naqd ${nqNomi && naqdKassaKerak ? `«${nqNomi}» kassasiga` : 'kassaga'} tushadi; sotuv ${fmtKun(sana)} kuniga yoziladi.` : `Tovar ${agent?.fullname}dagi yukdan chiqadi va sotuv uning ${fmtKun(sana)} kuniga yoziladi.` }} Yozilgan sotuv bekor qilinmaydi, xato faqat vozvrat (qaytarish) bilan to'g'rilanadi. Tovar va summani tekshirib oling.</p>
-          <p v-if="saqlashXato" class="ws-muammo">{{ saqlashXato }}</p>
+          <p v-if="saqlashXato" class="ws-muammo">{{ saqlashXato }}<RouterLink v-if="tgBlok && mijozId" :to="{ path: '/mijozlar', query: { mijoz: String(mijozId), tab: 'telegram' } }" class="ws-tg">Mijoz kartasini ochish ›</RouterLink></p>
           <p v-if="saqlashXato && imzoBlok" class="ws-izoh">Agent ilovada yuk dalolatnomasini imzolashi kerak. Agent rad etgan bo'lsa, yukni tuzating: <RouterLink :to="{ path: '/avtolavka', query: { agent: String(agentId), sana } }" class="ws-link">agent kuni → Yuk hujjatlari</RouterLink>.</p>
           <div class="ws-modal-ft">
             <button class="ws-btn" :disabled="saqlanmoqda" @click="tasdiq = false">Ortga</button>
@@ -769,6 +771,7 @@ textarea.ws-in { height:auto; padding:8px 9px; resize:vertical; width:100%; }
 .ws-jami span { font-size:13px; color:var(--mut); }
 .ws-jami b { font-size:24px; font-weight:600; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
 .ws-jami small { font-size:12.5px; font-weight:500; color:var(--mut); }
+.ws-tg { display:block; width:max-content; margin-top:5px; color:#7c3aed; font-weight:600; }
 .ws-sk { display:inline-flex; align-items:center; gap:5px; }
 .ws-sk s { color:var(--mut); }
 .ws-sk i { font-style:normal; font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:999px; background:#dcfce7; color:#166534; }

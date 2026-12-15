@@ -215,6 +215,7 @@
                 <span class="mj-faol" :class="m.faol ? 'on' : 'off'"><i/>{{ m.faol ? 'Faol' : 'Nofaol' }}</span>
                 <span v-if="m.telegram === 'faol'" class="mj-tg ok" title="Telegram botga ulangan">Telegram: ulangan</span>
                 <span v-else-if="m.telegram === 'bloklangan'" class="mj-tg bad" title="Mijoz botni bloklagan — xabar yetmaydi">Telegram: bloklagan</span>
+                <span v-else-if="tgQollab && tgMajburiy" class="mj-tg ogoh" title="Botga ulanmagan — sotuv va to'lov bloklangan"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>Ulanmagan</span>
                 <span v-else-if="tgQollab" class="mj-tg yoq" title="Telegram botga ulanmagan">Telegram: —</span>
               </td>
               <td class="td-act" @click.stop>
@@ -296,6 +297,7 @@
                   <span class="mj-sinf" :style="{ background: sinfColor(detailMijoz.sinf)+'18', color: sinfColor(detailMijoz.sinf) }" v-if="detailMijoz.sinf">{{ detailMijoz.sinf }}</span>
                   <span class="mj-panel-ry" :style="{ color: darajaOl(detailMijoz.reyting).rang, background: darajaOl(detailMijoz.reyting).fon }" :title="'Reyting ' + (detailMijoz.reyting ?? 100)">{{ detailMijoz.reyting ?? 100 }} · {{ darajaOl(detailMijoz.reyting).nom }}</span>
                   <span class="mj-faol" :class="detailMijoz.faol ? 'on' : 'off'"><i/>{{ detailMijoz.faol ? 'Faol' : 'Nofaol' }}</span>
+                  <button v-if="tgMajburiy && 'telegram' in detailMijoz && !detailMijoz.telegram" type="button" class="mj-tg ogoh mj-tg-b" title="Botga ulanmagan — sotuv va to'lov bloklangan. Bosing — bot havolasi ochiladi" @click="openEdit(detailMijoz); formTab = 'telegram'"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>Botga ulanmagan</button>
                 </div>
               </div>
               <div class="mj-panel-actions">
@@ -674,6 +676,7 @@ import BuyumKorish from '@/components/BuyumKorish.vue'
 import MijozSkidka from '@/components/MijozSkidka.vue'
 import MijozTelegram from '@/components/MijozTelegram.vue'
 import DokonRasm from '@/components/DokonRasm.vue'
+import { useRoute } from 'vue-router'
 import AgentOptlar from '@/components/AgentOptlar.vue'
 import { agentApi } from '@/api/api'
 import { useForma } from '@/validation/useForma'
@@ -696,6 +699,9 @@ const rows       = ref([])
 const mapRows    = ref([])
 /* Telegram holati (backend §34): 'faol' | 'bloklangan' | null. Filtr frontendda — joriy sahifa ichida */
 const fTg        = ref('')
+// Mijozni botga ulash majburiymi (§40). Bot sozlanmagan bo'lsa backend hech narsani cheklamaydi — ogohlantirish ham kerak emas
+const tgMajburiy = ref(false)
+api.get('/telegram/sozlama').then(d => { tgMajburiy.value = !!d?.majburiy && d?.bot?.sozlangan !== false }).catch(() => {})
 const tgQollab   = computed(() => rows.value.some(r => r && 'telegram' in r))
 const tgRows     = computed(() => !fTg.value ? rows.value : rows.value.filter(r => (fTg.value === 'yoq' ? !r.telegram : r.telegram === fTg.value)))
 const total      = ref(0)
@@ -910,6 +916,16 @@ async function deleteMijoz(m) {
 }
 
 function openDetail(m) { detailMijoz.value = m }
+/* /mijozlar?mijoz=ID&tab=telegram — sotuv va kassadagi Telegram xatosidan kelganda mijoz kartasi kerakli tabda ochiladi */
+const route = useRoute()
+watch(() => route.query.mijoz, async (v) => {
+  if (!Number(v)) return
+  try {
+    const m = await api.get(`/mijozlar/${Number(v)}`)
+    if (route.query.mijoz !== v) return
+    if (['telegram', 'skidka'].includes(route.query.tab)) { openEdit(m); formTab.value = route.query.tab } else openDetail(m)
+  } catch (e) { if (e?.message !== 'session_expired') alert(e?.message || "Mijozni ochib bo'lmadi") }
+}, { immediate: true })
 function toggleDay(d) {
   const i = selectedDays.value.indexOf(d)
   if (i >= 0) selectedDays.value.splice(i, 1)
@@ -1214,6 +1230,7 @@ onUnmounted(() => { if (leafletMap) { leafletMap.remove(); leafletMap = null } }
 .mj-qoldiq-joriy { font-size:12.5px; color:#475569; }
 .mj-qoldiq-joriy b.pos { color:#10b981; } .mj-qoldiq-joriy b.neg { color:#ef4444; } .mj-qoldiq-joriy b.zero { color:#64748b; }
 .mj-tg { display:block; margin-top:3px; font-size:11px; font-weight:600; white-space:nowrap; }
+.mj-tg.ogoh { display:flex; align-items:center; gap:4px; color:#b45309; } .mj-tg-b { margin:0; padding:2px 8px; border:1px solid #fcd34d; border-radius:999px; background:#fffbeb; font-family:inherit; cursor:pointer; }
 .mj-tg.ok { color:#15803d; } .mj-tg.bad { color:#dc2626; } .mj-tg.yoq { color:var(--muted, #9ca3af); font-weight:400; }
 .mj-faol { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; }
 .mj-faol i { width:7px; height:7px; border-radius:50%; background:currentColor; }

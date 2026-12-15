@@ -1,9 +1,10 @@
 <script setup lang="ts">
-/* TELEGRAM MIJOZ BOTI — SOZLAMALAR (backend §34)
+/* TELEGRAM MIJOZ BOTI — SOZLAMALAR (backend §34, §40)
      GET   /telegram/sozlama → { bot: { sozlangan, username, havola }, turlar, tur_nomlari, qatiy, ulangan_mijozlar, bloklagan_mijozlar }
-     PATCH /telegram/sozlama { turlar: { sotuv: true, … } } — faqat Admin
+     PATCH /telegram/sozlama { majburiy: bool } yoki { turlar: { sotuv: true, … } } — faqat Admin
      GET   /telegram/xabarlar?holat=xato&page= → { count, rows, page, pages } (100 tadan)
-   Qat'iy tur yoqilsa: mijoz botga ulanmagan yoki botni bloklagan bo'lsa, o'sha amal saqlanmaydi. Yumshoq tur — faqat xabar. */
+   majburiy — bitta umumiy kalit: yoniq bo'lsa ulanmagan / botni bloklagan mijozga sotuv, to'lov va h.k. saqlanmaydi.
+   turlar — faqat xabar yuborishni yoqadi/o'chiradi, amalni to'xtatmaydi. */
 import { ref, computed, onMounted } from 'vue'
 // @ts-ignore
 import { api } from '@/api/api'
@@ -28,13 +29,26 @@ async function yukla() {
 }
 async function saqla() {
   if (band.value || !ozgargan.value.length) return
-  const qatiyYoq = ozgargan.value.filter(k => turlar.value[k] && d.value?.qatiy?.[k])
-  if (qatiyYoq.length && !confirm(`Qat'iy tur yoqilmoqda: ${qatiyYoq.map(k => d.value.tur_nomlari?.[k] || k).join(', ')}.\n\nMijoz botga ulanmagan yoki botni bloklagan bo'lsa, bu amallar saqlanmaydi. Davom etilsinmi?`)) return
   band.value = true; xato.value = ''; xabar.value = ''
   try {
     qolla(await api.patch('/telegram/sozlama', { turlar: Object.fromEntries(ozgargan.value.map(k => [k, !!turlar.value[k]])) }))
     xabar.value = 'Saqlandi'
   } catch (e: any) { xato.value = e?.message || "Saqlab bo'lmadi" }   // backend 400/403 xabari o'zgarishsiz
+  finally { band.value = false }
+}
+
+/* Mijozni botga ulash majburiy — darhol saqlanadi. Turlardagi saqlanmagan belgilashlar yo'qolmaydi */
+const majburiyBor = computed(() => typeof d.value?.majburiy === 'boolean')
+async function majburiyAlmash() {
+  if (band.value || !admin) return
+  const yangi = !d.value.majburiy
+  if (yangi && !confirm(`Ulanmagan mijozlarga darhol sotib bo'lmaydi. Hozir ulangan: ${d.value.ulangan_mijozlar ?? 0} ta mijoz. Yoqilsinmi?`)) return
+  band.value = true; xato.value = ''; xabar.value = ''
+  try {
+    const x = await api.patch('/telegram/sozlama', { majburiy: yangi })
+    const qoralama = Object.fromEntries(ozgargan.value.map(k => [k, !!turlar.value[k]]))
+    d.value = x; turlar.value = { ...(x?.turlar || {}), ...qoralama }
+  } catch (e: any) { if (e?.message !== 'session_expired') xato.value = e?.message || "Saqlab bo'lmadi" }
   finally { band.value = false }
 }
 
@@ -76,15 +90,27 @@ onMounted(() => { yukla(); jurnal() })
         <div class="tg-st"><span><b>{{ d.ulangan_mijozlar ?? 0 }}</b> ulangan mijoz</span><span :class="{ bad: d.bloklagan_mijozlar > 0 }"><b>{{ d.bloklagan_mijozlar ?? 0 }}</b> botni bloklagan</span></div>
       </div>
 
-      <h3>Qaysi amallarda xabar yuborilsin</h3>
+      <label v-if="majburiyBor" class="tg-q tg-maj" :class="{ on: d.majburiy, yopiq: !admin }">
+        <input type="checkbox" :checked="d.majburiy" :disabled="!admin || band" @click.prevent="majburiyAlmash"/>
+        <span class="tg-kalit"><i/></span>
+        <span class="tg-t">
+          <b>Mijozni botga ulash majburiy</b>
+          <small v-if="d.majburiy">Botga ulanmagan yoki botni bloklagan mijozga sotuv, to'lov, vozvrat, almashtirish, buyum, va'da va zakaz saqlanmaydi (web panelda ham). Mijozni ulash, tahrirlash, yo'l, qo'ng'iroq, tashrif, rasm cheklanmaydi.</small>
+          <small v-else>Hech narsa cheklanmaydi. Ulangan mijozlarga quyidagi yoqilgan turlar bo'yicha xabar boradi.</small>
+          <small v-if="d.majburiy && !d.bot?.sozlangan" class="ogoh">Bot sozlanmagan — token qo'shilmaguncha bu cheklov ishlamaydi.</small>
+        </span>
+        <span class="tg-holat">{{ d.majburiy ? 'Yoniq' : "O'chiq" }}</span>
+      </label>
+
+      <h3>Xabar yuborish</h3>
+      <p class="tg-sub tg-sub2">Belgilangan amal haqida botga ulangan mijozga xabar yuboriladi. Bu belgilar amalni to'xtatmaydi.</p>
       <div class="tg-l">
         <label v-for="k in kalitlar" :key="k" class="tg-q" :class="{ on: turlar[k], yopiq: !admin }">
           <input type="checkbox" v-model="turlar[k]" :disabled="!admin || band"/>
           <span class="tg-kalit"><i/></span>
           <span class="tg-t">
-            <b>{{ turNomi(k) }}<em v-if="d.qatiy?.[k]" class="qatiy">qat'iy</em><em v-else>yumshoq</em></b>
-            <small v-if="d.qatiy?.[k]" class="ogoh">Yoqilsa: mijoz botga ulanmagan bo'lsa yoki botni bloklagan bo'lsa, bu amal saqlanmaydi</small>
-            <small v-else>Faqat xabar — amalni to'xtatmaydi</small>
+            <b>{{ turNomi(k) }}</b>
+            <small>Shu amal haqida mijozga xabar yuborilsin</small>
           </span>
         </label>
       </div>
@@ -145,6 +171,9 @@ onMounted(() => { yukla(); jurnal() })
 .tg-t { display:flex; flex-direction:column; gap:2px; } .tg-t b { font-size:13.5px; font-weight:600; }
 .tg-t em { font-style:normal; margin-left:8px; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:700; background:#f1f5f9; color:#64748b; } .tg-t em.qatiy { background:#fee2e2; color:#b91c1c; }
 .tg-t small { color:var(--m); font-size:12px; } .tg-t small.ogoh { color:#b45309; }
+.tg-maj { margin-top:16px; padding:16px 18px; } .tg-maj.on { background:rgba(124,58,237,.05); } .tg-maj .tg-t { flex:1; } .tg-maj .tg-t b { font-size:15px; } .tg-maj small { line-height:1.5; }
+.tg-holat { font-size:12.5px; font-weight:700; color:var(--m); } .tg-maj.on .tg-holat { color:#7c3aed; }
+.tg-sub2 { margin:-4px 0 12px; font-size:12.5px; }
 .tg-ft { display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:12px; }
 .tg-mut { color:var(--m); font-size:12.5px; } .tg-ok { color:#166534; font-size:13px; font-weight:600; }
 .tg-btn { height:34px; padding:0 14px; border-radius:8px; border:1px solid var(--l); background:var(--s); color:inherit; font:inherit; font-size:13px; font-weight:500; cursor:pointer; }

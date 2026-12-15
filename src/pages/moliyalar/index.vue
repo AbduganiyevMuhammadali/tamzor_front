@@ -188,7 +188,7 @@
                   <label>Summa</label>
                   <NumberInput v-model="addForm.summa" v-maydon:summa="af" css-class="km-in" placeholder="0"/>
                   <small v-if="tolovXato && mijozQarz > 0" class="km-fx">{{ tolovXato }}</small>
-                  <small v-else-if="tolovServerXato" class="km-fx">{{ tolovServerXato }}</small>
+                  <small v-else-if="tolovServerXato" class="km-fx">{{ tolovServerXato }}<RouterLink v-if="/Telegram botga ulanmagan|botni bloklagan/i.test(tolovServerXato) && addForm.mijoz_id" :to="{ path: '/mijozlar', query: { mijoz: String(addForm.mijoz_id), tab: 'telegram' } }" class="km-tg">Mijoz kartasini ochish ›</RouterLink></small>
                 </div>
                 <div class="km-field">
                   <label>To'lov usuli</label>
@@ -246,7 +246,7 @@ import { useForma, useSorovId } from '@/validation/useForma'
 import { tozala } from '@/validation/qoidalar'
 import * as sx from '@/validation/sxemalar'
 // @ts-ignore
-import { kassaApi, arizaApi, kassalarApi, xarajatApi, faylniOch } from '@/api/api'
+import { api, agentApi, kassaApi, kassalarApi, xarajatApi, faylniOch } from '@/api/api'
 
 const router = useRouter()
 const route = useRoute()
@@ -440,7 +440,14 @@ function fmtDateTime(s: string) {
 }
 
 async function loadMijozlar() {
-  try { const sp = await arizaApi.spravochnik(); mijozlar.value = sp.mijozlar || [] } catch (e: any) { showToast(e.message || "Mijozlar ro'yxatini yuklab bo'lmadi", 'err') }
+  // 2026-12-15: /arizalar/spravochnik faqat distributsiya mijozlarini beradi — Van Sell'da u bo'sh, to'lov kiritib bo'lmasdi.
+  // Diller mijozlari chiqmaydi: ularning qarzi va to'lovi dillerniki
+  try {
+    const [m, a] = await Promise.all([api.get('/mijozlar?all=true'), agentApi.spravochnik().catch(() => null)])
+    const dl = new Set((a?.agentlar || []).filter((x: any) => x.diller).map((x: any) => x.id))
+    mijozlar.value = (Array.isArray(m) ? m : m?.rows || []).filter((x: any) => !dl.has(x.agent_id))
+      .sort((x: any, y: any) => (Number(x.balans) || 0) - (Number(y.balans) || 0) || String(x.nomi).localeCompare(String(y.nomi)))
+  } catch (e: any) { showToast(e.message || "Mijozlar ro'yxatini yuklab bo'lmadi", 'err') }
 }
 
 onMounted(() => { load(); loadMijozlar(); xarajatApi.kassalar().then((d: any) => { kassalar.value = (d?.rows || []).map((k: any) => ({ ...k, faol: true })) }).catch(() => kassalarApi.list().then((d: any) => { kassalar.value = d?.kassalar || [] }).catch(() => {})) })
@@ -549,6 +556,7 @@ onMounted(() => { load(); loadMijozlar(); xarajatApi.kassalar().then((d: any) =>
 .km-in { height:38px; padding:0 11px; border:1.5px solid #e2e8f0; border-radius:9px; font-size:13.5px; color:#1e293b; outline:none; transition:.13s; box-sizing:border-box; }
 .km-in:focus { border-color:#8b5cf6; }
 .km-row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.km-tg { display:block; margin-top:4px; color:#7c3aed; font-weight:600; }
 .km-qarz { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; font-size:12.5px; color:#374151; }
 .km-qarz b { color:#b45309; }
 .km-qarz.yoq { color:#dc2626; }
