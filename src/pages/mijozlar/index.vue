@@ -172,9 +172,10 @@
               <td class="td-num">{{ (page - 1) * perPage + i + 1 }}</td>
               <td>
                 <div class="mj-name-cell">
-                  <div class="mj-av" :style="{ background: avRang(m.id) }">{{ m.nomi?.charAt(0)?.toUpperCase() }}</div>
+                  <!-- 2026-12-15: rasmi bor mijozda harf o'rniga do'kon rasmi (bosilsa kattasi ochiladi) -->
+                  <div class="mj-av mj-av-r" :style="{ background: avRang(m.id) }"><DokonRasm v-if="m.rasm" tur="avatar" :rasm="m.rasm" :nomi="m.nomi">{{ m.nomi?.charAt(0)?.toUpperCase() }}</DokonRasm><template v-else>{{ m.nomi?.charAt(0)?.toUpperCase() }}</template></div>
                   <div class="mj-name-mat">
-                    <div class="mj-nomi">{{ m.nomi }}<DokonRasm v-if="m.rasm" tur="belgi" :rasm="m.rasm" :nomi="m.nomi"/></div>
+                    <div class="mj-nomi">{{ m.nomi }}</div>
                     <div class="mj-yuridik">{{ [m.telefon, m.yuridik_nomi].filter(Boolean).join(' · ') || '—' }}</div>
                   </div>
                 </div>
@@ -265,7 +266,7 @@
               :class="{ 'mj-map-item--on': mapSelected === m.id }"
               @click="selectMapMijoz(m)"
             >
-              <div class="mj-av mj-av--sm" :style="{ background: avRang(m.id) }">{{ m.nomi?.charAt(0) }}</div>
+              <div class="mj-av mj-av--sm mj-av-r" :style="{ background: avRang(m.id) }"><DokonRasm v-if="m.rasm" tur="avatar" :rasm="m.rasm" :nomi="m.nomi">{{ m.nomi?.charAt(0) }}</DokonRasm><template v-else>{{ m.nomi?.charAt(0) }}</template></div>
               <div class="mj-map-info">
                 <div class="mj-nomi">{{ m.nomi }}</div>
                 <div class="mj-yuridik">{{ m.territoriya?.nomi || '—' }}</div>
@@ -287,7 +288,7 @@
         <div v-if="detailMijoz" class="mj-panel-overlay" @click.self="detailMijoz = null">
           <div class="mj-panel">
             <div class="mj-panel-hd">
-              <div class="mj-panel-av" :style="{ background: avRang(detailMijoz.id) }">{{ detailMijoz.nomi?.charAt(0)?.toUpperCase() }}</div>
+              <div class="mj-panel-av mj-av-r" :style="{ background: avRang(detailMijoz.id) }"><DokonRasm v-if="detailMijoz.rasm" tur="avatar" :rasm="detailMijoz.rasm" :nomi="detailMijoz.nomi">{{ detailMijoz.nomi?.charAt(0)?.toUpperCase() }}</DokonRasm><template v-else>{{ detailMijoz.nomi?.charAt(0)?.toUpperCase() }}</template></div>
               <div class="mj-panel-info">
                 <h3 class="mj-panel-name">{{ detailMijoz.nomi }}</h3>
                 <p class="mj-panel-sub">{{ detailMijoz.yuridik_nomi || detailMijoz.telefon || '—' }}</p>
@@ -1170,6 +1171,7 @@ onUnmounted(() => { if (leafletMap) { leafletMap.remove(); leafletMap = null } }
 .td-act { width:72px; text-align:right; }
 .mj-name-cell { display:flex; align-items:center; gap:10px; }
 .mj-av { width:36px; height:36px; border-radius:10px; color:#fff; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.mj-av-r { position:relative; }
 .mj-av--sm { width:28px; height:28px; border-radius:8px; font-size:11px; }
 .mj-name-mat { min-width:0; max-width:240px; }
 .mj-nomi    { font-size:13.5px; font-weight:700; color:#1e293b; overflow:hidden; text-overflow:ellipsis; }
