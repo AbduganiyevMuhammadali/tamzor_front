@@ -51,7 +51,7 @@ async function och() {
   agent.value = props.agentId ? Number(props.agentId) : ''; qidiruv.value = ''; turkum.value = ''; faqatTanlangan.value = false; izoh.value = ''; xato.value = ''
   yuklanmoqda.value = true
   try {
-    const [tv, ag] = await Promise.all([avtolavkaApi.tovarlar(), agentApi.getAll()])
+    const [tv, ag] = await Promise.all([avtolavkaApi.tovarlar(), agentApi.getAll({ diller: false })])
     tovarlar.value = (Array.isArray(tv) ? tv : tv?.data || tv?.rows || []).slice().sort((a, b) => String(a.nomi).localeCompare(String(b.nomi)))
     // Dillerga tovar "Dillerlar" bo'limidan beriladi (diller narxida, hujjat bilan)
     agentlar.value = (Array.isArray(ag) ? ag : ag?.rows || ag?.data || []).filter(a => a.faol !== false && !a.diller)

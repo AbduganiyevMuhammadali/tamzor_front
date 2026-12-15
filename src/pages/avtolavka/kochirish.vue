@@ -164,7 +164,7 @@ async function bekorQil() {
 }
 
 onMounted(async () => {
-  agentApi.getAll().then(d => { agentlar.value = Array.isArray(d) ? d : d?.rows || d?.data || d?.agentlar || [] }).catch(() => {})
+  agentApi.getAll({ diller: false }).then(d => { agentlar.value = Array.isArray(d) ? d : d?.rows || d?.data || d?.agentlar || [] }).catch(() => {})
   await yukla()
   if (route.query.yangi && yozadi.value) yangiOch()
 })

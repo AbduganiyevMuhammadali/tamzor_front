@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AgentOptlar from '@/components/AgentOptlar.vue'
 /* MIJOZLAR FAOLLIGI (backend §29) — oy bo'yicha reyting: kim nechta zakaz berdi, kim bermadi.
    GET /hisobot/mijoz-faollik?oy=YYYY-MM&min_zakaz=&agent_id=&holat=faol|nofaol&search=&page=
    Zakaz — bekor qilinmagan sotuv. Faol: shu oyda kamida N ta zakaz; nofaol: faol kartali, lekin zakazi N dan kam. */
@@ -85,7 +86,8 @@ onMounted(() => {
       </label>
       <select v-model="f.agent_id" @change="filtr">
         <option value="">Barcha agentlar</option>
-        <option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.nomi }}{{ a.diller ? ' (diller)' : '' }}</option>
+        <!-- 2026-12-15 diller ajratildi: <option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.nomi }}{{ a.diller ? ' (diller)' : '' }}</option> -->
+        <AgentOptlar :royxat="agentlar"/>
       </select>
       <input v-model="search" class="mf-q" maxlength="100" placeholder="Mijoz nomi yoki telefon" @input="f.page = 1" @keydown.enter="qd.darhol()"/>
     </div>

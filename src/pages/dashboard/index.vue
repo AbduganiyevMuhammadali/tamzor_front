@@ -264,7 +264,9 @@ const dillerOz = computed<any>(() => (asos.value?.kanallar || []).find((k: any) 
 const kanalUlush = (v: number) => (kanalJami.value > 0 ? Math.round((Number(v) || 0) / kanalJami.value * 100) : 0)
 const kassa = computed<any>(() => asos.value?.moliya || {})
 const qarz = computed<any>(() => asos.value?.debitorlik || {})
-const qarzdorlar = computed<any[]>(() => (asos.value?.top_qarzdorlar || []).slice(0, 3))
+// 2026-12-15 diller ajratildi: const qarzdorlar = computed<any[]>(() => (asos.value?.top_qarzdorlar || []).slice(0, 3))
+const qarzdorlar = computed<any[]>(() => (asos.value?.top_qarzdorlar || []).filter((q: any) => q.tur !== 'diller').slice(0, 3))
+const dillerQarzdorlar = computed<any[]>(() => (asos.value?.top_qarzdorlar || []).filter((q: any) => q.tur === 'diller').slice(0, 3))
 const omborQ = computed(() => Number(asos.value?.kpi?.ombor_summa) || 0)
 const omborKg = computed(() => Number(asos.value?.kpi?.ombor_dona) || 0)
 const omborH = computed<any>(() => asos.value?.ombor_holati || {})
@@ -510,8 +512,14 @@ const birinchi = computed(() => !agg.value && yuklanmoqda.value)
         <div v-if="qarz.muddati_otgan > 0" class="pk-xato">Muddati o'tgan: <b>{{ pulQ(qarz.muddati_otgan) }}</b></div>
         <div v-if="qarz.diller_qarz" class="pk-bolin">Mijozlar <b>{{ pulQ(qarz.mijoz_qarz || 0) }}</b> · Dillerlar <b>{{ pulQ(qarz.diller_qarz) }}</b> ({{ qarz.diller_soni }} ta)</div>
         <ul class="pk-l">
-          <li v-for="(q, i) in qarzdorlar" :key="q.tur === 'diller' ? 'd' + q.diller_id : q.id ?? i"><span>{{ q.nomi }}</span><b>{{ pulQ(q.qarz) }}</b></li>
+          <li v-for="(q, i) in qarzdorlar" :key="q.id ?? i"><span>{{ q.nomi }}</span><b>{{ pulQ(q.qarz) }}</b></li>
         </ul>
+        <template v-if="dillerQarzdorlar.length">
+          <div class="pk-gr">Dillerlar</div>
+          <ul class="pk-l">
+            <li v-for="q in dillerQarzdorlar" :key="'d' + q.diller_id" class="bos" title="Diller kartasini ochish" @click.prevent.stop="router.push(`/dillerlar/${q.diller_id}`)"><span>{{ String(q.nomi || '').replace(/^Diller:\s*/i, '') }}</span><b>{{ pulQ(q.qarz) }}</b></li>
+          </ul>
+        </template>
       </router-link>
 
       <router-link to="/ombor/qoldiqlar" class="karta pk">
@@ -739,6 +747,8 @@ const birinchi = computed(() => !agg.value && yuklanmoqda.value)
 .pul { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
 .pk { display:flex; flex-direction:column; gap:10px; text-decoration:none; color:inherit; transition:border-color .15s, transform .15s; }
 .pk:hover { border-color:var(--brand-200); transform:translateY(-1px); }
+.pk-gr { margin-top:2px; padding-top:9px; border-top:1px solid var(--line); font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--mut); }
+.pk-l li.bos:hover span { color:var(--acc); text-decoration:underline; }
 .pk-hd { display:flex; align-items:center; gap:10px; }
 .pk-hd b { font-size:14px; font-weight:700; }
 .pk-hd small { margin-left:auto; font-size:12px; color:var(--mut); }

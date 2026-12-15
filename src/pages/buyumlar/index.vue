@@ -1,4 +1,5 @@
 <script setup>
+import AgentOptlar from '@/components/AgentOptlar.vue'
 /* BUYUMLAR — sotilmaydigan jihozlar hisobi: muzlatgich, vitrina, stend, banner… (backend §23).
    Faqat soni yuritiladi (narx, seriya raqami yo'q). Uch joyda turadi: kompaniyada, agentda, mijozda (do'konda).
    Web'dan: kirim (kompaniyaga), agentga berish, agentdan qaytarish, agentdan agentga. Mijozga berish/olish — faqat agent ilovasidan.
@@ -51,12 +52,14 @@ const agentGuruhlar = computed(() => {
   const m = new Map()
   for (const r of hAgentlar.value) {
     if (hs.faqatBor && !r.buyumlar.length) continue
-    const k = r.territoriya?.id || 0
-    if (!m.has(k)) m.set(k, { nom: r.territoriya?.nomi || 'Viloyat belgilanmagan', agentlar: [], qolda: 0, mijozlarda: 0 })
+    // 2026-12-15 diller ajratildi: dillerlar viloyat guruhlarida emas, oxirida alohida guruhda
+    const dl = !!agentlar.value.find(a => a.id === r.agent?.id)?.diller
+    const k = dl ? 'diller' : r.territoriya?.id || 0
+    if (!m.has(k)) m.set(k, { dl, nom: dl ? 'Dillerlar' : r.territoriya?.nomi || 'Viloyat belgilanmagan', agentlar: [], qolda: 0, mijozlarda: 0 })
     const g = m.get(k); g.agentlar.push(r)
     for (const b of r.buyumlar) { g.qolda += b.qolda; g.mijozlarda += b.mijozlarda }
   }
-  return [...m.values()]
+  return [...m.values()].sort((a, b) => Number(a.dl) - Number(b.dl))
 })
 
 async function yukla() {
@@ -253,7 +256,7 @@ onMounted(() => {
       <div class="pl-fil">
         <input v-model="hf.dan" type="date" :max="hf.gacha || undefined" @change="tarixFiltr"/><span class="pl-mut">—</span><input v-model="hf.gacha" type="date" :min="hf.dan || undefined" @change="tarixFiltr"/>
         <select v-model="hf.tur" @change="tarixFiltr"><option value="">Barcha turlar</option><option v-for="(v, k) in TUR" :key="k" :value="k">{{ v[0] }}</option></select>
-        <select v-model="hf.agent_id" @change="tarixFiltr"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
+        <select v-model="hf.agent_id" @change="tarixFiltr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></select>
         <select v-model="hf.buyum_id" @change="tarixFiltr"><option value="">Barcha buyumlar</option><option v-for="b in katalog" :key="b.id" :value="b.id">{{ b.nomi }}</option></select>
         <button v-if="hf.mijoz_id" class="pl-btn sm" @click="tarixTozala">Mijoz filtri ×</button>
       </div>
@@ -288,7 +291,7 @@ onMounted(() => {
         <div class="pl-seg">
           <button v-for="x in [['agentlar', 'Agentlar bo\'yicha'], ['mijozlar', 'Mijozlar bo\'yicha'], ['buyumlar', 'Buyum bo\'yicha jami']]" :key="x[0]" :class="{ on: hs.tur === x[0] }" @click="hs.tur = x[0]; hisobotFiltr()">{{ x[1] }}</button>
         </div>
-        <template v-if="hs.tur !== 'buyumlar'"><select v-model="hs.agent_id" @change="hisobotFiltr"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select></template>
+        <template v-if="hs.tur !== 'buyumlar'"><select v-model="hs.agent_id" @change="hisobotFiltr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></select></template>
         <template v-if="hs.tur === 'agentlar'">
           <select v-model="hs.territoriya_id" @change="hisobotFiltr"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input v-model="hs.faqatBor" type="checkbox"/> Faqat buyumi borlar</label>
@@ -301,7 +304,7 @@ onMounted(() => {
           <thead><tr><th>Agent</th><th>Buyum</th><th class="r">Qo'lida</th><th class="r">Mijozlarida</th><th class="r">Jami</th></tr></thead>
           <tbody>
             <template v-for="g in agentGuruhlar" :key="g.nom">
-              <tr class="by-guruh"><td colspan="2"><b>{{ g.nom }}</b> <small style="display:inline">{{ g.agentlar.length }} ta agent</small></td><td class="r m">{{ g.qolda }}</td><td class="r m">{{ g.mijozlarda }}</td><td class="r m">{{ g.qolda + g.mijozlarda }}</td></tr>
+              <tr class="by-guruh"><td colspan="2"><b>{{ g.nom }}</b> <small style="display:inline">{{ g.agentlar.length }} ta {{ g.dl ? 'diller' : 'agent' }}</small></td><td class="r m">{{ g.qolda }}</td><td class="r m">{{ g.mijozlarda }}</td><td class="r m">{{ g.qolda + g.mijozlarda }}</td></tr>
               <template v-for="r in g.agentlar" :key="r.agent.id">
                 <tr v-if="!r.buyumlar.length"><td>{{ r.agent.nomi }}</td><td colspan="4" class="pl-mut">Buyum yo'q</td></tr>
                 <tr v-for="(b, i) in r.buyumlar" :key="b.buyum_id">
@@ -370,7 +373,7 @@ onMounted(() => {
           </div>
           <div v-if="kerakDan || kerakGa" class="by-ikki">
             <label v-if="kerakDan" class="pl-f"><span>Kimdan <i>*</i></span>
-              <select v-model="hm.dan" @change="danOzgardi"><option value="">— Agentni tanlang —</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}{{ a.faol === false ? ' (faolsiz)' : '' }}</option></select>
+              <select v-model="hm.dan" @change="danOzgardi"><option value="">— Agentni tanlang —</option><AgentOptlar :royxat="agentlar" faolsiz/></select>
             </label>
             <label v-if="kerakGa" class="pl-f"><span>Kimga <i>*</i></span>
               <select v-model="hm.ga"><option value="">— Agentni tanlang —</option><option v-for="a in gaTanlov" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>

@@ -4,41 +4,59 @@ import { useRoute } from 'vue-router'
 import { hisobotApi } from '@/api/api'
 import { useToast } from '@/composables/useToast'
 import { useQidiruv } from '@/composables/useQidiruv'
+import DillerOmborlar from '@/components/DillerOmborlar.vue'
+import { omborTuri, brakmi, omborEgasi, OMBOR_TABLAR } from '@/utils/omborTuri'
 
 const toast = useToast()
 const route = useRoute()
 
 // ?ombor=... — boshqa sahifadan (masalan Ishlab chiqarish → Xom ashyo ombori) shu ombor bilan ochish
-const filter = reactive({ ombor: typeof route.query.ombor === 'string' ? route.query.ombor : '', turkum: '', search: '' })
+const filter = reactive({ ombor: typeof route.query.ombor === 'string' ? route.query.ombor : '', turkum: '', search: '', brak: '' })
 
-const rows    = ref([])
+/* Uch tab (backend §39.3): kompaniya / agent / diller omborlari. Server `ombor_turi` bo'yicha beradi; eski backend bu
+   parametrni e'tiborsiz qoldirsa ham qatorlar shu yerda ajratiladi. Ombor va brak filtri — tab ichida, shu yerda. */
+const tab = ref(OMBOR_TABLAR.some(t => t.k === route.query.tab) ? route.query.tab : filter.ombor ? omborTuri({ ombor: filter.ombor }) : 'kompaniya')
+const xom     = ref([])
+const tabRows = computed(() => xom.value.filter(r => omborTuri(r) === tab.value))
+// 2026-12-15 diller ajratildi: const rows = ref([])
+const rows    = computed(() => tabRows.value.filter(r => (!filter.ombor || r.ombor === filter.ombor) && (!filter.brak || brakmi(r) === (filter.brak === 'ha'))))
+function tabTanla(k) { if (tab.value !== k) { tab.value = k; filter.ombor = ''; filter.turkum = ''; filter.brak = '' } }
 const loading = ref(false)
 
 const qd = useQidiruv({
   matn: toRef(filter, 'search'), yuklanmoqda: loading,
-  kalit: () => [filter.ombor, filter.turkum],
+  kalit: () => [tab.value, filter.turkum],
   yukla: q => {
-    const p = {}
-    if (filter.ombor)   p.ombor   = filter.ombor
+    if (tab.value === 'diller') return Promise.resolve([])   // diller omborlari alohida manzildan (DillerOmborlar)
+    const p = { ombor_turi: tab.value }
+    // 2026-12-15 diller ajratildi: if (filter.ombor) p.ombor = filter.ombor
     if (filter.turkum)  p.turkum  = filter.turkum
     if (q)              p.search  = q
     return hisobotApi.qoldiqlar(p)
   },
-  qolla: d => { rows.value = d },
+  qolla: d => { xom.value = Array.isArray(d) ? d : [] },
   xato: e => toast.error('Yuklash xatosi', e.message || ''),
 })
 const load = () => qd.qayta()
+const dillerRef = ref(null)
 
 onMounted(load)
-watch(() => [filter.ombor, filter.turkum], load)
+watch(() => [tab.value, filter.turkum], load)
 
 // Turkumlar (filter uchun)
 const turkumlar = computed(() => [...new Set(rows.value.map(r => r.turkum))].sort())
-const omborlar  = computed(() => [...new Set(rows.value.map(r => r.ombor))].sort())
+const omborlar  = computed(() => [...new Set(tabRows.value.map(r => r.ombor))].sort())
 // Brak omborlari (umumiy "Brak ombori" va "Agent: <ism> (brak)") sotilmaydi — jami qoldiqqa qo'shilmaydi,
 // faqat aynan shu ombor tanlanganda hisoblanadi
-const brakmi = (o) => /\(brak\)\s*$/i.test(o || '') || /^brak ombori$/i.test((o || '').trim())
-const sotiladigan = computed(() => (filter.ombor && brakmi(filter.ombor)) ? rows.value : rows.value.filter(r => !brakmi(r.ombor)))
+// 2026-12-15 diller ajratildi: brak endi `brak` maydonidan (utils/omborTuri): const brakmi = (o) => /\(brak\)\s*$/i.test(o || '') || /^brak ombori$/i.test((o || '').trim())
+const sotiladigan = computed(() => (rows.value.length && rows.value.every(brakmi)) ? rows.value : rows.value.filter(r => !brakmi(r)))
+/* Agent omborlari: har agent alohida guruh, brak ombori o'z agentining yonida */
+const guruhlar = computed(() => {
+  if (tab.value !== 'agent') return [{ nom: '', rows: rows.value }]
+  const m = new Map()
+  for (const r of rows.value) { const k = omborEgasi(r); if (!m.has(k)) m.set(k, { nom: k, rows: [], dona: 0, summa: 0, brak: 0 }); const g = m.get(k); g.rows.push(r); if (brakmi(r)) g.brak += Number(r.qoldiq_dona) || 0; else { g.dona += Number(r.qoldiq_dona) || 0; g.summa += Number(r.qoldiq_summa) || 0 } }
+  return [...m.values()].map(g => ({ ...g, rows: [...g.rows].sort((a, b) => Number(brakmi(a)) - Number(brakmi(b))) })).sort((a, b) => b.summa - a.summa)
+})
 
 // Jami
 const jamiDona    = computed(() => sotiladigan.value.reduce((s, r) => s + r.qoldiq_dona, 0))
@@ -148,8 +166,10 @@ const sparkPoints = computed(() => {
       </div>
     </div>
 
+    <div class="qd-tablar"><button v-for="t in OMBOR_TABLAR" :key="t.k" :class="{ on: tab === t.k }" @click="tabTanla(t.k)">{{ t.nom }}</button></div>
+
     <!-- ══ KPI STRIP ══ -->
-    <div class="qd-kpis">
+    <div v-if="tab !== 'diller'" class="qd-kpis">
       <div class="qd-kpi" style="--d:0ms">
         <div class="qd-kpi-ic qd-kpi-ic--indigo"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/></svg></div>
         <div class="qd-kpi-body">
@@ -203,21 +223,26 @@ const sparkPoints = computed(() => {
           <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
         </button>
       </div>
+      <template v-if="tab !== 'diller'">
       <select v-model="filter.ombor" class="qd-sel">
-        <option value="">Barcha omborlar</option>
+        <option value="">{{ tab === 'agent' ? 'Barcha agent omborlari' : 'Barcha kompaniya omborlari' }}</option>
         <option v-for="o in omborlar" :key="o" :value="o">{{ o }}</option>
       </select>
       <select v-model="filter.turkum" class="qd-sel">
         <option value="">Barcha turkumlar</option>
         <option v-for="t in turkumlar" :key="t">{{ t }}</option>
       </select>
-      <button class="qd-refresh" @click="load" :class="{ 'qd-refresh--spin': loading }" title="Yangilash">
+      <select v-model="filter.brak" class="qd-sel"><option value="">Yaroqli va brak</option><option value="yoq">Faqat yaroqli</option><option value="ha">Faqat brak</option></select>
+      </template>
+      <button class="qd-refresh" @click="tab === 'diller' ? dillerRef?.yukla() : load()" :class="{ 'qd-refresh--spin': loading }" title="Yangilash">
         <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
       </button>
     </div>
 
+    <DillerOmborlar v-if="tab === 'diller'" ref="dillerRef" :qidiruv="filter.search"/>
+
     <!-- ══ TABLE ══ -->
-    <div class="qd-card">
+    <div v-else class="qd-card">
       <div class="qd-tbl-wrap">
         <div v-if="loading && !rows.length" class="qd-loading">
           <span class="qd-spin"/>
@@ -245,7 +270,9 @@ const sparkPoints = computed(() => {
                 Qoldiqlar topilmadi
               </td>
             </tr>
-            <tr v-for="(r, i) in rows" :key="`${r.tovar_id}_${r.ombor}`" class="qd-tr" :style="{ '--ri': i }" @click="openDetail(r)">
+            <template v-for="g in guruhlar" :key="g.nom">
+            <tr v-if="g.nom" class="qd-tr-g"><td colspan="10"><b>{{ g.nom }}</b><span>{{ fmtSum(g.dona) }} kg · {{ fmtSum(g.summa) }} so'm</span><em v-if="g.brak">brak {{ fmtSum(g.brak) }} kg</em></td></tr>
+            <tr v-for="(r, i) in g.rows" :key="`${r.tovar_id}_${r.ombor}`" class="qd-tr" :style="{ '--ri': i }" @click="openDetail(r)">
               <td class="qd-td qd-td--av">
                 <div class="qd-av" :style="{ background: avatarColor(r.tovar_nomi) + '22', color: avatarColor(r.tovar_nomi) }">
                   {{ (r.tovar_nomi || '?').charAt(0).toUpperCase() }}
@@ -257,7 +284,7 @@ const sparkPoints = computed(() => {
                 <span v-else class="qd-muted">—</span>
               </td>
               <td class="qd-td">
-                <span class="qd-ombor-tag" :class="{ 'qd-ombor-tag--brak': brakmi(r.ombor) }" :title="brakmi(r.ombor) ? 'Brak — sotilmaydi, jami qoldiqqa kirmaydi' : ''">{{ r.ombor }}</span>
+                <span class="qd-ombor-tag" :class="{ 'qd-ombor-tag--brak': brakmi(r) }" :title="brakmi(r) ? 'Brak — sotilmaydi, jami qoldiqqa kirmaydi' : ''">{{ r.ombor }}</span>
               </td>
               <td class="qd-td qd-td--r qd-td--num">{{ fmtSum(r.kirim_dona) }}</td>
               <td class="qd-td qd-td--r qd-td--num">
@@ -282,6 +309,7 @@ const sparkPoints = computed(() => {
                 </span>
               </td>
             </tr>
+            </template>
           </tbody>
           <tfoot v-if="rows.length > 0">
             <tr class="qd-tr-jami">
@@ -548,5 +576,8 @@ const sparkPoints = computed(() => {
   .qd-drawer { width:100vw; }
   .qd-drawer-stats { grid-template-columns:1fr 1fr; }
 }
+.qd-tablar { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border-radius:11px; background:var(--seg-track, #f1f5f9); width:max-content; max-width:100%; }
+.qd-tablar button { padding:9px 16px; border:none; border-radius:8px; background:none; color:var(--seg-ink, #64748b); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; } .qd-tablar button.on { background:var(--seg-on-bg, #fff); color:var(--seg-on-ink, #7c3aed); box-shadow:0 1px 3px rgba(15,23,42,.1); }
+.qd-tr-g td { padding:9px 16px; background:var(--hov, #f5f3ff); font-size:13px; border-top:1px solid var(--card-border, #e5e7eb); } .qd-tr-g span { margin-left:10px; color:var(--mut, #64748b); } .qd-tr-g em { margin-left:10px; padding:2px 8px; border-radius:999px; background:#fef2f2; color:#b91c1c; font-style:normal; font-size:11.5px; font-weight:600; }
 .qd-ombor-tag--brak { background:#fef2f2 !important; color:#b91c1c !important; border-color:#fecaca !important; }
 </style>

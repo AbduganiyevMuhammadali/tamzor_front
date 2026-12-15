@@ -88,7 +88,8 @@
                   <div v-for="ms in o.masullar" :key="ms.nom" class="im-ag">
                     <div class="im-ag-n"><b>{{ ms.nom }}</b><span>{{ ms.soni }} mijoz</span></div>
                     <select v-model="agentXarita[ms.nom]" class="im-sel">
-                      <option v-for="a in o.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}<template v-if="a.avtolavka"> · Van Sell</template></option>
+                      <!-- 2026-12-15 diller ajratildi: <option v-for="a in o.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}<template v-if="a.avtolavka"> · Van Sell</template></option> -->
+                      <AgentOptlar :royxat="o.agentlar" :diller-ids="dillerIds"/>
                       <option value="yangi">＋ Yangi agent yaratish</option>
                       <option :value="null">Biriktirmaslik</option>
                     </select>
@@ -200,15 +201,18 @@
 </template>
 
 <script setup>
+import AgentOptlar from '@/components/AgentOptlar.vue'
 import { ref, reactive, computed } from 'vue'
 import { api } from '@/api/api'
 
 const emit = defineEmits(['yopildi'])
+defineProps({ dillerIds: { type: Object, default: null } })
 const QADAMLAR = ['Fayl', 'Moslash', 'Tekshiruv', 'Natija']
 const HOLAT = { yangi: 'Yangi', yangilanadi: 'Yangilanadi', ozgarishsiz: "O'zgarishsiz", xato: 'Xato' }
 const MAYDON_NOMI = {
   nomi: 'Nomi', telefon: 'Telefon', telefon2: "Qo'shimcha telefon", manzil: 'Manzil', mo_ljal: "Mo'ljal", yuridik_nomi: 'Yuridik nomi',
-  inn: 'STIR', bank: 'Bank', hisob_raqam: 'Hisob raqami', mfo: 'MFO', tashrif_kunlari: 'Tashrif kunlari', sinf: 'Sinf', narx_turi: 'Narx turi',
+  inn: 'STIR', bank: 'Bank', hisob_raqam: 'Hisob raqami', mfo: 'MFO', tashrif_kunlari: 'Tashrif kunlari', sinf: 'Sinf',
+  // 2026-12-15 optom yashirildi: narx_turi: 'Narx turi',
   kredit_limit: 'Kredit limiti', tolov_muddati_kun: "To'lov muddati", lat: 'Kenglik', lng: 'Uzunlik',
   territoriya_id: 'Hudud', kategoriya_id: 'Toifa', agent_id: 'Agent', faol: 'Holati',
 }
@@ -254,7 +258,7 @@ function namuna(k) {
   return (o.value.ustunlar[i]?.namuna || []).join(' · ')
 }
 function ozgarishMatn(q) {
-  return q.ozgarishlar.map(z => MAYDON_NOMI[z.maydon] || z.maydon).join(', ')
+  return q.ozgarishlar.filter(z => z.maydon !== 'narx_turi').map(z => MAYDON_NOMI[z.maydon] || z.maydon).join(', ')
 }
 
 function tanlandi(e) { const f = e.target.files?.[0]; if (f) oqi(f); e.target.value = '' }

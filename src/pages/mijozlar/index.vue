@@ -27,7 +27,7 @@
       </div>
     </div>
 
-    <MijozImport v-if="showImport" @yopildi="importYopildi" />
+    <MijozImport :diller-ids="dillerIds" v-if="showImport" @yopildi="importYopildi" />
 
     <!-- ── KPI ───────────────────────────────────────────────────────── -->
     <div class="mj-kpis" v-if="reytingXulosa">
@@ -93,7 +93,8 @@
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         <select class="mj-fsel" v-model="fAgent" @change="page=1; load()">
           <option value="">Agent</option>
-          <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option>
+          <!-- 2026-12-15 diller ajratildi: <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option> -->
+          <AgentOptlar :royxat="sprav.agentlar" :diller-ids="dillerIds"/>
         </select>
       </div>
       <div class="mj-fsel-wrap" :class="{ on: fSinf }">
@@ -479,7 +480,8 @@
                     <svg class="mj-sel-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     <select v-model="form.agent_id" class="mj-inp mj-inp--sel">
                       <option :value="null">— Agent tanlang —</option>
-                      <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option>
+                      <!-- 2026-12-15 diller ajratildi: <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option> -->
+          <AgentOptlar :royxat="sprav.agentlar" :diller-ids="dillerIds"/>
                     </select>
                     <svg class="mj-sel-arr" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
                   </div>
@@ -504,6 +506,7 @@
                     </label>
                   </div>
                 </div>
+                <!-- 2026-12-15 optom yashirildi: yangi mijozga 'chakana' yoziladi, mavjud mijozning narx_turi o'zgarmay qaytib ketadi
                 <div class="mj-fg">
                   <label>Narx turi</label>
                   <div class="mj-toggle">
@@ -511,6 +514,7 @@
                     <button type="button" class="mj-tog-btn" :class="{ 'on': form.narx_turi === 'optom' }" @click="form.narx_turi = 'optom'">Optom</button>
                   </div>
                 </div>
+                -->
                 <div class="mj-fg">
                   <label>Holat</label>
                   <div class="mj-toggle">
@@ -669,6 +673,7 @@ import BuyumKorish from '@/components/BuyumKorish.vue'
 import MijozSkidka from '@/components/MijozSkidka.vue'
 import MijozTelegram from '@/components/MijozTelegram.vue'
 import DokonRasm from '@/components/DokonRasm.vue'
+import AgentOptlar from '@/components/AgentOptlar.vue'
 import { agentApi } from '@/api/api'
 import { useForma } from '@/validation/useForma'
 import { tozala } from '@/validation/qoidalar'

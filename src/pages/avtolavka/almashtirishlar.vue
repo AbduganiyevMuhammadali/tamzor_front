@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AgentOptlar from '@/components/AgentOptlar.vue'
 /* ALMASHTIRISHLAR JURNALI (backend §36) — faqat ko'rish. Almashtirish agent ilovasida qilinadi:
    mijoz tovarni qaytaradi, o'rniga boshqa tovar oladi; farq naqd yoki qarz orqali yopiladi.
      GET /avtolavka/almashtirishlar?dan&gacha&agent_id&mijoz_id&search&page&limit
@@ -128,7 +129,7 @@ onMounted(() => {
 
     <div class="pl-fil">
       <input v-model="f.dan" type="date" :max="f.gacha || undefined" @change="filtr"/><span class="pl-mut">—</span><input v-model="f.gacha" type="date" :min="f.dan || undefined" @change="filtr"/>
-      <select v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
+      <select v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></select>
       <input v-model="search" class="al-q" maxlength="100" placeholder="Mijoz, agent yoki raqam" title="Yuklangan ro'yxat ichida qidiradi"/>
       <button v-if="f.mijoz_id" class="pl-btn sm" @click="f.mijoz_id = ''; filtr()">Mijoz filtri × </button>
     </div>

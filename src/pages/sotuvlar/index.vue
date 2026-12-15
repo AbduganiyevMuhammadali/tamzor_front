@@ -272,7 +272,7 @@
                       <span class="m-mmeta">
                         {{ mx.telefon || '—' }}
                         <span v-if="mx.sinf" class="m-sinf" :style="{ background: sinfColor(mx.sinf)+'22', color: sinfColor(mx.sinf) }">{{ mx.sinf }}</span>
-                        <span class="m-sinf" :class="mx.narx_turi === 'optom' ? 'm-narxturi--optom' : 'm-narxturi--chakana'">{{ mx.narx_turi === 'optom' ? 'Optom' : 'Chakana' }}</span>
+                        <!-- 2026-12-15 optom yashirildi: <span class="m-sinf" :class="mx.narx_turi === 'optom' ? 'm-narxturi--optom' : 'm-narxturi--chakana'">{{ mx.narx_turi === 'optom' ? 'Optom' : 'Chakana' }}</span> -->
                       </span>
                     </div>
                     <span class="m-bal" :class="parseFloat(mx.balans||0) >= 0 ? 'pos' : 'neg'">{{ fmtShort(parseFloat(mx.balans||0)) }}</span>
@@ -777,7 +777,8 @@ async function mijozNarxlariniYukla(id: number) {
 function pickMijoz(m: any) {
   form.mijoz_id = m.id; form.mijoz_nomi = m.nomi
   if (m.agent) { form.agent_id = m.agent.id; form.agent_nomi = m.agent.fullname }
-  tanlanganNarxTuri.value = m.narx_turi === 'optom' ? 'optom' : 'chakana'
+  // 2026-12-15 optom yashirildi: tanlanganNarxTuri.value = m.narx_turi === 'optom' ? 'optom' : 'chakana'
+  tanlanganNarxTuri.value = 'chakana'
   mijozNarxlariniYukla(m.id)
 }
 // Tovar narxi: mijozning narx ro'yxati bo'yicha; bo'lmasa mijoz turiga mos optom/chakana narx;
@@ -785,7 +786,8 @@ function pickMijoz(m: any) {
 function narxTovarUchun(t: any) {
   const royxat = mijozNarxlari.value[t.tovar_id]
   if (royxat) return Number(royxat)
-  const mos = tanlanganNarxTuri.value === 'optom' ? t.optom_narx : t.chakana_narx
+  // 2026-12-15 optom yashirildi: const mos = tanlanganNarxTuri.value === 'optom' ? t.optom_narx : t.chakana_narx
+  const mos = t.chakana_narx
   return Number(mos) || Number(t.sotuv_narx) || 0
 }
 function toggleTovar(t: any) {

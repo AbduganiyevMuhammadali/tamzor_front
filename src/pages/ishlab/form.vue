@@ -327,7 +327,7 @@ const IKON = {
           <div class="hs-karta-b">
             <div class="ic-sar">Sof mahsulot</div>
             <div class="ic-tab ic-tab--mah">
-              <div class="ic-th">Tovar</div><div class="ic-th r">{{ holat === 'qoralama' ? 'Kutilgan' : 'Chiqdi' }}</div><div class="ic-th r">Tannarx</div><div class="ic-th r">Chakana</div><div class="ic-th r">Optom</div><div class="ic-th r">Ustama</div><div />
+              <div class="ic-th">Tovar</div><div class="ic-th r">{{ holat === 'qoralama' ? 'Kutilgan' : 'Chiqdi' }}</div><div class="ic-th r">Tannarx</div><div class="ic-th r">Sotish narxi</div><!-- 2026-12-15 optom yashirildi: <div class="ic-th r">Optom</div> --><div class="ic-th r">Ustama</div><div />
               <template v-for="(q, i) in form.mah" :key="'m' + i">
                 <div class="ic-nom">
                   <TovarTanlash v-if="chiqishTahrir" v-model="q.tovar_id" :tovarlar="sp?.tovarlar || []" :band="band_('mah', i)" rejim="mahsulot" placeholder="Qaysi mahsulot…" @tanla="t => tovarTanlandi('mah', i, t)" />
@@ -340,7 +340,8 @@ const IKON = {
                 </div>
                 <div class="ic-td r"><b class="ic-tn">{{ mahHisob[i]?.narx ? fmt(mahHisob[i].narx, 2) : '—' }}</b><small v-if="form.mah.filter(x => x.tovar_id).length > 1 && mahHisob[i]">{{ (mahHisob[i].ulush * 100).toFixed(1) }}%</small></div>
                 <div class="ic-td r"><NumberInput v-if="chiqishTahrir" v-model="q.chakana_narx" :bosh="''" css-class="ic-inp" placeholder="—" /><template v-else>{{ n(q.chakana_narx) ? fmt(q.chakana_narx) : '—' }}</template></div>
-                <div class="ic-td r"><NumberInput v-if="chiqishTahrir" v-model="q.optom_narx" :bosh="''" css-class="ic-inp" placeholder="—" /><template v-else>{{ n(q.optom_narx) ? fmt(q.optom_narx) : '—' }}</template></div>
+                <!-- 2026-12-15 optom yashirildi: qiymat avvalgidek yuboriladi (tovardan oldindan to'ldirilgan yoki 0)
+                <div class="ic-td r"><NumberInput v-if="chiqishTahrir" v-model="q.optom_narx" :bosh="''" css-class="ic-inp" placeholder="—" /><template v-else>{{ n(q.optom_narx) ? fmt(q.optom_narx) : '—' }}</template></div> -->
                 <div class="ic-td r"><span v-if="ustama(q, i) !== null" :class="(ustama(q, i) as number) < 0 ? 'ic-zarar' : 'ic-foyda'">{{ (ustama(q, i) as number) > 0 ? '+' : '' }}{{ (ustama(q, i) as number).toFixed(0) }}%</span></div>
                 <button v-if="chiqishTahrir && form.mah.length > 1" class="ic-x" @click="form.mah.splice(i, 1)"><svg viewBox="0 0 24 24" v-html="IKON.ochir" /></button><div v-else />
               </template>
@@ -534,7 +535,8 @@ const IKON = {
 .ic-tab { display:grid; gap:7px 10px; align-items:center; }
 .ic-tab--xom { grid-template-columns:minmax(150px, 2fr) 100px 124px 96px 110px 28px; }
 .ic-tab--xar { grid-template-columns:minmax(150px, 2fr) 130px minmax(150px, 1.2fr) 28px; }
-.ic-tab--mah { grid-template-columns:minmax(140px, 2fr) 116px 92px 92px 92px 52px 28px; }
+/* 2026-12-15 optom yashirildi: minmax(140px, 2fr) 116px 92px 92px 92px 52px 28px */
+.ic-tab--mah { grid-template-columns:minmax(140px, 2fr) 116px 92px 110px 52px 28px; }
 .ic-tab--qsh { grid-template-columns:minmax(140px, 2fr) 116px 92px 92px 100px 28px; }
 .ic-hisob .hs-karta-b, .ic-chap .hs-karta-b { overflow-x:auto; }
 .ic-th { font-size:11px; font-weight:600; color:var(--mut); text-transform:uppercase; letter-spacing:.03em; }

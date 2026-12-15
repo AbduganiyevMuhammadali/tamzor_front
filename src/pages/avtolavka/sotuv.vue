@@ -429,7 +429,8 @@ const IKON = {
                 <small>{{ [mijoz.telefon, mijoz.manzil].filter(Boolean).join(' · ') || 'telefon va manzil kiritilmagan' }}</small>
                 <small>
                   Mas'ul: {{ mijoz.agent_nomi || 'biriktirilmagan' }}
-                  · Narx: {{ tayyor.narx_ruyxat?.nomi ? `Toifa narxi (${tayyor.narx_ruyxat.nomi})` : viloyatQoida ? `${tayyor.viloyat?.nomi} viloyati, ${mijoz.narx_turi === 'optom' ? 'optom' : 'chakana'}` : (mijoz.narx_turi === 'optom' ? 'optom' : 'chakana') }}
+                  <!-- 2026-12-15 optom yashirildi: viloyat nomidan keyin va standart o'rnida {{ mijoz.narx_turi === 'optom' ? 'optom' : 'chakana' }} -->
+                  · Narx: {{ tayyor.narx_ruyxat?.nomi ? `Toifa narxi (${tayyor.narx_ruyxat.nomi})` : viloyatQoida ? `${tayyor.viloyat?.nomi} viloyati` : 'standart' }}
                   · To'lov muddati {{ mijoz.tolov_muddati_kun }} kun
                 </small>
               </div>
@@ -472,7 +473,7 @@ const IKON = {
                         <b v-if="!sotilmaydi(t)" class="ws-nx-r">{{ fmtSum(t.narx) }}</b>
                         <small v-if="skidkali(t)" class="ws-asl ws-sk" :title="skidkaIzoh(t)"><s>{{ fmtSum(t.asl_narx) }}</s><i>skidka</i></small>
                         <small v-if="sotilmaydi(t)" class="ws-asl bad">Narx belgilanmagan</small>
-                        <small v-else class="ws-asl">{{ t.narx_manba === 'ruyxat' ? 'toifa narxi' : 'viloyat narxi' }}</small>
+                        <small v-else class="ws-asl">{{ t.narx_manba === 'ruyxat' ? 'toifa narxi' : t.narx_manba === 'agent' ? 'agent narxi' : 'viloyat narxi' }}</small>
                       </template>
                       <NumberInput v-else css-class="ws-in nx" :class="{ bad: son(narx[t.tovar_id]) <= 0 && son(miqdor[t.tovar_id]) > 0, edited: narxQolda[t.tovar_id] }"
                              v-model="narx[t.tovar_id]" :bosh="''" :placeholder="t.narx > 0 ? '' : 'narx'" :aria-label="`${t.tovar_nomi} narxi`" @input="narxOzgardi(t)"/>

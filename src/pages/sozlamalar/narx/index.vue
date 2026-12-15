@@ -151,7 +151,7 @@ async function formaSaqla() {
 async function standartQil(r: Ruyxat) {
   try {
     await api.patch(`/narx-ruyxatlar/${r.id}`, { standart: true })
-    toast.success('Standart qilindi', `"${r.nomi}" — ${TUR_NOMI[r.tur]} mijozlari uchun asosiy`)
+    toast.success('Standart qilindi', r.tur === 'optom' ? `"${r.nomi}"` : `"${r.nomi}" — ${TUR_NOMI[r.tur]} mijozlari uchun asosiy`)
     await yukla()
   } catch (e: any) { toast.error('Xato', e.message) }
 }
@@ -195,7 +195,8 @@ onMounted(yukla)
             <span v-if="r.standart" class="np-badge np-badge--std">Standart</span>
           </div>
           <div class="np-card-meta">
-            <span class="np-tur" :style="{ color: TUR_RANG[r.tur], background: TUR_RANG[r.tur] + '15' }">{{ TUR_NOMI[r.tur] }}</span>
+            <!-- 2026-12-15 optom yashirildi: optom ro'yxatda tur belgisi chiqmaydi -->
+            <span v-if="r.tur !== 'optom'" class="np-tur" :style="{ color: TUR_RANG[r.tur], background: TUR_RANG[r.tur] + '15' }">{{ TUR_NOMI[r.tur] }}</span>
             <span>{{ r.tovar_soni }} tovar</span>
             <span>· {{ r.kategoriya_soni }} toifa</span>
             <span v-if="!r.faol" class="np-off">nofaol</span>
@@ -210,7 +211,7 @@ onMounted(yukla)
           <div class="np-detal-hd">
             <div>
               <div class="np-detal-title">{{ tanlangan.nomi }}
-                <span class="np-tur" :style="{ color: TUR_RANG[tanlangan.tur], background: TUR_RANG[tanlangan.tur] + '15' }">{{ TUR_NOMI[tanlangan.tur] }}</span>
+                <span v-if="tanlangan.tur !== 'optom'" class="np-tur" :style="{ color: TUR_RANG[tanlangan.tur], background: TUR_RANG[tanlangan.tur] + '15' }">{{ TUR_NOMI[tanlangan.tur] }}</span>
                 <span v-if="tanlangan.standart" class="np-badge np-badge--std">Standart</span>
               </div>
               <div class="np-sub">{{ tanlangan.tovar_soni }} tovarda narx · {{ tanlangan.kategoriya_soni }} ta toifa shu ro'yxatda
@@ -240,12 +241,12 @@ onMounted(yukla)
                   <th>Tovar</th>
                   <th>Turkum</th>
                   <th class="np-r">Ro'yxat narxi</th>
-                  <th class="np-r">Eski chakana</th>
-                  <th class="np-r">Eski optom</th>
+                  <th class="np-r">Eski narx</th>
+                  <!-- 2026-12-15 optom yashirildi: <th class="np-r">Eski optom</th> -->
                 </tr>
               </thead>
               <tbody>
-                <tr v-if="detalYuklanmoqda"><td colspan="5" class="np-empty">Yuklanmoqda...</td></tr>
+                <tr v-if="detalYuklanmoqda"><td colspan="4" class="np-empty">Yuklanmoqda...</td></tr>
                 <tr v-for="t in tovarFiltr" :key="t.tovar_id" :class="{ 'np-changed': Number(draft[t.tovar_id] || 0) !== asl[t.tovar_id] }">
                   <td class="np-strong">{{ t.tovar_nomi }}</td>
                   <td class="np-mut">{{ t.turkum || '—' }}</td>
@@ -253,7 +254,7 @@ onMounted(yukla)
                     <NumberInput v-model="draft[t.tovar_id]" :bosh="''" css-class="np-in np-in--num" placeholder="standart"/>
                   </td>
                   <td class="np-r np-mut">{{ t.eski_chakana ? t.eski_chakana.toLocaleString() : '—' }}</td>
-                  <td class="np-r np-mut">{{ t.eski_optom ? t.eski_optom.toLocaleString() : '—' }}</td>
+                  <!-- 2026-12-15 optom yashirildi: <td class="np-r np-mut">{{ t.eski_optom ? t.eski_optom.toLocaleString() : '—' }}</td> -->
                 </tr>
               </tbody>
             </table>
@@ -270,10 +271,11 @@ onMounted(yukla)
         <div v-if="formaXato" class="np-err">{{ formaXato }}</div>
         <label class="np-lbl">Nomi *</label>
         <input v-model="forma.nomi" v-maydon:nomi="ff" class="np-in" placeholder="Masalan: Supermarket VIP"/>
-        <label class="np-lbl">Tur</label>
-        <select v-model="forma.tur" class="np-in">
+        <!-- 2026-12-15 optom yashirildi: mavjud optom ro'yxatini tahrirlashda tur maydoni chiqmaydi — qiymati o'zgarmay qaytib ketadi -->
+        <label v-if="forma.tur !== 'optom'" class="np-lbl">Tur</label>
+        <select v-if="forma.tur !== 'optom'" v-model="forma.tur" class="np-in">
           <option value="chakana">Chakana</option>
-          <option value="optom">Optom</option>
+          <!-- 2026-12-15 optom yashirildi: <option value="optom">Optom</option> -->
           <option value="maxsus">Maxsus</option>
         </select>
         <label class="np-lbl">Izoh</label>

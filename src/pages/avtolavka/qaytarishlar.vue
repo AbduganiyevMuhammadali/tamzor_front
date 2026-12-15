@@ -1,4 +1,5 @@
 <script setup>
+import AgentOptlar from '@/components/AgentOptlar.vue'
 /* QAYTARISHLAR — agent mijozdan qaytarib olgan tovarlar tarixi (backend §19, GET /avtolavka/qaytarishlar).
    Qaytarish aniq bir sotuvga bog'langan: sotuv summasi qaytarilgan qismga kamayadi.
    To'lov: 'qarz' — mijoz balansiga (qarzdan ayirildi), 'naqd' — agent mijozga naqd qaytardi. */
@@ -30,6 +31,7 @@ async function yukla() {
   } catch (e) { xato.value = xatoMatn(e); rows.value = [] } finally { yuklanmoqda.value = false }
 }
 const filtr = () => { f.page = 1; yukla() }
+const dillermi = (id) => !!agentlar.value.find(a => a.id === id)?.diller
 // Sotuv qaytarishdan oldin bo'lgan — jurnal 90 kun orqadan qidiradi
 const sotuvYol = (r) => { const g = new Date(r.sana), d = new Date(g); d.setDate(d.getDate() - 90); return { path: '/avtolavka/sotuvlar', query: { q: r.sotuv.raqam, dan: kun(d), gacha: kun(g) } } }
 
@@ -62,7 +64,7 @@ onMounted(() => {
 
     <div class="pl-fil">
       <input v-model="f.dan" type="date" :max="f.gacha || undefined" @change="filtr"/><span class="pl-mut">—</span><input v-model="f.gacha" type="date" :min="f.dan || undefined" @change="filtr"/>
-      <select v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
+      <select v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></select>
       <select v-model="f.viloyat_id" @change="filtr"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
       <button v-if="f.mijoz_id" class="pl-btn sm" @click="f.mijoz_id = ''; filtr()">Mijoz filtri × </button>
     </div>
@@ -75,7 +77,7 @@ onMounted(() => {
         <tbody>
           <tr v-for="r in rows" :key="r.id" class="bos" @click="och(r)">
             <td>{{ vaqt(r.sana) }}</td>
-            <td>{{ r.agent?.nomi || '—' }}</td>
+            <td>{{ r.agent?.nomi || '—' }}<span v-if="dillermi(r.agent?.id)" class="pl-bg pl-bg--pl" style="margin-left:6px" title="Dillerning o'z mijozidan qaytarishi">diller</span></td>
             <td>{{ r.mijoz?.nomi || '—' }}</td>
             <td>{{ r.viloyat?.nomi || '—' }}</td>
             <td @click.stop><RouterLink v-if="r.sotuv?.raqam" :to="sotuvYol(r)" class="pl-link" title="Sotuv chekini ochish">{{ r.sotuv.raqam }}</RouterLink><span v-else>—</span></td>

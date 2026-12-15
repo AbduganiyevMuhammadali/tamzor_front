@@ -72,27 +72,40 @@
           <div class="od-box-head">
             <div class="od-box-head-left">
               <span class="od-box-title">Tovar qoldiqlari</span>
-              <span class="od-box-cnt">{{ qoldiqlar.length }} xil tovar</span>
+              <span v-if="tab !== 'diller'" class="od-box-cnt">{{ tabQoldiq.length }} qator</span>
             </div>
-            <button class="od-link-btn" @click="$router.push('/ombor/qoldiqlar')">
+            <button class="od-link-btn" @click="$router.push({ path: '/ombor/qoldiqlar', query: { tab } })">
               Barchasi
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
           </div>
 
+          <div class="od-tablar">
+            <button v-for="t in OMBOR_TABLAR" :key="t.k" :class="{ on: tab === t.k }" @click="tab = t.k; activeOmbor = ''">{{ t.nom }}</button>
+          </div>
+          <DillerOmborlar v-if="tab === 'diller'" ixcham class="od-dil"/>
+          <template v-else>
           <div class="od-chips" v-if="omborlar.length > 1">
             <button class="od-chip" :class="{ 'od-chip--on': activeOmbor === '' }" @click="activeOmbor = ''">Barchasi</button>
             <button
               class="od-chip"
-              :class="{ 'od-chip--on': activeOmbor === o, 'od-chip--brak': brakmi(o) }"
+              :class="{ 'od-chip--on': activeOmbor === o, 'od-chip--brak': brakNomlar.has(o) }"
               v-for="o in omborlar" :key="o"
-              :title="brakmi(o) ? 'Brak ombori — sotilmaydi, sotiladigan qoldiqqa kirmaydi' : ''"
+              :title="brakNomlar.has(o) ? 'Brak ombori — sotilmaydi, sotiladigan qoldiqqa kirmaydi' : ''"
               @click="activeOmbor = o"
             >{{ o }}</button>
           </div>
-          <RouterLink v-if="/^Agent:.*\(brak\)\s*$/i.test(activeOmbor || '')" to="/avtolavka/brak" class="od-brak-link">Bu agent braki — brakni kompaniyaga qabul qilish ›</RouterLink>
+          <!-- 2026-12-15 diller ajratildi: v-if="/^Agent:.*\(brak\)\s*$/i.test(activeOmbor || '')" -->
+          <RouterLink v-if="tab === 'agent' && brakNomlar.has(activeOmbor)" to="/avtolavka/brak" class="od-brak-link">Bu agent braki — brakni kompaniyaga qabul qilish ›</RouterLink>
 
-          <div class="od-qoldiq-list">
+          <!-- Agentlar: har biri alohida guruh, braki yonida. Bosilsa — o'sha agent tovarlari -->
+          <div v-if="tab === 'agent' && !activeOmbor" class="od-ag">
+            <button v-for="g in agentGuruh" :key="g.nom" @click="activeOmbor = g.ombor">
+              <b>{{ g.nom }}</b><span v-if="g.brak" class="od-ag-br">brak {{ kg(g.brak) }} kg</span><span class="od-ag-r">{{ kg(g.dona) }} kg<small>{{ fmtSumShort(g.summa) }}</small></span>
+            </button>
+            <div v-if="!agentGuruh.length" class="od-empty"><span>Agentlarda tovar yo'q</span></div>
+          </div>
+          <div v-else class="od-qoldiq-list">
             <div class="od-qoldiq-row" v-for="(q, i) in filteredQoldiqlar.slice(0, 8)" :key="i">
               <div class="od-q-rank">{{ i + 1 }}</div>
               <div class="od-q-info">
@@ -114,6 +127,7 @@
               <span>Qoldiq yo'q</span>
             </div>
           </div>
+          </template>
         </div>
 
         <!-- Right col: Top + Trend -->
@@ -176,6 +190,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { api } from '@/api/api'
+import DillerOmborlar from '@/components/DillerOmborlar.vue'
+import { omborTuri, brakmi, omborEgasi, OMBOR_TABLAR } from '@/utils/omborTuri'
 
 const loading     = ref(true)
 const umumiy      = ref({})
@@ -204,16 +220,35 @@ async function load() {
 onMounted(load)
 
 // Brak omborlari: umumiy "Brak ombori" va har agentning "Agent: <ism> (brak)" — sotilmaydi, ro'yxat oxirida
-const brakmi = (o) => /\(brak\)\s*$/i.test(o || '') || /^brak ombori$/i.test((o || '').trim())
-const omborlar = computed(() => [...new Set(qoldiqlar.value.map(q => q.ombor).filter(Boolean))].sort((a, b) => Number(brakmi(a)) - Number(brakmi(b))))
+// 2026-12-15 diller ajratildi: brak endi `brak` maydonidan (utils/omborTuri), nom bo'yicha emas:
+// const brakmi = (o) => /\(brak\)\s*$/i.test(o || '') || /^brak ombori$/i.test((o || '').trim())
+// const omborlar = computed(() => [...new Set(qoldiqlar.value.map(q => q.ombor).filter(Boolean))].sort((a, b) => Number(brakmi(a)) - Number(brakmi(b))))
+const tab = ref('kompaniya')
+const tabQoldiq = computed(() => qoldiqlar.value.filter(q => omborTuri(q) === tab.value))
+const brakNomlar = computed(() => new Set(qoldiqlar.value.filter(brakmi).map(q => q.ombor)))
+// Agentning asosiy va brak ombori yonma-yon turadi
+const omborlar = computed(() => [...new Map(tabQoldiq.value.filter(q => q.ombor).map(q => [q.ombor, q])).values()]
+  .sort((a, b) => (tab.value === 'agent' ? omborEgasi(a).localeCompare(omborEgasi(b)) : 0) || Number(brakmi(a)) - Number(brakmi(b))).map(q => q.ombor))
+const agentGuruh = computed(() => {
+  const m = new Map()
+  for (const q of tabQoldiq.value) {
+    const nom = omborEgasi(q)
+    if (!m.has(nom)) m.set(nom, { nom, ombor: q.ombor, dona: 0, summa: 0, brak: 0 })
+    const g = m.get(nom)
+    if (brakmi(q)) g.brak += Number(q.qoldiq_dona) || 0
+    else { g.ombor = q.ombor; g.dona += Number(q.qoldiq_dona) || 0; g.summa += Number(q.qoldiq_summa) || 0 }
+  }
+  return [...m.values()].sort((a, b) => b.summa - a.summa)
+})
+const kg = (v) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 3 }).format(Number(v) || 0)
 
 const filteredQoldiqlar = computed(() =>
   activeOmbor.value
-    ? qoldiqlar.value.filter(q => q.ombor === activeOmbor.value)
-    : qoldiqlar.value
+    ? tabQoldiq.value.filter(q => q.ombor === activeOmbor.value)
+    : tabQoldiq.value
 )
 
-const maxQoldiq = computed(() => Math.max(...qoldiqlar.value.map(q => q.qoldiq_dona), 1))
+const maxQoldiq = computed(() => Math.max(...tabQoldiq.value.map(q => q.qoldiq_dona), 1))
 const maxTop    = computed(() => Math.max(...topTovarlar.value.map(t => t.summa), 1))
 const maxTrend  = computed(() => Math.max(...oylikTrend.value.map(t => t.summa), 1))
 
@@ -413,6 +448,11 @@ const navCards = [
 @media (max-width: 1400px) { .od-kpi-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 1100px) { .od-main-grid { grid-template-columns: 1fr; } .od-nav-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px)  { .od-kpi-grid { grid-template-columns: repeat(2, 1fr); } .od-nav-grid { grid-template-columns: 1fr 1fr; } .od-page { padding: 16px; } }
+.od-tablar { display:flex; flex-wrap:wrap; gap:4px; padding:4px; margin-bottom:10px; border-radius:10px; background:var(--seg-track, #f1f5f9); width:max-content; max-width:100%; }
+.od-tablar button { padding:7px 12px; border:none; border-radius:7px; background:none; color:var(--seg-ink, #64748b); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; } .od-tablar button.on { background:var(--seg-on-bg, #fff); color:var(--seg-on-ink, #7c3aed); box-shadow:0 1px 3px rgba(15,23,42,.1); }
+.od-dil { max-height:460px; overflow-y:auto; }
+.od-ag { display:flex; flex-direction:column; } .od-ag > button { display:flex; align-items:center; gap:10px; padding:10px 4px; border:none; border-bottom:1px solid #f1f5f9; background:none; font:inherit; font-size:13.5px; color:#1e293b; text-align:left; cursor:pointer; } .od-ag > button:hover { background:#f8f7fc; }
+.od-ag-r { margin-left:auto; text-align:right; font-weight:700; } .od-ag-r small { display:block; font-weight:500; color:#94a3b8; } .od-ag-br { padding:2px 8px; border-radius:999px; background:#fef2f2; color:#b91c1c; font-size:11.5px; font-weight:600; }
 .od-chip--brak { border-style:dashed; color:#b91c1c; }
 .od-brak-link { display:inline-block; margin:6px 0 2px; font-size:12.5px; font-weight:600; color:#b91c1c; text-decoration:none; }
 .od-brak-link:hover { text-decoration:underline; }

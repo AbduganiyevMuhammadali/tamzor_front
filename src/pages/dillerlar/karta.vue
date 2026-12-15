@@ -5,12 +5,17 @@
    Ruxsat: tovar berish/qaytarish — avtolavka:create yoki ombor:edit; to'lov — moliya:create yoki moliya:approve. */
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { dillerApi, avtolavkaApi, xarajatApi, api } from '@/api/api'
+import { dillerApi, agentApi, avtolavkaApi, xarajatApi, api } from '@/api/api'
 import { authStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
 import { useSorovId } from '@/validation/useForma'
 import NumberInput from '@/components/NumberInput.vue'
 import BuyumKorish from '@/components/BuyumKorish.vue'
+import DillerForma from '@/components/DillerForma.vue'
+
+/* Tahrirlash (§39) — Dillerlar ro'yxatidagi bilan bitta forma */
+const forma = ref(false), viloyatlar = ref([])
+function tahrirOch() { if (!viloyatlar.value.length) agentApi.spravochnik().then(d => { viloyatlar.value = d?.territoriyalar || [] }).catch(() => {}); forma.value = true }
 
 const route = useRoute(), toast = useToast()
 const id = computed(() => Number(route.params.id))
@@ -171,6 +176,7 @@ onMounted(yukla)
         <button v-if="tovarYozadi" class="pl-btn pl-btn--p" @click="berishOch">Tovar berish</button>
         <button v-if="pulYozadi" class="pl-btn pl-btn--ok" :disabled="!(d.qarz > 0)" :title="d.qarz > 0 ? '' : 'Dillerning qarzi yo\'q'" @click="tolovOch">To'lov qabul qilish</button>
         <button v-if="tovarYozadi" class="pl-btn" :disabled="!qManba.length" :title="qManba.length ? '' : 'Diller omborida tovar yo\'q'" @click="qaytarishOch">Qaytarish</button>
+        <button v-if="authStore.canView('supervayzer')" class="pl-btn" @click="tahrirOch">Tahrirlash</button>
       </div>
     </div>
     <p v-if="xato" class="pl-err">{{ xato }}</p>
@@ -397,6 +403,7 @@ onMounted(yukla)
         </div>
       </div>
     </div>
+    <DillerForma v-if="d" :ochiq="forma" :diller="d.diller" :viloyatlar="viloyatlar" @yop="forma = false" @saqlandi="forma = false; yukla()"/>
   </div>
 </template>
 

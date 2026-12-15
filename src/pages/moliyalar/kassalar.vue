@@ -38,7 +38,8 @@ async function kassalarYukla() {
   jami.value = d?.jami || {}
 }
 async function asosYukla() {
-  agentApi.spravochnik().then(d => { agentlar.value = d?.agentlar || [] }).catch(() => {})
+  // 2026-12-15 diller ajratildi: diller puli kassaga topshirilmaydi (o'z daftari bor) — bu filtrlarda faqat agentlar
+  agentApi.spravochnik().then(d => { agentlar.value = (d?.agentlar || []).filter(a => !a.diller) }).catch(() => {})
   kassalarApi.viloyatlar().then(d => { viloyatlar.value = Array.isArray(d) ? d : d?.viloyatlar || [] }).catch(() => {})
   kassalarApi.topshiruv.list({ holat: 'kutilmoqda', limit: 1 }).then(d => { kutTopshiruv.value = d?.jami?.soni || 0 }).catch(() => {})
 }

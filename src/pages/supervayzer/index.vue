@@ -51,11 +51,13 @@
         <option value="">Barcha hududlar</option>
         <option v-for="t in sprav.territoriyalar" :key="t.id" :value="t.id">{{ t.nomi }}</option>
       </select>
+      <!-- 2026-12-15 diller ajratildi: bu sahifada faqat agentlar
       <select v-if="dillerQollab" class="sv-fsel" v-model="filterDiller">
         <option value="">Agent va dillerlar</option>
         <option value="yoq">Faqat agentlar</option>
         <option value="ha">Faqat dillerlar</option>
       </select>
+      -->
       <select v-if="superAgentlar.length" class="sv-fsel" v-model="filterSuper">
         <option value="">Barcha super agentlar</option>
         <option v-for="s in superAgentlar" :key="s.id" :value="s.id">{{ s.fullname }} ({{ boysunuvchilar(s.id).length }})</option>
@@ -98,7 +100,7 @@
             <span class="sv-dot" :class="agent.online?'sv-dot--on':'sv-dot--off'"/>
           </div>
           <div class="sv-card-info">
-            <div class="sv-card-name">{{ agent.fullname }}<RouterLink v-if="agent.diller" :to="`/dillerlar/${agent.id}`" class="sv-super sv-super--diller" title="Diller kartasini ochish" @click.stop>Diller{{ agent.diller_qarz ? ' · qarzi ' + fmtPul(agent.diller_qarz) : '' }}</RouterLink><span v-if="agent.narx_ozgartirish" class="sv-super sv-super--narx" title="Ilovada narxni o'zgartira oladi">Narx ✎</span><span v-if="agent.mijoz_tahrir && !agent.diller" class="sv-super sv-super--mijoz" title="Ilovada mijozni tahrirlay oladi (telefon, manzil, lokatsiya)">Mijoz ✎</span><span v-if="agent.super_agent" class="sv-super" :title="`Super agent · ${boysunuvchilar(agent.id).length} ta agent biriktirilgan`">Super · {{ boysunuvchilar(agent.id).length }}</span></div>
+            <div class="sv-card-name">{{ agent.fullname }}<!-- 2026-12-15 diller ajratildi: <RouterLink v-if="agent.diller" :to="`/dillerlar/${agent.id}`" class="sv-super sv-super--diller" title="Diller kartasini ochish" @click.stop>Diller{{ agent.diller_qarz ? ' · qarzi ' + fmtPul(agent.diller_qarz) : '' }}</RouterLink> --><span v-if="agent.narx_ozgartirish" class="sv-super sv-super--narx" title="Ilovada narxni o'zgartira oladi">Narx ✎</span><span v-if="agent.mijoz_tahrir && !agent.diller" class="sv-super sv-super--mijoz" title="Ilovada mijozni tahrirlay oladi (telefon, manzil, lokatsiya)">Mijoz ✎</span><span v-if="agent.super_agent" class="sv-super" :title="`Super agent · ${boysunuvchilar(agent.id).length} ta agent biriktirilgan`">Super · {{ boysunuvchilar(agent.id).length }}</span></div>
             <div class="sv-card-meta">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               {{ agent.hudud || '—' }}<template v-if="agent.super_agent_nomi"> · {{ agent.super_agent_nomi }}</template>
@@ -788,7 +790,8 @@
                   </div>
                 </div>
 
-                <!-- Diller (backend §24): kompaniya hamkori — tovarni diller narxida oladi, o'z narxida sotadi, puli o'ziniki -->
+                <!-- 2026-12-15 diller ajratildi: diller faqat Dillerlar bo'limida yaratiladi va tahrirlanadi
+                Diller (backend §24): kompaniya hamkori — tovarni diller narxida oladi, o'z narxida sotadi, puli o'ziniki
                 <div v-if="dillerQollab" class="fm-field fm-field--full">
                   <label class="fm-check-card" :class="{ 'fm-check-card--on': form.diller }">
                     <input type="checkbox" v-model="form.diller" class="fm-check-input"/>
@@ -801,6 +804,7 @@
                     </span>
                   </label>
                 </div>
+                -->
 
                 <!-- Narxni ilovada o'zgartirish ruxsati (backend §20). Standart — o'chiq: agent viloyat narxida sotadi -->
                 <div v-if="narxQollab && !form.diller" class="fm-field fm-field--full">
@@ -1179,7 +1183,7 @@ const narxQollab = ref(false)   // backend narx_ozgartirish maydonini qaytarsa (
 const dillerQollab = ref(false) // backend diller maydonini qaytarsa (§24)
 const mijozTahrirQollab = ref(false) // backend mijoz_tahrir maydonini qaytarsa (§27)
 const kuzatuvQollab = ref(false)     // backend super_kuzatuv maydonini qaytarsa (§33)
-const filterDiller = ref('')
+// 2026-12-15 diller ajratildi: const filterDiller = ref('')
 // Agent puli: qo'lidagi naqd va kutilayotganlar — /kassalar/agentlar (eski backendda yo'q, shunda ko'rsatilmaydi)
 const pulAgent = ref(null)
 const pulKoradi = computed(() => authStore.hasPerm('moliya', 'view'))
@@ -1370,16 +1374,17 @@ async function load() {
 
     // Backend dan kelgan agentlar statistika bilan
     const rawAgents = statsRes?.agentlar || []
-    // Dillerlar statistika ro'yxatiga kirmaydi (ular kompaniya rejasi va KPIsida yo'q) — umumiy ro'yxatdan qo'shiladi,
-    // shunda ularni shu yerda tahrirlash va "Diller" belgisini boshqarish mumkin
-    try {
-      const hammasi = await agentApi.getAll()
-      const bor = new Set(rawAgents.map(a => a.id))
-      const royxat = Array.isArray(hammasi) ? hammasi : hammasi?.rows || hammasi?.data || []
-      const by = new Map(royxat.map(a => [a.id, a]))
-      rawAgents.forEach(a => { const x = by.get(a.id); if (x) { if (a.diller === undefined) a.diller = x.diller; if (a.diller_qarz === undefined) a.diller_qarz = x.diller_qarz } })
-      for (const a of royxat) if (a.diller && !bor.has(a.id)) rawAgents.push(a)
-    } catch { /* eski backend yoki ruxsat yo'q — faqat statistika ro'yxati */ }
+    // 2026-12-15 diller ajratildi: dillerlar bu ro'yxatga qo'shilmaydi (avval umumiy ro'yxatdan qo'shilardi)
+    // // Dillerlar statistika ro'yxatiga kirmaydi (ular kompaniya rejasi va KPIsida yo'q) — umumiy ro'yxatdan qo'shiladi,
+    // // shunda ularni shu yerda tahrirlash va "Diller" belgisini boshqarish mumkin
+    // try {
+    //   const hammasi = await agentApi.getAll()
+    //   const bor = new Set(rawAgents.map(a => a.id))
+    //   const royxat = Array.isArray(hammasi) ? hammasi : hammasi?.rows || hammasi?.data || []
+    //   const by = new Map(royxat.map(a => [a.id, a]))
+    //   rawAgents.forEach(a => { const x = by.get(a.id); if (x) { if (a.diller === undefined) a.diller = x.diller; if (a.diller_qarz === undefined) a.diller_qarz = x.diller_qarz } })
+    //   for (const a of royxat) if (a.diller && !bor.has(a.id)) rawAgents.push(a)
+    // } catch { /* eski backend yoki ruxsat yo'q — faqat statistika ro'yxati */ }
 
     // Super agent ma'lumoti statistikada bo'lmasa — spravochnikdan olinadi
     const spr = new Map((sprav.value.agentlar || []).map(a => [a.id, a]))
@@ -1390,7 +1395,7 @@ async function load() {
     const dq = new Map((sprav.value.agentlar || []).map(a => [a.id, a.diller]))
     rawAgents.forEach(a => { if (a.diller === undefined) a.diller = dq.get(a.id) })
     superQollab.value = [...rawAgents, ...(sprav.value.agentlar || [])].some(a => a && 'super_agent' in a)
-    agents.value = rawAgents.map(a => normalizeAgent({ ...a, super_agent: a.super_agent ?? spr.get(a.id)?.super_agent, super_agent_id: a.super_agent_id ?? spr.get(a.id)?.super_agent_id }))
+    agents.value = rawAgents.filter(a => !a.diller).map(a => normalizeAgent({ ...a, super_agent: a.super_agent ?? spr.get(a.id)?.super_agent, super_agent_id: a.super_agent_id ?? spr.get(a.id)?.super_agent_id }))
     const ism = new Map(agents.value.map(a => [a.id, a.fullname]))
     kassalarApi.agentlar().then(r => {
       const pm = new Map((Array.isArray(r) ? r : r?.agentlar || []).map(x => [x.id, x.pul]))
@@ -1474,7 +1479,7 @@ const filteredAgents = computed(() => {
   if (searchQ.value) { const q=searchQ.value.toLowerCase(); list=list.filter(a=>a.fullname?.toLowerCase().includes(q)) }
   if (filterHudud.value) list = list.filter(a => a.territoriya_id == filterHudud.value)
   // Super agent filtri: uning o'zi va unga biriktirilgan agentlar
-  if (filterDiller.value) list = list.filter(a => (filterDiller.value === 'ha') === !!a.diller)
+  // 2026-12-15 diller ajratildi: if (filterDiller.value) list = list.filter(a => (filterDiller.value === 'ha') === !!a.diller)
   if (filterSuper.value) list = list.filter(a => a.super_agent_id == filterSuper.value || a.id == filterSuper.value)
   return [...list].sort((a,b)=>{
     if (sortBy.value==='plan')     return b.plan_pct - a.plan_pct

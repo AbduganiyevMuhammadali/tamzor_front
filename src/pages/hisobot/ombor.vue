@@ -2,9 +2,11 @@
 /* OMBOR — omborda qancha pul turibdi, u necha kunga yetadi, davrda nima
    kirdi va sotildi, qaysi tovar yotib qolgan, qaysi biri tugayapti.
    Avtolavka ichki ko'chirishlari kirim/chiqim hisoblanmaydi. */
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 // @ts-ignore
 import { tahlilApi } from '@/api/api'
+import DillerOmborlar from '@/components/DillerOmborlar.vue'
+import { omborTuri, brakmi } from '@/utils/omborTuri'
 import HisobotSahifa from './kit/HisobotSahifa.vue'
 import KpiKarta from './kit/KpiKarta.vue'
 import UstunGrafik from './kit/UstunGrafik.vue'
@@ -26,6 +28,12 @@ const j = computed(() => d.value?.jami || {})
 const h = computed(() => d.value?.harakat || {})
 const TUR_NOM: Record<string, string> = { asosiy: 'Asosiy ombor', xom_ashyo: 'Xom ashyo (sotilmaydi)', mashina: 'Agentdagi tovar', brak: 'Brak (yaroqsiz)' }
 const omborRang = (t: string, i: number) => (t === 'asosiy' ? RANG.brand : t === 'brak' ? RANG.err : ['#a78bfa', '#c4b5fd', '#8b5cf6', '#ddd6fe'][i % 4])
+/* Omborlar ikki blokda (backend §39.3): kompaniya va agentlar. Brak jamiga kirmaydi. Diller omborlari — alohida blokda */
+const bloklar = computed(() => ([['kompaniya', 'Kompaniya omborlari', 'Asosiy sklad, xom ashyo va umumiy brak ombori'], ['agent', 'Agentlar', "Van Sell agentlari qo'lidagi tovar"]] as const).map(([k, nom, izoh]) => {
+  const rows = (d.value?.omborlar || []).filter((o: any) => omborTuri(o) === k), sof = rows.filter((o: any) => !brakmi(o))
+  return { k, nom, izoh, rows, qiymat: sof.reduce((s: number, o: any) => s + (Number(o.qiymat) || 0), 0), dona: sof.reduce((s: number, o: any) => s + (Number(o.dona) || 0), 0) }
+}))
+const dillerJami = ref<any>(null)
 const balans = computed(() => (h.value.kirim || 0) - (h.value.sotuv_tannarx || 0))
 
 function eksport(tur: 'harakatsiz' | 'tugayapti') {
@@ -45,6 +53,7 @@ function eksport(tur: 'harakatsiz' | 'tugayapti') {
     <template v-else>
       <div class="hs-grid hs-grid--kpi">
         <KpiKarta nom="Ombor qiymati (hozir)" :ikon="IKON.ombor" :qiymat="j.qiymat" birlik="so'm" :izoh="`${fmtMiqdor(j.dona)} kg · ${j.tovar_turi} xil tovar`"/>
+        <KpiKarta nom="Kompaniya omborlarida" :ikon="IKON.qutilar" :qiymat="bloklar[0]!.qiymat" birlik="so'm" :izoh="`${fmtMiqdor(bloklar[0]!.dona)} kg`"/>
         <KpiKarta nom="Zaxira yetadi" :ikon="IKON.soat" :qiymat="j.zaxira_kun ? `${j.zaxira_kun} kun` : '—'"
           :ton="!j.zaxira_kun ? 'neytral' : j.zaxira_kun < 14 ? 'warn' : j.zaxira_kun > 90 ? 'warn' : 'ok'"
           :izoh="!j.zaxira_kun ? 'Davrda sotuv yo\'q' : j.zaxira_kun > 90 ? 'Zaxira ko\'p — pul muzlab qolgan' : j.zaxira_kun < 14 ? 'Kam — xarid rejalashtiring' : 'Me\'yorida'"/>
@@ -85,26 +94,38 @@ function eksport(tur: 'harakatsiz' | 'tugayapti') {
         </section>
       </div>
 
-      <section class="hs-karta">
+      <!-- 2026-12-15 diller ajratildi: bitta "Omborlar va agentlar" jadvali o'rniga ikki blok -->
+      <section v-for="b in bloklar" :key="b.k" class="hs-karta">
         <div class="hs-karta-hd">
-          <span class="hs-karta-ic"><svg viewBox="0 0 24 24" v-html="IKON.qutilar"/></span>
-          <div class="hs-kt"><h2>Omborlar va agentlar</h2><p>Tovar qayerda turibdi</p></div>
+          <span class="hs-karta-ic"><svg viewBox="0 0 24 24" v-html="b.k === 'agent' ? IKON.mashina : IKON.qutilar"/></span>
+          <div class="hs-kt"><h2>{{ b.nom }}</h2><p>{{ b.izoh }}</p></div>
+          <div class="hs-kr"><b>{{ fmt(b.qiymat) }}</b>&nbsp;so'm</div>
         </div>
         <div class="hs-karta-b hs-karta-b--0 hs-jw">
           <table class="hs-jadval">
             <thead><tr><th>Ombor</th><th>Turi</th><th class="r">Tovar turi</th><th class="r">Kg</th><th class="r">Qiymati</th><th class="r">Ulush</th></tr></thead>
             <tbody>
-              <tr v-for="(o, i) in d.omborlar" :key="o.nomi">
+              <tr v-for="(o, i) in b.rows" :key="o.nomi">
                 <td><span class="om-dot" :style="{ background: omborRang(o.tur, Number(i)) }"/><b>{{ o.nomi }}</b></td>
                 <td><span class="hs-belgi" :class="o.tur === 'asosiy' || o.tur === 'xom_ashyo' ? 'hs-belgi--B' : o.tur === 'brak' ? 'hs-belgi--err' : 'hs-belgi--n'">{{ TUR_NOM[o.tur] }}</span></td>
                 <td class="r">{{ o.tovar_turi }}</td>
                 <td class="r">{{ fmtMiqdor(o.dona) }}</td>
                 <td class="r"><b>{{ fmt(o.qiymat) }}</b></td>
-                <td class="r m">{{ o.tur === 'brak' ? 'jamiga kirmaydi' : foizFmt(o.ulush) }}</td>
+                <td class="r m">{{ brakmi(o) ? 'jamiga kirmaydi' : foizFmt(o.ulush) }}</td>
               </tr>
+              <tr v-if="!b.rows.length"><td colspan="6"><div class="hs-bosh">{{ b.k === 'agent' ? 'Agentlarda tovar yo\'q' : 'Kompaniya omborlarida tovar yo\'q' }}</div></td></tr>
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section class="hs-karta">
+        <div class="hs-karta-hd">
+          <span class="hs-karta-ic"><svg viewBox="0 0 24 24" v-html="IKON.dokon"/></span>
+          <div class="hs-kt"><h2>Diller omborlari</h2><p>Dillerga berilgan tovar — kompaniya zaxirasiga va yuqoridagi jamiga kirmaydi</p></div>
+          <div v-if="dillerJami" class="hs-kr"><b>{{ fmt(dillerJami.summa) }}</b>&nbsp;so'm</div>
+        </div>
+        <div class="hs-karta-b"><DillerOmborlar @jami="v => dillerJami = v"/></div>
       </section>
 
       <div class="hs-grid hs-grid--2">

@@ -26,7 +26,8 @@
 
       <select v-model="f.agent_id" class="xm-sel">
         <option value="">Agentlar</option>
-        <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option>
+        <!-- 2026-12-15 diller ajratildi: <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option> -->
+        <AgentOptlar :royxat="sprav.agentlar" :diller-ids="dillerIds"/>
       </select>
 
       <select v-model="f.territoriya_id" class="xm-sel">
@@ -85,8 +86,10 @@
 
           <div v-if="openAgent" class="xm-acc-body">
             <div v-if="!agentlar.length" class="xm-empty-sm">Agent topilmadi</div>
+            <!-- 2026-12-15 diller ajratildi: v-for="a in agentlar" — dillerlar pastda alohida guruhda -->
+            <template v-for="a in tartibli" :key="a.id">
+            <div v-if="a.id === birinchiDiller" class="xm-guruh">Dillerlar</div>
             <div
-              v-for="a in agentlar" :key="a.id"
               class="xm-arow"
               :class="{ on: String(f.agent_id) === String(a.id) }"
               @click="agentTanla(a.id)"
@@ -95,6 +98,7 @@
               <span class="xm-aname">{{ a.fullname }}</span>
               <span class="xm-aqam" :class="qamClass(a)">{{ a.qamralgan }} / {{ a.mijoz_soni }}</span>
             </div>
+            </template>
           </div>
         </div>
 
@@ -156,9 +160,10 @@
 </template>
 
 <script setup>
+import AgentOptlar from '@/components/AgentOptlar.vue'
 import { ref, reactive, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 // @ts-ignore
-import { api, faylDataUrl, faylniOch } from '@/api/api'
+import { api, agentApi, faylDataUrl, faylniOch } from '@/api/api'
 import { fonQatlam } from '@/utils/xarita'
 import BoshHolat from '@/components/BoshHolat.vue'
 
@@ -174,6 +179,11 @@ const openStat  = ref(true)
 const mapEl = ref(null)
 
 const sprav = reactive({ agentlar: [], territoriyalar: [], kategoriyalar: [] })
+// Xarita va spravochnik javobida `diller` belgisi yo'q — dillerlar id'lari agentlar spravochnigidan olinadi
+const dillerIds = ref(new Set())
+agentApi.spravochnik().then(d => { dillerIds.value = new Set((d?.agentlar || []).filter(a => a.diller).map(a => a.id)) }).catch(() => {})
+const tartibli = computed(() => [...agentlar.value].sort((a, b) => Number(dillerIds.value.has(a.id)) - Number(dillerIds.value.has(b.id))))
+const birinchiDiller = computed(() => tartibli.value.find(a => dillerIds.value.has(a.id))?.id)
 const stat  = reactive({ jami: 0, koordinatali: 0, qamralgan: 0 })
 
 const f = reactive({
@@ -320,6 +330,7 @@ onBeforeUnmount(() => { if (map) { map.remove(); map = null } })
 </script>
 
 <style scoped>
+.xm-guruh { padding:9px 4px 4px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#64748b; border-top:1px solid #e2e8f0; margin-top:6px; }
 .xm-page { display:flex; flex-direction:column; height:calc(100vh - 64px); background:#f8fafc; }
 
 .xm-head { display:flex; align-items:center; gap:12px; padding:14px 20px; background:#fff; border-bottom:1px solid #e2e8f0; flex-shrink:0; }

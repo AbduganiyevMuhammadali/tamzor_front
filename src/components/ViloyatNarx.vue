@@ -1,7 +1,8 @@
 <script setup>
 /* Tovar kartasidagi "Viloyat narxlari" bloki (backend §20).
-   Har viloyat — bir qator: chakana va optom narx. Narxi yo'q viloyatda agentlar bu tovarni sota olmaydi.
+   Har viloyat — bir qator: umumiy narx. Narxi yo'q viloyatda agentlar bu tovarni sota olmaydi.
    Saqlashda faqat o'zgargan qatorlar va faqat o'zgargan narx maydoni yuboriladi; bo'sh qiymat narxni o'chiradi. */
+// 2026-12-15 optom yashirildi: optom ustuni ko'rsatilmaydi, PUT'ga optom_narx yuborilmaydi (backend uni o'zgartirmaydi)
 import { ref, computed, watch } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { viloyatNarxApi } from '@/api/api'
@@ -13,9 +14,11 @@ const rows = ref([]), yuklanmoqda = ref(false), band = ref(false), xato = ref(''
 
 const son = (v) => (v === '' || v == null ? null : Number(v) > 0 ? Number(v) : null)
 const vaqt = (s) => { if (!s) return ''; const d = new Date(s); return isNaN(+d) ? '' : d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) }
-const qolla = (d) => { rows.value = (d?.narxlar || []).map(r => ({ ...r, c: son(r.chakana_narx), o: son(r.optom_narx), c0: son(r.chakana_narx), o0: son(r.optom_narx) })) }
-const ozgargan = computed(() => rows.value.filter(r => son(r.c) !== r.c0 || son(r.o) !== r.o0))
-const xatoMatn = (e) => (e?.message === 'session_expired' ? '' : e?.status === 403 ? "Ruxsat yo'q" : e?.message || 'Xatolik')
+// 2026-12-15 optom yashirildi: o: son(r.optom_narx), o0: son(r.optom_narx)
+const qolla = (d) => { rows.value = (d?.narxlar || []).map(r => ({ ...r, c: son(r.chakana_narx), c0: son(r.chakana_narx) })) }
+// 2026-12-15 optom yashirildi: || son(r.o) !== r.o0
+const ozgargan = computed(() => rows.value.filter(r => son(r.c) !== r.c0))
+const xatoMatn = (e) => (e?.message === 'session_expired' ? '' : e?.message || 'Xatolik')
 
 async function yukla() {
   if (!props.tovarId) { rows.value = []; return }
@@ -28,7 +31,8 @@ async function saqla() {
   if (band.value || !ozgargan.value.length) return
   band.value = true; xato.value = ''; xabar.value = ''
   try {
-    const narxlar = ozgargan.value.map(r => ({ territoriya_id: r.territoriya_id, ...(son(r.c) !== r.c0 ? { chakana_narx: son(r.c) } : {}), ...(son(r.o) !== r.o0 ? { optom_narx: son(r.o) } : {}) }))
+    // 2026-12-15 optom yashirildi: ...(son(r.o) !== r.o0 ? { optom_narx: son(r.o) } : {})
+    const narxlar = ozgargan.value.map(r => ({ territoriya_id: r.territoriya_id, chakana_narx: son(r.c) }))
     const n = narxlar.length
     qolla(await viloyatNarxApi.tovarSaqla(props.tovarId, narxlar))
     xabar.value = `${n} ta viloyat narxi saqlandi — darhol kuchga kirdi`
@@ -40,17 +44,18 @@ defineExpose({ ozgargan })
 
 <template>
   <div class="vn">
-    <p class="vn-izoh">Agent o'z viloyatining narxida sotadi: mijoz narx turi chakana bo'lsa — chakana, optom bo'lsa — optom narx. Mijoz toifasiga narx ro'yxati biriktirilgan bo'lsa, o'sha ustun turadi.</p>
+    <!-- 2026-12-15 optom yashirildi: "mijoz narx turi chakana bo'lsa — chakana, optom bo'lsa — optom narx" -->
+    <p class="vn-izoh">Agent o'z viloyatining narxida sotadi. Mijoz toifasiga narx ro'yxati biriktirilgan bo'lsa, o'sha ustun turadi. Bitta agentga alohida narx — Sozlamalar → Viloyat narxlari jadvalida.</p>
     <p v-if="xato" class="pl-err">{{ xato }}</p>
     <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
     <div v-else-if="rows.length" class="pl-card">
       <table class="pl-tbl">
-        <thead><tr><th>Viloyat</th><th class="r">Chakana narx</th><th class="r">Optom narx</th><th>Oxirgi o'zgarish</th></tr></thead>
+        <thead><tr><th>Viloyat</th><th class="r">Viloyat narxi</th><!-- 2026-12-15 optom yashirildi: <th class="r">Optom narx</th> --><th>Oxirgi o'zgarish</th></tr></thead>
         <tbody>
-          <tr v-for="r in rows" :key="r.territoriya_id" :class="{ 'vn-oz': son(r.c) !== r.c0 || son(r.o) !== r.o0 }">
-            <td><b>{{ r.territoriya_nomi }}</b><small v-if="!son(r.c) && !son(r.o)" class="pl-neg">⚠ Narx yo'q — agentlar sotolmaydi</small><small v-else-if="!son(r.c) || !son(r.o)" class="vn-yarim">{{ !son(r.c) ? 'Chakana' : 'Optom' }} narx yo'q — shu narx turidagi mijozga sotilmaydi</small></td>
-            <td class="r"><NumberInput v-model="r.c" :bosh="null" :disabled="!tahrir" css-class="vn-in" placeholder="—" :aria-label="`${r.territoriya_nomi} chakana narx`"/></td>
-            <td class="r"><NumberInput v-model="r.o" :bosh="null" :disabled="!tahrir" css-class="vn-in" placeholder="—" :aria-label="`${r.territoriya_nomi} optom narx`"/></td>
+          <tr v-for="r in rows" :key="r.territoriya_id" :class="{ 'vn-oz': son(r.c) !== r.c0 }">
+            <td><b>{{ r.territoriya_nomi }}</b><small v-if="!son(r.c)" class="pl-neg">⚠ Narx yo'q — agentlar sotolmaydi</small><!-- 2026-12-15 optom yashirildi: <small v-else-if="!son(r.c) || !son(r.o)" class="vn-yarim">{{ !son(r.c) ? 'Chakana' : 'Optom' }} narx yo'q — shu narx turidagi mijozga sotilmaydi</small> --></td>
+            <td class="r"><NumberInput v-model="r.c" :bosh="null" :disabled="!tahrir" css-class="vn-in" placeholder="—" :aria-label="`${r.territoriya_nomi} viloyat narxi`"/></td>
+            <!-- 2026-12-15 optom yashirildi: <td class="r"><NumberInput v-model="r.o" :bosh="null" :disabled="!tahrir" css-class="vn-in" placeholder="—" :aria-label="`${r.territoriya_nomi} optom narx`"/></td> -->
             <td><template v-if="r.updatedAt">{{ vaqt(r.updatedAt) }}<small>{{ r.user_nomi || '' }}</small></template><span v-else class="pl-mut">—</span></td>
           </tr>
         </tbody>

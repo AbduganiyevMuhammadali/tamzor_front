@@ -357,6 +357,8 @@ export const dillerApi = {
   royxat:    (params = {})     => request(`/dillerlar${qs(params)}`),
   /** Karta: { diller, qarz, ombor:[{tovar_id, nomi, dona, narx}], brak_ombor, hujjatlar } */
   karta:     (id)              => request(`/dillerlar/${id}`),
+  /** Diller omborlari (§39.3): har diller — ombor va brak ombori tovarlari, jami dona va summa */
+  omborlar:  (params = {})     => request(`/dillerlar/omborlar${qs(params)}`),
   hujjatlar: (id, params = {}) => request(`/dillerlar/${id}/hujjatlar${qs(params)}`),
   hujjat:    (hid)             => request(`/dillerlar/hujjat/${hid}`),
   sotuvlar:  (id, params = {}) => request(`/dillerlar/${id}/sotuvlar${qs(params)}`),
@@ -400,7 +402,7 @@ export const xarajatApi = {
   sorovBekor:    (id)          => request(`/xarajatlar/sorovlar/${id}/bekor`, j('POST', {})),
 }
 
-/* Viloyat narxlari (backend §20): har tovarning har viloyatdagi chakana va optom narxi.
+/* Viloyat narxlari (backend §20) va agentning alohida narxi (§39).
  * Saqlashda faqat o'zgargan qatorlar yuboriladi; null — o'sha narxni o'chiradi. Saqlash — ombor:edit. */
 export const viloyatNarxApi = {
   /** Bitta tovar: { tovar, narxlar: [{ territoriya_id, territoriya_nomi, chakana_narx, optom_narx, updatedAt, user_nomi }] } */
@@ -408,7 +410,8 @@ export const viloyatNarxApi = {
   tovarSaqla:   (id, narxlar)   => request(`/tovar/${id}/viloyat-narxlari`, j('PUT', { narxlar })),
   /** Bitta viloyat jadvali: territoriya_id (majburiy), qidiruv, page, limit → { territoriya, data, page, limit, jami } */
   viloyat:      (params = {})   => request(`/tovar/viloyat-narxlari${qs(params)}`),
-  viloyatSaqla: (territoriyaId, narxlar) => request(`/tovar/viloyat-narxlari/${territoriyaId}`, j('PUT', { narxlar })),
+  /** Bitta tranzaksiya: narxlar [{ tovar_id, chakana_narx }], agent_narxlar [{ tovar_id, agent_id, narx|null }] → { saqlandi, agent_saqlandi } */
+  viloyatSaqla: (territoriyaId, narxlar, agentNarxlar) => request(`/tovar/viloyat-narxlari/${territoriyaId}`, j('PUT', { narxlar, ...(agentNarxlar ? { agent_narxlar: agentNarxlar } : {}) })),
 }
 
 /* Kassalar, plastik to'lovlar navbati, agent naqd/karta topshiruvlari (backend §17–19).
