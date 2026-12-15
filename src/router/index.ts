@@ -73,8 +73,10 @@ const router = createRouter({
         { path: 'ombor/partiya',    name: 'OmborPartiya',     meta: { module: 'ombor' },            component: () => import('../pages/ombor/partiya.vue') },
         { path: 'ombor/yigish',     redirect: '/ombor' },
         { path: 'ombor/qaytarish-qabul', redirect: '/ombor' },
-        { path: 'ishlab',           name: 'Ishlab',           meta: { module: 'ishlab' },           component: () => import('../pages/ishlab/index.vue') },
-        { path: 'ishlab/:id',       name: 'IshlabForm',       meta: { module: 'ishlab' },           component: () => import('../pages/ishlab/form.vue') },
+        // 2026-12-15 ishlab chiqarish olib tashlandi (eski havolalar Bosh sahifaga):
+        { path: 'ishlab/:eski(.*)?', redirect: '/dashboard' },
+  // { path: 'ishlab',           name: 'Ishlab',           meta: { module: 'ishlab' },           component: () => import('../pages/ishlab/index.vue') },
+  // { path: 'ishlab/:id',       name: 'IshlabForm',       meta: { module: 'ishlab' },           component: () => import('../pages/ishlab/form.vue') },
         { path: 'yetkazuvchilar',     name: 'Yetkazuvchilar',     meta: { module: 'ombor' },   component: () => import('../pages/yetkazuvchilar/index.vue') },
         { path: 'yetkazuvchilar/:id', name: 'YetkazuvchiDetail', meta: { module: 'ombor' },   component: () => import('../pages/yetkazuvchilar/detail.vue') },
         { path: 'hisobot',          name: 'Hisobot',          meta: { module: 'hisobot' },          component: () => import('../pages/hisobot/index.vue') },

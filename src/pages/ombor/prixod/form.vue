@@ -1236,6 +1236,7 @@ function avatarColor(name) {
                   <NumberInput v-model="newTovarForm.blokdagi_soni" css-class="pf-in" placeholder="1"/>
                 </div>
               </div>
+              <!-- 2026-12-15 ishlab chiqarish olib tashlandi: xom ashyo turi kerak emas, yangi tovar doim savdo tovari
               <div class="pf-field">
                 <label class="pf-lbl">Turi</label>
                 <div class="nt-tur" role="radiogroup" aria-label="Tovar turi">
@@ -1243,6 +1244,7 @@ function avatarColor(name) {
                   <button type="button" role="radio" :aria-checked="newTovarForm.turi === 'xom_ashyo'" :class="{ on: newTovarForm.turi === 'xom_ashyo' }" @click="newTovarForm.turi = 'xom_ashyo'">Xom ashyo<small>Xom ashyo omboriga, sotilmaydi</small></button>
                 </div>
               </div>
+              -->
             </div>
 
             <div class="cat-foot">

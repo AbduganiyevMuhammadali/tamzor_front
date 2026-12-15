@@ -33,7 +33,7 @@ const IZOH = [
 ]
 const HARAKATLAR = [
   { k: '', nom: 'Barchasi' }, { k: 'xarid', nom: 'Xarid' }, { k: 'sotuv', nom: 'Sotuv' }, { k: 'qaytarish', nom: 'Qaytarish' },
-  { k: 'kochirish', nom: "Ichki ko'chirish" }, { k: 'ishlab', nom: 'Ishlab chiqarish' }, { k: 'inventar', nom: 'Inventarizatsiya' },
+  { k: 'kochirish', nom: "Ichki ko'chirish" }, /* 2026-12-15 ishlab chiqarish olib tashlandi: { k: 'ishlab', nom: 'Ishlab chiqarish' }, */ { k: 'inventar', nom: 'Inventarizatsiya' },
 ]
 const BELGI: Record<string, string> = { xarid: 'hs-belgi--B', sotuv: 'hs-belgi--ok', qaytarish: 'hs-belgi--warn', kochirish: 'hs-belgi--n', ishlab: 'hs-belgi--B', inventar: 'hs-belgi--n', boshqa: 'hs-belgi--n' }
 const k = computed(() => d.value?.kpi || {})

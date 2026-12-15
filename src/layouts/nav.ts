@@ -142,11 +142,12 @@ export const MODULLAR: Modul[] = [
       { yol: '/ombor/partiya', nom: 'Partiyalar', izoh: 'Partiya va yaroqlilik muddati', ikon: IK.yorliq },
       { yol: '/yetkazuvchilar', nom: 'Yetkazuvchilar', izoh: "Qarz va to'lovlar", ikon: IK.zavod, kalit: 'postavshik' },
     ] },
-  { key: 'ishlab', perm: 'ishlab', nom: 'Ishlab chiqarish', izoh: 'Xom ashyo → sof mahsulot, tannarx', ikon: IK.zavod, yol: '/ishlab', zanjir: true,
-    sahifalar: [
-      { yol: '/ishlab', nom: 'Partiyalar', izoh: "Nima sarflandi, nima chiqdi, tannarx", ikon: IK.zavod, badge: { k: 'ishlab.jarayonda', ton: 'ish', matn: 'jarayonda' }, kalit: 'ishlab chiqarish sex tannarx xom ashyo partiya proizvodstvo' },
-      { yol: '/ishlab/yangi', nom: 'Yangi partiya', izoh: 'Xom ashyo → mahsulot, omborga kirim', ikon: IK.quti, kalit: 'yangi partiya ishlab chiqarish' },
-    ] },
+  // 2026-12-15 ishlab chiqarish olib tashlandi:
+  // { key: 'ishlab', perm: 'ishlab', nom: 'Ishlab chiqarish', izoh: 'Xom ashyo → sof mahsulot, tannarx', ikon: IK.zavod, yol: '/ishlab', zanjir: true,
+  // sahifalar: [
+  // { yol: '/ishlab', nom: 'Partiyalar', izoh: "Nima sarflandi, nima chiqdi, tannarx", ikon: IK.zavod, badge: { k: 'ishlab.jarayonda', ton: 'ish', matn: 'jarayonda' }, kalit: 'ishlab chiqarish sex tannarx xom ashyo partiya proizvodstvo' },
+  // { yol: '/ishlab/yangi', nom: 'Yangi partiya', izoh: 'Xom ashyo → mahsulot, omborga kirim', ikon: IK.quti, kalit: 'yangi partiya ishlab chiqarish' },
+  // ] },
   { key: 'dillerlar', perm: 'avtolavka', nom: 'Dillerlar', izoh: 'Hamkor sotuvchilar: tovar berish, qarz, to\'lov', ikon: IK.dokon, yol: '/dillerlar', zanjir: true, faqat: 'distributsiya', match: ['/dillerlar'],
     sahifalar: [
       { yol: '/dillerlar', nom: "Dillerlar ro'yxati", izoh: 'Qarzi, ombori, mijozlari', ikon: IK.dokon, aniq: true, ruxsat: DILLER_KORISH, kalit: 'diller hamkor sotuvchi qarz berish tolov qaytarish' },

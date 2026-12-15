@@ -29,7 +29,7 @@ const h = computed(() => d.value?.harakat || {})
 const TUR_NOM: Record<string, string> = { asosiy: 'Asosiy ombor', xom_ashyo: 'Xom ashyo (sotilmaydi)', mashina: 'Agentdagi tovar', brak: 'Brak (yaroqsiz)' }
 const omborRang = (t: string, i: number) => (t === 'asosiy' ? RANG.brand : t === 'brak' ? RANG.err : ['#a78bfa', '#c4b5fd', '#8b5cf6', '#ddd6fe'][i % 4])
 /* Omborlar ikki blokda (backend §39.3): kompaniya va agentlar. Brak jamiga kirmaydi. Diller omborlari — alohida blokda */
-const bloklar = computed(() => ([['kompaniya', 'Kompaniya omborlari', 'Asosiy sklad, xom ashyo va umumiy brak ombori'], ['agent', 'Agentlar', "Van Sell agentlari qo'lidagi tovar"]] as const).map(([k, nom, izoh]) => {
+const bloklar = computed(() => ([['kompaniya', 'Kompaniya omborlari', 'Asosiy sklad va umumiy brak ombori'], ['agent', 'Agentlar', "Van Sell agentlari qo'lidagi tovar"]] as const).map(([k, nom, izoh]) => {
   const rows = (d.value?.omborlar || []).filter((o: any) => omborTuri(o) === k), sof = rows.filter((o: any) => !brakmi(o))
   return { k, nom, izoh, rows, qiymat: sof.reduce((s: number, o: any) => s + (Number(o.qiymat) || 0), 0), dona: sof.reduce((s: number, o: any) => s + (Number(o.dona) || 0), 0) }
 }))

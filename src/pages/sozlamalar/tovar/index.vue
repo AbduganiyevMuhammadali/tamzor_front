@@ -132,7 +132,7 @@ const columns: Column<Tovar>[] = [
   { key: 'id',              label: 'ID',             sortable: true, width: '80px' },
   { key: 'nomi',            label: 'Nomi',           sortable: true },
   { key: 'turkum',          label: 'Turkum',         sortable: true },
-  { key: 'turi',            label: 'Turi',           sortable: true },
+  // 2026-12-15 ishlab chiqarish olib tashlandi: { key: 'turi', label: 'Turi', sortable: true },
   { key: 'podkategoriya',   label: 'Podkategoriya' },
   { key: 'savdoYonalishi',  label: "Savdo yo'nalishi" },
   { key: 'shtrixKod',       label: 'Shtrix-kod' },
@@ -443,11 +443,13 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
 
     <!-- Filters -->
     <div class="tv-filters">
+      <!-- 2026-12-15 ishlab chiqarish olib tashlandi: xom ashyo turi kerak emas, yangi tovar doim savdo tovari
       <select class="flt-sel" v-model="filterTuri" aria-label="Turi">
         <option value="">Barcha turlar</option>
         <option value="tovar">Savdo tovarlari</option>
         <option value="xom_ashyo">Xom ashyo</option>
       </select>
+      -->
       <select class="flt-sel" v-model="filterFaol">
         <option value="all">Faol, Faol emas</option>
         <option value="true">Faol</option>
@@ -791,7 +793,8 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
                   <input v-model="form.nomi" v-maydon:nomi="f" class="fg-in" placeholder="Masalan: Coca Cola 0.5L" :disabled="readonly"/>
                 </div>
 
-                <!-- Tovar turi: savdo tovari yoki xom ashyo (alohida omborda, sotilmaydi) -->
+                <!-- 2026-12-15 ishlab chiqarish olib tashlandi: xom ashyo turi kerak emas, yangi tovar doim savdo tovari
+                Tovar turi: savdo tovari yoki xom ashyo (alohida omborda, sotilmaydi)
                 <div class="fg-field fg-full">
                   <label class="fg-lbl">Turi</label>
                   <div class="tur-seg" role="radiogroup" aria-label="Tovar turi">
@@ -804,6 +807,7 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
                   </div>
                   <p v-if="modalMode === 'edit'" class="tur-hint">Turi o'zgartirilsa, skladdagi qoldig'i avtomatik yangi turi omboriga o'tkaziladi.</p>
                 </div>
+                -->
 
                 <div class="fg-field">
                   <label class="fg-lbl">Turkum <span class="req">*</span></label>
