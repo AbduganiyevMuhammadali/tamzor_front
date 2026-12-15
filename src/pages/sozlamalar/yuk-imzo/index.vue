@@ -1,13 +1,17 @@
 <script setup lang="ts">
 /* YUK DALOLATNOMASI IMZOSI (backend §32) — GET/PATCH /sozlama/yuk-imzo { yuk_imzo_majburiy }.
    Yoqilsa: omborchi yuk bergach agent ilovada dalolatnomani imzolamaguncha sota olmaydi. O'zgartirish — faqat Admin. */
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 // @ts-ignore
 import { api } from '@/api/api'
 import { authStore } from '@/stores/auth'
+import Topshiruvchi from './Topshiruvchi.vue'
 
 const admin = authStore.state.user?.role === 'Admin'
 const yoqilgan = ref(false)
+/* Saqlanmagan topshiruvchi ismi/imzosi bo'lsa, boshqa bo'limga o'tishdan oldin so'raladi */
+const tsRef = ref<any>(null)
+defineExpose({ ozgargan: computed(() => tsRef.value?.ozgargan || []) })
 const yuklandi = ref(false)
 const band = ref(false)
 const xato = ref('')
@@ -50,6 +54,8 @@ async function almashtir() {
     <p v-if="!admin" class="yi-izoh">Bu sozlamani faqat Admin o'zgartira oladi.</p>
     <p v-if="xabar" class="yi-ok">{{ xabar }}</p>
     <p v-if="xato" class="yi-xato">{{ xato }}</p>
+
+    <Topshiruvchi v-if="admin" ref="tsRef"/>
   </div>
 </template>
 

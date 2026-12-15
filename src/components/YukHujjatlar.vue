@@ -59,14 +59,24 @@ async function tuzatSaqla() {
 /* ── Dalolatnoma ── */
 const dl = ref<any>(null)
 const imzoRasm = ref('')
+const topshirdiRasm = ref('')
+const rasmBand = ref(false)     // imzolar yuklanguncha chop etilmaydi — aks holda qog'ozda imzosiz chiqardi
 const dlXato = ref('')
 async function dalolatnomaOch(h: any) {
-  xato.value = ''; dlXato.value = ''; imzoRasm.value = ''
+  xato.value = ''; dlXato.value = ''; imzoRasm.value = ''; topshirdiRasm.value = ''; rasmBand.value = false
   try {
     const d = await avtolavkaApi.dalolatnoma(h.id)
     dl.value = d
-    // Imzo rasmi /uploads ostida — token bilan olinadi (chek fayllari kabi)
-    if (d.agent_imzo) faylDataUrl(d.agent_imzo).then((u: string) => { if (dl.value?.id === d.id) imzoRasm.value = u }).catch(() => { if (dl.value?.id === d.id) dlXato.value = "Imzo rasmini yuklab bo'lmadi" })
+    // Imzo rasmlari /uploads ostida — token bilan olinadi (chek fayllari kabi). Topshiruvchini backend beradi (§38):
+    // imzolangan hujjatda o'sha paytdagisi, kutilayotganida hozirgisi
+    const ol = async (yol: string | null | undefined, joy: typeof imzoRasm) => {
+      if (!yol) return
+      try { const u = await faylDataUrl(yol); if (dl.value === ochilgan) joy.value = u }
+      catch { if (dl.value === ochilgan) dlXato.value = "Imzo rasmini yuklab bo'lmadi" }
+    }
+    const ochilgan = dl.value
+    rasmBand.value = true
+    Promise.all([ol(d.agent_imzo, imzoRasm), ol(d.topshiruvchi?.imzo, topshirdiRasm)]).then(() => { if (dl.value === ochilgan) rasmBand.value = false })
   } catch (e: any) { xato.value = e?.message || "Dalolatnomani ochib bo'lmadi" }
 }
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
@@ -84,8 +94,8 @@ function chopEt() {
     .kim { display: flex; gap: 24px; margin-bottom: 12px; } .kim div { flex: 1; border: 1px solid #bbb; border-radius: 6px; padding: 8px 10px; } .kim small { display: block; color: #555; font-size: 11px; }
     table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #999; padding: 5px 8px; } th { background: #f0f0f0; font-size: 12px; text-align: left; }
     .r { text-align: right; white-space: nowrap; } .c { text-align: center; width: 36px; } tfoot td { font-weight: 700; }
-    .imzo { display: flex; gap: 24px; margin-top: 34px; } .imzo div { flex: 1; } .imzo .chiziq { border-bottom: 1px solid #111; height: 70px; display: flex; align-items: flex-end; justify-content: center; }
-    .imzo img { max-height: 66px; max-width: 100%; } .imzo small { color: #444; font-size: 11.5px; display: block; margin-top: 4px; }
+    .imzo { display: flex; gap: 24px; margin-top: 34px; break-inside: avoid; } .imzo div { flex: 1; } .imzo .chiziq { border-bottom: 1px solid #111; height: 70px; display: flex; align-items: flex-end; justify-content: center; }
+    .imzo img { width: 100%; height: 64px; object-fit: contain; object-position: bottom; } .imzo small { color: #444; font-size: 11.5px; display: block; margin-top: 4px; }
     .eslatma { margin-top: 10px; font-size: 12px; color: #a00; }
     @media print { body { padding: 0; } }
   </style></head><body>
@@ -97,17 +107,16 @@ function chopEt() {
       <tfoot><tr><td colspan="2">Jami</td><td class="r">${fmtDona(d.jami_dona)}</td><td></td><td class="r">${fmt(d.jami_summa)}</td></tr></tfoot></table>
     ${d.imzo_holat === 'rad_etildi' ? `<div class="eslatma">Agent rad etgan: ${esc(d.agent_rad_sababi || '')}</div>` : ''}
     <div class="imzo">
-      <div><div class="chiziq"></div><small>Topshirdi: ____________________</small></div>
+      <div><div class="chiziq">${topshirdiRasm.value ? `<img src="${topshirdiRasm.value}" alt="imzo">` : ''}</div><small>Topshirdi: ${d.topshiruvchi?.nomi ? esc(d.topshiruvchi.nomi) : '____________________'}</small></div>
       <div><div class="chiziq">${imzoRasm.value ? `<img src="${imzoRasm.value}" alt="imzo">` : ''}</div><small>Qabul qildi: ${esc(d.agent_nomi || '')}${d.imzo_vaqt ? ' · ' + esc(vaqt(d.imzo_vaqt)) : ''}</small></div>
     </div>
   </body></html>`
   const w = window.open('', '_blank')
   if (!w) { dlXato.value = "Brauzer yangi oynani to'sdi — chop etish uchun ruxsat bering"; return }
   w.document.open(); w.document.write(html); w.document.close()
-  const bos = () => { w.focus(); w.print() }
-  // Imzo rasmi chizilib bo'lgach chop etiladi
-  const img = w.document.querySelector('img')
-  if (img && !(img as HTMLImageElement).complete) { img.addEventListener('load', bos); img.addEventListener('error', bos) } else setTimeout(bos, 150)
+  // Ikkala imzo rasmi ham chizilib bo'lgach chop etiladi
+  const rasmlar = Array.from(w.document.images).filter(r => !r.complete).map(r => new Promise(ok => { r.addEventListener('load', ok); r.addEventListener('error', ok) }))
+  Promise.all(rasmlar).then(() => setTimeout(() => { w.focus(); w.print() }, 150))
 }
 </script>
 
@@ -170,7 +179,10 @@ function chopEt() {
             </table>
             <p v-if="dl.imzo_holat === 'rad_etildi'" class="yh-xato">Agent rad etgan: {{ dl.agent_rad_sababi }}</p>
             <div class="yh-imzo">
-              <div><div class="yh-chiziq"/><small>Topshirdi: ____________________</small></div>
+              <div>
+                <div class="yh-chiziq"><img v-if="topshirdiRasm" :src="topshirdiRasm" alt="Topshiruvchi imzosi"/></div>
+                <small>Topshirdi: {{ dl.topshiruvchi?.nomi || '____________________' }}</small>
+              </div>
               <div>
                 <div class="yh-chiziq"><img v-if="imzoRasm" :src="imzoRasm" alt="Agent imzosi"/><span v-else-if="dl.imzo_holat === 'kutilmoqda'">imzo kutilmoqda</span></div>
                 <small>Qabul qildi: {{ dl.agent_nomi }}<template v-if="dl.imzo_vaqt"> · {{ vaqt(dl.imzo_vaqt) }}</template></small>
@@ -179,7 +191,7 @@ function chopEt() {
           </div>
           <p v-if="dlXato" class="yh-xato">{{ dlXato }}</p>
         </div>
-        <div class="yh-m-ft"><button type="button" class="yh-btn" @click="dl = null">Yopish</button><button type="button" class="yh-btn p" @click="chopEt">Chop etish / PDF</button></div>
+        <div class="yh-m-ft"><button type="button" class="yh-btn" @click="dl = null">Yopish</button><button type="button" class="yh-btn p" :disabled="rasmBand" @click="chopEt">{{ rasmBand ? 'Imzolar yuklanmoqda…' : 'Chop etish / PDF' }}</button></div>
       </div>
     </div>
   </section>
@@ -229,6 +241,6 @@ function chopEt() {
 .yh-kim { display:flex; gap:12px; margin-bottom:12px; } .yh-kim div { flex:1; border:1px solid var(--l); border-radius:8px; padding:7px 10px; } .yh-kim small { display:block; color:var(--m); font-size:11px; }
 .yh-imzo { display:flex; gap:20px; margin-top:22px; } .yh-imzo > div { flex:1; min-width:0; }
 .yh-chiziq { height:70px; border-bottom:1px solid var(--i); display:flex; align-items:flex-end; justify-content:center; }
-.yh-chiziq img { max-height:66px; max-width:100%; background:#fff; } .yh-chiziq span { color:var(--m); font-size:12px; padding-bottom:4px; }
+.yh-chiziq img { width:100%; height:64px; object-fit:contain; object-position:bottom; background:#fff; } .yh-chiziq span { color:var(--m); font-size:12px; padding-bottom:4px; }
 .yh-imzo small { display:block; margin-top:4px; color:var(--m); font-size:11.5px; }
 </style>
