@@ -25,6 +25,8 @@ const vaqt = (s) => { if (!s) return ''; const d = new Date(s); return isNaN(+d)
 const xatoMatn = (e) => (e?.message === 'session_expired' ? '' : e?.status === 404 ? "Viloyat narxlari serverda hali yo'q — backend yangilanishi kerak" : e?.message || 'Xatolik')
 
 const ustunlar = computed(() => agentlar.value || [])
+const agentSoni = ref(new Map())
+const viloyatNomi = (v) => { const n = agentSoni.value.get(v.id); return n ? `${v.nomi} — ${n} ta agent` : v.nomi }
 const agOzgargan = (r, id) => son(r.a[id]) !== (r.a0[id] ?? null)
 // 2026-12-15 optom yashirildi: const ozgarganmi = (r) => son(r.c) !== r.c0 || son(r.o) !== r.o0
 const vilOzgargan = (r) => son(r.c) !== r.c0
@@ -101,7 +103,11 @@ watch(qidiruv, () => { xabar.value = '' })
 const chiqish = (e) => { if (ozgargan.value.length) { e.preventDefault(); e.returnValue = '' } }
 onMounted(async () => {
   window.addEventListener('beforeunload', chiqish)
-  try { const d = await agentApi.spravochnik(); viloyatlar.value = d?.territoriyalar || []; if (viloyatlar.value.length) { viloyatId.value = viloyatlar.value[0].id; eskiViloyat = viloyatId.value; yukla() } }
+  try { const d = await agentApi.spravochnik(); viloyatlar.value = d?.territoriyalar || []
+    const m = new Map()
+    for (const a of d?.agentlar || []) if (!a.diller && a.faol !== false && a.territoriya_id) m.set(a.territoriya_id, (m.get(a.territoriya_id) || 0) + 1)
+    agentSoni.value = m
+    if (viloyatlar.value.length) { viloyatId.value = (viloyatlar.value.find(v => m.has(v.id)) || viloyatlar.value[0]).id; eskiViloyat = viloyatId.value; yukla() } }
   catch (e) { xato.value = xatoMatn(e) }
 })
 onBeforeUnmount(() => window.removeEventListener('beforeunload', chiqish))
@@ -122,7 +128,7 @@ defineExpose({ ozgargan })
     </div>
 
     <div class="pl-fil">
-      <select v-model="viloyatId" aria-label="Viloyat" @change="viloyatAlmash"><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
+      <select v-model="viloyatId" aria-label="Viloyat" @change="viloyatAlmash"><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ viloyatNomi(v) }}</option></select>
       <input v-model="qidiruv" maxlength="100" placeholder="Tovar qidirish…" :disabled="!!ozgargan.length" :title="ozgargan.length ? 'Avval o\'zgarishlarni saqlang yoki bekor qiling' : ''" style="min-width:220px" @keydown.enter="qd.darhol()"/>
       <label class="vnp-chk"><input v-model="faqatYoq" type="checkbox" @change="yoqFiltr"/> Narxi yo'qlar</label>
       <span class="pl-mut" style="font-size:12.5px">{{ jami }} ta tovar<template v-if="ustunlar.length"> · {{ ustunlar.length }} ta agent</template><template v-if="narxsiz"> · <b class="pl-neg">{{ narxsiz }} tasida narx yo'q</b></template></span>
@@ -140,19 +146,21 @@ defineExpose({ ozgargan })
         <thead><tr>
           <th class="q1">Tovar</th><th class="q2">Turkum</th><th class="q3 r">Viloyat narxi<small>umumiy</small></th>
           <!-- 2026-12-15 optom yashirildi: <th class="r">Optom narx</th> -->
-          <th v-for="a in ustunlar" :key="a.id" class="r ag" :title="a.nomi">{{ a.nomi }}</th>
+          <th v-for="a in ustunlar" :key="a.id" class="r ag" :title="a.nomi">{{ a.nomi }}<small>alohida narxi</small></th>
+          <th v-if="ustunlar.length" class="bosh"/>
           <th v-if="!ustunlar.length">O'zgargan sana</th>
         </tr></thead>
         <tbody>
           <tr v-for="r in korinadi" :key="r.tovar_id">
             <td class="q1"><b>{{ r.nomi }}</b><small v-if="!ustunlar.length && !son(r.c)" class="pl-neg">⚠ Narx yo'q — agentlar sotolmaydi</small></td>
             <td class="q2">{{ r.turkum || '—' }}</td>
-            <td class="q3 r" :class="{ oz: vilOzgargan(r) }"><NumberInput v-model="r.c" :bosh="null" :disabled="!tahrir || band" css-class="vnp-in" placeholder="—" :title="r.updatedAt ? 'O\'zgargan: ' + vaqt(r.updatedAt) : ''" :aria-label="`${r.nomi} viloyat narxi`"/></td>
+            <td class="q3 r" :class="{ oz: vilOzgargan(r) }"><NumberInput v-model="r.c" :bosh="null" :disabled="!tahrir || band" css-class="vnp-in" placeholder="narx yozing" :title="r.updatedAt ? 'O\'zgargan: ' + vaqt(r.updatedAt) : ''" :aria-label="`${r.nomi} viloyat narxi`"/></td>
             <!-- 2026-12-15 optom yashirildi: <td class="r"><NumberInput v-model="r.o" :bosh="null" :disabled="!tahrir" css-class="vnp-in" placeholder="—" :aria-label="`${r.nomi} optom narx`"/></td> -->
             <td v-for="a in ustunlar" :key="a.id" class="r ag" :class="{ oz: agOzgargan(r, a.id) }">
-              <NumberInput v-model="r.a[a.id]" :bosh="null" :disabled="!tahrir || band" :css-class="son(r.a[a.id]) ? 'vnp-in alohida' : 'vnp-in'" :placeholder="son(r.c) ? 'umumiy: ' + fmt(r.c) : '—'" :title="son(r.a[a.id]) ? `${a.nomi} — alohida narx. Tozalasangiz umumiy narxga qaytadi` : `${a.nomi} umumiy narxda sotadi`" :aria-label="`${r.nomi}, ${a.nomi} narxi`"/>
+              <NumberInput v-model="r.a[a.id]" :bosh="null" :disabled="!tahrir || band" :css-class="son(r.a[a.id]) ? 'vnp-in alohida' : 'vnp-in'" :placeholder="son(r.c) ? 'umumiy: ' + fmt(r.c) : 'narx yozing'" :title="son(r.a[a.id]) ? `${a.nomi} — alohida narx. Tozalasangiz umumiy narxga qaytadi` : `${a.nomi} umumiy narxda sotadi`" :aria-label="`${r.nomi}, ${a.nomi} narxi`"/>
               <small v-if="sotolmaydi(r, a.id)" class="pl-neg">Narx yo'q — sotilmaydi</small>
             </td>
+            <td v-if="ustunlar.length" class="bosh"/>
             <td v-if="!ustunlar.length">{{ vaqt(r.updatedAt) || '—' }}</td>
           </tr>
         </tbody>
@@ -169,14 +177,14 @@ defineExpose({ ozgargan })
 <style scoped>
 .vnp { padding:4px 2px; }
 /* Tovar, turkum va umumiy narx chapda qotib turadi; agent ustunlari gorizontal aylanadi, sarlavha tepada qoladi */
-.vnp-w { overflow:auto; max-height:calc(100vh - 290px); min-height:220px; }
+.vnp-w { overflow:auto; max-height:max(260px, calc(100vh - 290px)); }
 .vnp-t { border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; }
 .vnp-t th { position:sticky; top:0; z-index:2; background:var(--surface, #fff); } .vnp-t th small { display:block; font-weight:400; text-transform:none; letter-spacing:0; }
 .vnp-t .q1, .vnp-t .q2, .vnp-t .q3 { position:sticky; z-index:1; background:var(--surface, #fff); box-sizing:border-box; }
 .vnp-t th.q1, .vnp-t th.q2, .vnp-t th.q3 { z-index:3; }
 .vnp-t .q1 { left:0; width:210px; min-width:210px; max-width:210px; white-space:normal; } .vnp-t .q2 { left:210px; width:120px; min-width:120px; max-width:120px; overflow:hidden; text-overflow:ellipsis; }
 .vnp-t .q3 { left:330px; width:164px; min-width:164px; border-right:2px solid var(--line, #e2e8f0); }
-.vnp-t .ag { min-width:168px; } .vnp-t th.ag { max-width:168px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vnp-t .ag { width:168px; min-width:168px; } .vnp-t .bosh { width:auto; padding:0; } .vnp-t th.ag { max-width:168px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .vnp-t td small { display:block; margin-top:3px; font-size:11px; }
 .vnp-t td.oz { background:#f5f3ff; } .shell.dark .vnp-t td.oz { background:#2e2350; }
 @media (max-width:820px) { .vnp-t .q2, .vnp-t .q3 { position:static; } .vnp-t th.q2, .vnp-t th.q3 { position:sticky; left:auto; z-index:2; } .vnp-t .q1 { width:140px; min-width:140px; max-width:140px; } }
