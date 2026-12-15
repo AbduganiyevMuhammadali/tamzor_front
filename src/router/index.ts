@@ -91,6 +91,7 @@ const router = createRouter({
         { path: 'hisobot/agentlar',      redirect: '/agentlar/plan' },
         { path: 'hisobot/agent-nazorat', redirect: '/agentlar/nazorat' },
         { path: 'hisobot/mobil',         redirect: '/agentlar/mobil' },
+        { path: 'hisobot/kunlik-sotuv',   name: 'HisobotKunlikSotuv',   meta: { module: 'hisobot', ...D }, component: () => import('../pages/hisobot/kunlik-sotuv.vue') },
         { path: 'hisobot/mijoz-faollik',  name: 'HisobotMijozFaollik',  meta: { module: 'hisobot' }, component: () => import('../pages/hisobot/mijoz-faollik.vue') },
         { path: 'hisobot/reyting',        name: 'HisobotReyting',        meta: { module: 'hisobot', ...D }, component: () => import('../pages/hisobot/reyting.vue') },
         { path: 'hisobot/xodim',          name: 'HisobotXodim',          meta: { module: 'hisobot', ...D }, component: () => import('../pages/hisobot/xodim.vue') },

@@ -176,6 +176,7 @@ export const MODULLAR: Modul[] = [
       { yol: '/hisobot', nom: "Umumiy ko'rinish", izoh: 'Tovar va pul aylanishi bir qarashda', ikon: IK.pirog, aniq: true, kalit: 'hisobot umumiy biznes' },
       { yol: '/hisobot/biznes', nom: 'Biznes holati', izoh: "Sof foyda, biznes qiymati va salomatlik ko'rsatkichlari", ikon: IK.puls, kalit: 'biznes holati salomatlik sof foyda balans kapital' },
       { yol: '/hisobot/sotuv', nom: 'Sotuv va foyda', izoh: 'Tushum, foyda, marja — agent, turkum, mijoz', ikon: IK.osish, kalit: 'savdo foyda marja tushum' },
+      { yol: '/hisobot/kunlik-sotuv', nom: 'Kunlik sotuv (Excel)', izoh: 'Agentlar × kunlar: hajm va summa, Excel fayl', ikon: IK.grafik, kalit: 'agentlar kunlik sotuv excel hajm summa oy jadval eksport', faqat: 'distributsiya' },
       { yol: '/hisobot/xodim', nom: 'Agent hisoboti', izoh: 'Bitta agent: savdo, reja, naqd, qarz, kunlar', ikon: IK.agent, kalit: 'agent xodim hodim hisobot ish natija', faqat: 'distributsiya' },
       { yol: '/hisobot/tovarlar', nom: 'Tovarlar (ABC)', izoh: 'Pul topadigan va yotib qolgan tovarlar', ikon: IK.savat, kalit: 'abc tovar aylanma' },
       { yol: '/hisobot/reyting', nom: 'Mijozlar reytingi', izoh: "Ishonchli va xavfli mijozlar, rad sabablari, to'lov va'dalari", ikon: IK.yulduz, kalit: 'reyting ball ishonch rad etish vada kritik', faqat: 'distributsiya' },
