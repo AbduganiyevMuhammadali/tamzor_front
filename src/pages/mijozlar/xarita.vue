@@ -158,7 +158,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 // @ts-ignore
-import { api } from '@/api/api'
+import { api, faylDataUrl, faylniOch } from '@/api/api'
 import { fonQatlam } from '@/utils/xarita'
 import BoshHolat from '@/components/BoshHolat.vue'
 
@@ -239,6 +239,20 @@ async function load() {
   }
 }
 
+/* Do'kon rasmi (backend §37): popup ochilganda yuklanadi — rasm token bilan olinadi. Balandlik oldindan band, popup sakramaydi */
+async function dokonRasmi(joy, m) {
+  if (!joy || joy.firstChild) return
+  joy.textContent = 'Yuklanmoqda…'
+  try {
+    const img = document.createElement('img')
+    img.src = await faylDataUrl(m.rasm)
+    img.alt = "Do'kon rasmi"; img.title = 'Kattasini ochish'
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in'
+    img.onclick = () => { faylniOch(m.rasm, 'dokon').catch(() => {}) }
+    joy.replaceChildren(img)
+  } catch { joy.textContent = "Rasmni ochib bo'lmadi" }
+}
+
 async function chiz() {
   const bor = mijozlar.value.filter(m => m.lat != null && m.lng != null)
   if (!mapEl.value || !bor.length) return
@@ -267,7 +281,7 @@ async function chiz() {
       className: '', iconSize: [26, 26], iconAnchor: [13, 26],
     })
 
-    L.marker([m.lat, m.lng], { icon })
+    const mk = L.marker([m.lat, m.lng], { icon })
       .addTo(layer)
       .bindPopup(`
         <div style="font-size:12.5px;line-height:1.6;min-width:170px">
@@ -279,7 +293,9 @@ async function chiz() {
           ${m.telefon ? m.telefon + '<br>' : ''}
           <span style="color:${rang};font-weight:700">
             ${m.qamralgan ? '✓ Qamralgan' : '✗ Qamralmagan'}</span>
+          ${m.rasm ? '<div class="xm-dokon" style="width:170px;height:110px;margin-top:6px;border-radius:8px;overflow:hidden;background:#f5f3ff"></div>' : ''}
         </div>`)
+    if (m.rasm) mk.on('popupopen', (e) => dokonRasmi(e.popup.getElement()?.querySelector('.xm-dokon'), m))
 
     bounds.push([m.lat, m.lng])
   })

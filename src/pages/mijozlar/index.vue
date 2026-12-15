@@ -173,7 +173,7 @@
                 <div class="mj-name-cell">
                   <div class="mj-av" :style="{ background: avRang(m.id) }">{{ m.nomi?.charAt(0)?.toUpperCase() }}</div>
                   <div class="mj-name-mat">
-                    <div class="mj-nomi">{{ m.nomi }}</div>
+                    <div class="mj-nomi">{{ m.nomi }}<DokonRasm v-if="m.rasm" tur="belgi" :rasm="m.rasm" :nomi="m.nomi"/></div>
                     <div class="mj-yuridik">{{ [m.telefon, m.yuridik_nomi].filter(Boolean).join(' · ') || '—' }}</div>
                   </div>
                 </div>
@@ -334,6 +334,12 @@
             <div class="mj-panel-body">
               <div class="mj-panel-section">
                 <ReytingPanel :mijoz-id="detailMijoz.id" @ozgardi="reytingOzgardi"/>
+              </div>
+
+              <!-- Do'kon rasmi (backend §37) — agent ilovada oladi, bu yerda faqat ko'rish -->
+              <div class="mj-panel-section">
+                <div class="mj-section-title">Do'kon rasmi</div>
+                <DokonRasm :rasm="detailMijoz.rasm" :nomi="detailMijoz.nomi"/>
               </div>
 
               <div class="mj-panel-section">
@@ -662,6 +668,7 @@ import { api } from '@/api/api'
 import BuyumKorish from '@/components/BuyumKorish.vue'
 import MijozSkidka from '@/components/MijozSkidka.vue'
 import MijozTelegram from '@/components/MijozTelegram.vue'
+import DokonRasm from '@/components/DokonRasm.vue'
 import { agentApi } from '@/api/api'
 import { useForma } from '@/validation/useForma'
 import { tozala } from '@/validation/qoidalar'
