@@ -27,14 +27,21 @@ async function yukla() {
   try { qolla(await api.get('/telegram/sozlama')) }
   catch (e: any) { xato.value = e?.status === 404 ? "Bu bo'lim serverda hali yoqilmagan (backend yangilanishi kerak)" : e?.message || "Sozlamani yuklab bo'lmadi" }
 }
-async function saqla() {
-  if (band.value || !ozgargan.value.length) return
+/* 2026-12-16: har bir switch bosilganda darhol saqlanadi ("Saqlash" tugmasi yo'q). Xato bo'lsa switch qaytadi */
+async function turAlmash(k: string, e: Event) {
+  const el = e.target as HTMLInputElement
+  const yangi = el.checked
+  if (band.value || !admin) { el.checked = !yangi; return }
+  turlar.value = { ...turlar.value, [k]: yangi }
   band.value = true; xato.value = ''; xabar.value = ''
   try {
-    qolla(await api.patch('/telegram/sozlama', { turlar: Object.fromEntries(ozgargan.value.map(k => [k, !!turlar.value[k]])) }))
-    xabar.value = 'Saqlandi'
-  } catch (e: any) { xato.value = e?.message || "Saqlab bo'lmadi" }   // backend 400/403 xabari o'zgarishsiz
-  finally { band.value = false }
+    qolla(await api.patch('/telegram/sozlama', { turlar: { [k]: yangi } }))
+    xabar.value = `Saqlandi: ${turNomi(k)} — ${yangi ? 'yoniq' : "o'chiq"}`
+  } catch (err: any) {
+    turlar.value = { ...turlar.value, [k]: !!d.value?.turlar?.[k] }
+    el.checked = !!d.value?.turlar?.[k]   // Vue qiymat o'zgarmagan deb DOM ni yangilamasligi mumkin
+    if (err?.message !== 'session_expired') xato.value = err?.message || "Saqlab bo'lmadi"   // backend 400/403 xabari o'zgarishsiz
+  } finally { band.value = false }
 }
 
 /* Mijozni botga ulash majburiy — darhol saqlanadi. Turlardagi saqlanmagan belgilashlar yo'qolmaydi */
@@ -45,9 +52,8 @@ async function majburiyAlmash() {
   if (yangi && !confirm(`Ulanmagan mijozlarga darhol sotib bo'lmaydi. Hozir ulangan: ${d.value.ulangan_mijozlar ?? 0} ta mijoz. Yoqilsinmi?`)) return
   band.value = true; xato.value = ''; xabar.value = ''
   try {
-    const x = await api.patch('/telegram/sozlama', { majburiy: yangi })
-    const qoralama = Object.fromEntries(ozgargan.value.map(k => [k, !!turlar.value[k]]))
-    d.value = x; turlar.value = { ...(x?.turlar || {}), ...qoralama }
+    qolla(await api.patch('/telegram/sozlama', { majburiy: yangi }))
+    xabar.value = `Saqlandi: mijozni botga ulash majburiy — ${yangi ? 'yoniq' : "o'chiq"}`
   } catch (e: any) { if (e?.message !== 'session_expired') xato.value = e?.message || "Saqlab bo'lmadi" }
   finally { band.value = false }
 }
@@ -106,7 +112,7 @@ onMounted(() => { yukla(); jurnal() })
       <p class="tg-sub tg-sub2">Belgilangan amal haqida botga ulangan mijozga xabar yuboriladi. Bu belgilar amalni to'xtatmaydi.</p>
       <div class="tg-l">
         <label v-for="k in kalitlar" :key="k" class="tg-q" :class="{ on: turlar[k], yopiq: !admin }">
-          <input type="checkbox" v-model="turlar[k]" :disabled="!admin || band"/>
+          <input type="checkbox" :checked="!!turlar[k]" :disabled="!admin || band" @change="turAlmash(k, $event)"/>
           <span class="tg-kalit"><i/></span>
           <span class="tg-t">
             <b>{{ turNomi(k) }}</b>
@@ -116,9 +122,9 @@ onMounted(() => { yukla(); jurnal() })
       </div>
       <div class="tg-ft">
         <span v-if="!admin" class="tg-mut">Bu sozlamalarni faqat Admin o'zgartira oladi.</span>
-        <span v-else-if="ozgargan.length" class="tg-mut">{{ ozgargan.length }} ta o'zgarish saqlanmagan</span>
-        <span v-if="xabar && !ozgargan.length" class="tg-ok">{{ xabar }}</span>
-        <button v-if="admin" class="tg-btn p" :disabled="band || !ozgargan.length" @click="saqla">{{ band ? 'Saqlanmoqda…' : 'Saqlash' }}</button>
+        <span v-else-if="band" class="tg-mut">Saqlanmoqda…</span>
+        <span v-else-if="xabar" class="tg-ok">{{ xabar }}</span>
+        <span v-else class="tg-mut">O'zgarish darhol saqlanadi</span>
       </div>
     </template>
 
