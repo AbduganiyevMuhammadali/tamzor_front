@@ -400,6 +400,11 @@ export const xarajatApi = {
   sorovTasdiqla: (id, body)    => request(`/xarajatlar/sorovlar/${id}/tasdiqla`, j('POST', body)),
   sorovRad:      (id, body)    => request(`/xarajatlar/sorovlar/${id}/rad`, j('POST', body)),
   sorovBekor:    (id)          => request(`/xarajatlar/sorovlar/${id}/bekor`, j('POST', {})),
+  /** Agent xarajatlari (backend §43): agent o'z qo'lidagi naqddan — holat, agent_id, kategoriya, dan, gacha, page (50 tadan) */
+  agentlar:      (params = {}) => request(`/xarajatlar/agent${qs(params)}`),
+  agentBitta:    (id)          => request(`/xarajatlar/agent/${id}`),
+  agentTasdiqla: (id, body)    => request(`/xarajatlar/agent/${id}/tasdiqla`, j('POST', body)),
+  agentRad:      (id, body)    => request(`/xarajatlar/agent/${id}/rad`, j('POST', body)),
 }
 
 /* Viloyat narxlari (backend §20) va agentning alohida narxi (§39).

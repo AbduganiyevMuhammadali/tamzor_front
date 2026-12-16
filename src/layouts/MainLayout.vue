@@ -142,14 +142,17 @@ async function navbatYukla() {
     const n = await api.get('/navbat')
     // Tasdiq kutayotgan plastik to'lovlar, topshiruvlar va xarajat so'rovlari /navbat da yo'q — alohida so'raladi (moliya ruxsati bo'lsa)
     if (authStore.canView('moliya')) {
-      const [k, t, x] = await Promise.all([
+      const [k, t, x, ax] = await Promise.all([
         api.get('/kassalar').catch(() => null),
         api.get('/kassalar/topshiruvlar?holat=kutilmoqda&limit=1').catch(() => null),
         api.get('/xarajatlar/sorovlar?holat=kutilmoqda&limit=1').catch(() => null),
+        // §43: agent o'z naqdidan qilgan, tasdiq kutayotgan xarajatlar ham shu nishonga qo'shiladi
+        api.get('/xarajatlar/agent?holat=kutilmoqda&page=1').catch(() => null),
       ])
+      const axK = ax?.holatlar?.kutilmoqda || { soni: 0, summa: 0 }
       n.moliya = { ...(n.moliya || {}),
         plastik: (k?.kassalar || []).reduce((s: number, y: any) => s + (Number(y.kutilmoqda_soni) || 0), 0), plastik_summa: k?.jami?.kutilmoqda_plastik || 0,
-        topshiruv: t?.jami?.soni || 0, topshiruv_summa: t?.jami?.summa || 0, xarajat: x?.jami?.soni || 0, xarajat_summa: x?.jami?.summa || 0 }
+        topshiruv: t?.jami?.soni || 0, topshiruv_summa: t?.jami?.summa || 0, xarajat: (x?.jami?.soni || 0) + (Number(axK.soni) || 0), xarajat_summa: (Number(x?.jami?.summa) || 0) + (Number(axK.summa) || 0) }
     }
     navbat.value = n
   } catch { /* keyingi tsiklda */ }

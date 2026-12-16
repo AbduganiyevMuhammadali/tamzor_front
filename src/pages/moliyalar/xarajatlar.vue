@@ -26,10 +26,12 @@
     <div class="pl-tabs">
       <button class="pl-tab" :class="{ on: tab === 'royxat' }" @click="tab = 'royxat'">Xarajatlar</button>
       <button class="pl-tab" :class="{ on: tab === 'sorovlar' }" @click="tab = 'sorovlar'">Tasdiq kutayotganlar<i v-if="d.kutilmoqda?.soni">{{ d.kutilmoqda.soni }}</i></button>
+      <button v-if="authStore.canView('moliya')" class="pl-tab" :class="{ on: tab === 'agent' }" @click="tab = 'agent'">Agent xarajatlari<i v-if="d.agent_kutilmoqda?.soni">{{ d.agent_kutilmoqda.soni }}</i></button>
     </div>
     <p v-if="xabar" class="xr-xabar" :class="{ kut: xabar.kut }">{{ xabar.matn }} <button v-if="xabar.kut" type="button" class="pl-link" @click="tab = 'sorovlar'; xabar = null">Tasdiq kutayotganlarni ko'rish</button><button type="button" class="xr-xabar-x" @click="xabar = null">×</button></p>
 
     <XarajatSorovlar v-if="tab === 'sorovlar'" :kassalar="kassalar" @ozgardi="yukla(); kassalarYukla()"/>
+    <AgentXarajatlar v-if="tab === 'agent'" @ozgardi="yukla()"/>
 
     <template v-if="tab === 'royxat'">
     <!-- Davr -->
@@ -99,7 +101,7 @@
             <span class="xr-vaqt">{{ vaqt(r.sana) }}</span>
             <span class="xr-ik" v-html="ikon(r.ikon)"/>
             <span class="xr-row-b">
-              <b>{{ r.nomi }}</b>
+              <b>{{ r.nomi }}<span v-if="r.agent_id" class="pl-bg pl-bg--pl" style="margin-left:6px" title="Agent o'z naqdidan qilgan, tasdiqlangan xarajat — tahrirlab/o'chirib bo'lmaydi">Agent</span></b>
               <small>{{ r.izoh || 'izohsiz' }}</small>
             </span>
             <span class="xr-meta">
@@ -254,6 +256,8 @@ import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { api, faylniOch, xarajatApi } from '@/api/api'
 import XarajatSorovlar from './XarajatSorovlar.vue'
+import AgentXarajatlar from './AgentXarajatlar.vue'
+import { authStore } from '@/stores/auth'
 import { useSorovId } from '@/validation/useForma'
 import { useForma } from '@/validation/useForma'
 import * as sx from '@/validation/sxemalar'

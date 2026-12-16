@@ -1,6 +1,6 @@
 <script setup>
 /* AGENT PUL DAFTARI — agent qo'lidagi naqd va uning tarixi (backend §17, GET /agents/:id/pul).
-   Qo'lida = naqd kirim − naqd qaytarish − tasdiqlangan topshiruvlar (butun davr bo'yicha; manfiy bo'lishi mumkin).
+   Qo'lida = naqd kirim − naqd qaytarish − tasdiqlangan topshiruvlar − tasdiqlangan agent xarajatlari (§43) (butun davr bo'yicha; manfiy bo'lishi mumkin).
    Plastik agent majburiyatiga kirmaydi — faqat ma'lumot sifatida ko'rsatiladi. */
 import { ref, reactive, watch } from 'vue'
 import { agentApi, faylniOch, faylTuri } from '@/api/api'
@@ -15,10 +15,11 @@ const bugun = new Date()
 const f = reactive({ dan: kun(new Date(bugun.getFullYear(), bugun.getMonth(), 1)), gacha: kun(bugun) })
 const d = ref(null), yuklanmoqda = ref(false), xato = ref('')
 
-const TUR = { naqd: ['Naqd oldi', '+', 'pl-bg--ok'], qaytarish: ['Naqd qaytardi', '−', 'pl-bg--rad'], topshiruv: ['Topshirdi', '−', 'pl-bg--pl'], plastik: ['Plastik', '', ''] }
+const TUR = { naqd: ['Naqd oldi', '+', 'pl-bg--ok'], qaytarish: ['Naqd qaytardi', '−', 'pl-bg--rad'], topshiruv: ['Topshirdi', '−', 'pl-bg--pl'], plastik: ['Plastik', '', ''], xarajat: ['Xarajat', '−', 'pl-bg--kut'] }
 const HOLAT = { kutilmoqda: ['kutilmoqda', 'pl-bg--kut'], tasdiqlangan: ['tasdiqlangan', 'pl-bg--ok'], rad_etildi: ['rad etildi', 'pl-bg--rad'] }
 // Qo'ldagi pulga ta'sir qiladimi: naqd (+), qaytarish (−), tasdiqlangan topshiruv (−); plastik va kutilayotgan/rad — yo'q
-const ishora = (t) => (t.tur === 'naqd' ? '+' : t.tur === 'qaytarish' ? '−' : t.tur === 'topshiruv' && t.holat === 'tasdiqlangan' ? '−' : '')
+// §43: agent xarajati — faqat tasdiqlangani qo'ldagi naqdni kamaytiradi
+const ishora = (t) => (t.tur === 'naqd' ? '+' : t.tur === 'qaytarish' ? '−' : (t.tur === 'topshiruv' || t.tur === 'xarajat') && t.holat === 'tasdiqlangan' ? '−' : '')
 
 async function yukla() {
   if (!props.agentId) return
@@ -65,7 +66,7 @@ watch(() => props.agentId, (v) => { d.value = null; if (v) yukla() }, { immediat
           </table>
           <div v-if="!(d.tarix || []).length" class="pl-bosh"><b>Bu davrda pul harakati yo'q</b></div>
         </div>
-        <p class="pl-mut" style="margin:0;font-size:12px">Kulrang summalar (plastik, kutilayotgan yoki rad etilgan topshiruv) qo'ldagi naqdga ta'sir qilmaydi.</p>
+        <p class="pl-mut" style="margin:0;font-size:12px">Kulrang summalar (plastik, kutilayotgan yoki rad etilgan topshiruv va xarajat) qo'ldagi naqdga ta'sir qilmaydi.</p>
       </div>
       <div class="pl-m-ft"><button class="pl-btn" @click="emit('yop')">Yopish</button></div>
     </div>
