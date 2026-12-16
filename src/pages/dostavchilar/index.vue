@@ -438,11 +438,11 @@
               <div class="dm-grid2">
                 <div class="dm-field">
                   <label>Login</label>
-                  <input v-model="form.login" v-maydon:login="f" class="dm-in" placeholder="masalan: dostavchi2" autocomplete="off"/>
+                  <input v-model="form.login" v-maydon:login="f" class="dm-in" placeholder="masalan: dostavchi2" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/>
                 </div>
                 <div class="dm-field">
                   <label>Parol {{ editId ? '(o\'zgartirish uchun)' : '' }}</label>
-                  <input v-model="form.parol" v-maydon:parol="f" type="password" class="dm-in" placeholder="••••••" autocomplete="new-password"/>
+                  <input v-model="form.parol" v-maydon:parol="f" type="password" class="dm-in" placeholder="••••••" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"/>
                 </div>
               </div>
               <p class="dm-hint" v-if="editId">Parolni bo'sh qoldirsangiz, eskisi saqlanib qoladi.</p>

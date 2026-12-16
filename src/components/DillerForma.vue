@@ -53,8 +53,8 @@ async function saqla() {
         <label class="pl-f"><span>Ism *</span><input v-model="f.fullname" maxlength="100" placeholder="Familiya Ism" :disabled="band"/></label>
         <label class="pl-f"><span>Telefon</span><input v-model="f.telefon" maxlength="20" placeholder="+998 90 000 00 00" :disabled="band || yuklanmoqda"/></label>
         <label class="pl-f"><span>Viloyat *</span><select v-model="f.territoriya_id" :disabled="band"><option value="">— Tanlang —</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select></label>
-        <label class="pl-f"><span>Login (ilovaga kirish uchun)</span><input v-model="f.login" maxlength="50" autocomplete="off" placeholder="Bo'sh bo'lsa — ilovaga kirmaydi" :disabled="band || yuklanmoqda"/></label>
-        <label class="pl-f"><span>Parol</span><input v-model="f.parol" type="password" maxlength="100" autocomplete="new-password" :placeholder="diller?.id ? 'Bo\'sh qolsa — o\'zgarmaydi' : 'Kamida 4 belgi'" :disabled="band"/></label>
+        <label class="pl-f"><span>Login (ilovaga kirish uchun)</span><input v-model="f.login" maxlength="50" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Bo'sh bo'lsa — ilovaga kirmaydi" :disabled="band || yuklanmoqda"/></label>
+        <label class="pl-f"><span>Parol</span><input v-model="f.parol" type="password" maxlength="100" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" :placeholder="diller?.id ? 'Bo\'sh qolsa — o\'zgarmaydi' : 'Kamida 4 belgi'" :disabled="band"/></label>
         <label class="df-faol"><input v-model="f.faol" type="checkbox" :disabled="band"/> Faol — ilovaga kira oladi</label>
         <p v-if="xato" class="pl-err">{{ xato }}</p>
       </div>

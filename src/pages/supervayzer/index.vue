@@ -1042,11 +1042,11 @@
                   <div class="fm-mobil-row">
                     <div class="fm-input-wrap">
                       <svg class="fm-input-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-                      <input v-model.trim="form.login" v-maydon:login.ota="f" class="fm-input" placeholder="Login (masalan: agent1)" autocomplete="off" autocapitalize="none"/>
+                      <input v-model.trim="form.login" v-maydon:login.ota="f" class="fm-input" placeholder="Login (masalan: agent1)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"/>
                     </div>
                     <div class="fm-input-wrap">
                       <svg class="fm-input-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                      <input v-model="form.parol" v-maydon:parol.ota="f" class="fm-input" :placeholder="modal?.id ? 'Yangi parol (bo\'sh — o\'zgarmaydi)' : 'Parol (kamida 4 belgi)'" autocomplete="new-password"/>
+                      <input v-model="form.parol" v-maydon:parol.ota="f" class="fm-input" :placeholder="modal?.id ? 'Yangi parol (bo\'sh — o\'zgarmaydi)' : 'Parol (kamida 4 belgi)'" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"/>
                     </div>
                   </div>
                   <small class="fm-hint">Agent telefondagi ilovaga shu login va parol bilan kiradi. Login bo'sh bo'lsa — ilovaga kira olmaydi.</small>
