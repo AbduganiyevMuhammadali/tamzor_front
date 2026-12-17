@@ -50,6 +50,10 @@ export interface Buyruq {
 
 /* Ikonlar — 24×24, chiziqli (stroke) */
 export const IK = {
+  brak: '<path d="M21 11V8l-9-5-9 5v8l9 5 2.5-1.4"/><path d="m3 8 9 5 9-5M12 13v8"/><path d="m17 15.5 4.5 4.5M21.5 15.5 17 20"/>',
+  otkaz: '<circle cx="6" cy="6.5" r="2.5"/><path d="M2 14a4 4 0 0 1 8 0"/><circle cx="18" cy="13.5" r="2.5"/><path d="M14 21a4 4 0 0 1 8 0"/><path d="M13 5h5v4M18 5l-4.5 4"/>',
+  diller: '<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M8.5 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v2"/><path d="M3 12.5c5.5 2.6 12.5 2.6 18 0M12 13.5v2"/>',
+  taqvim: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2.2 2.2L15.5 13"/>',
   bosh: '<rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/>',
   agent: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M21.5 20a6.5 6.5 0 0 0-3.6-5.8"/>',
   dokon: '<path d="M3.5 9 5 4h14l1.5 5"/><path d="M3.5 9a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0 2.8 2.8 0 0 0 5.6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>',
@@ -123,8 +127,8 @@ export const MODULLAR: Modul[] = [
       { yol: '/avtolavka/sotuvlar', nom: 'Agent sotuvlari', izoh: 'Agentlar va skladdan sotilgan cheklar: naqd, qarz, joy', ikon: IK.chek, kalit: 'Van Sell agent sotuvlari chek savdo jurnal naqd qarz sklad' },
       { yol: '/avtolavka/qaytarishlar', nom: 'Qaytarishlar', izoh: 'Agent mijozdan qaytarib olgan tovarlar', ikon: IK.qaytar, kalit: 'qaytarish vozvrat brak yaroqsiz' },
       { yol: '/avtolavka/almashtirishlar', nom: 'Almashtirishlar', izoh: 'Agent mijozning tovarini boshqasiga almashtirgan hujjatlar', ikon: IK.almash, kalit: 'almashtirish obmen tovar almashtirish farq' },
-      { yol: '/avtolavka/brak', nom: 'Brak qabul', izoh: "Agentlardagi yaroqsiz tovarni kompaniya brak omboriga qabul qilish", ikon: IK.qaytar, kalit: 'brak qabul yaroqsiz agent braki brak ombori' },
-      { yol: '/avtolavka/kochirish', nom: "Ko'chirishlar", izoh: 'Bir agentdagi tovarni boshqa agentga o\'tkazish', ikon: IK.almash, ruxsat: KOCHIRISH_KORISH, kalit: 'kochirish peremesheniya agentdan agentga otkazish qoldiq' },
+      { yol: '/avtolavka/brak', nom: 'Brak qabul', izoh: "Agentlardagi yaroqsiz tovarni kompaniya brak omboriga qabul qilish", ikon: IK.brak, kalit: 'brak qabul yaroqsiz agent braki brak ombori' },
+      { yol: '/avtolavka/kochirish', nom: "Ko'chirishlar", izoh: 'Bir agentdagi tovarni boshqa agentga o\'tkazish', ikon: IK.otkaz, ruxsat: KOCHIRISH_KORISH, kalit: 'kochirish peremesheniya agentdan agentga otkazish qoldiq' },
       { yol: '/avtolavka/sotuv', nom: 'Sotuv qilish', izoh: 'Agent nomidan yoki skladdan webdan sotish', ikon: IK.savat, kalit: 'Van Sell sotish sotuv kiritish agent nomidan qolda web naqd qarz' },
     ] },
   { key: 'mijozlar', perm: 'mijozlar', nom: 'Mijozlar', izoh: "Do'konlar, qarz va to'lovlar", ikon: IK.dokon, yol: '/mijozlar', zanjir: true,
@@ -148,9 +152,9 @@ export const MODULLAR: Modul[] = [
   // { yol: '/ishlab', nom: 'Partiyalar', izoh: "Nima sarflandi, nima chiqdi, tannarx", ikon: IK.zavod, badge: { k: 'ishlab.jarayonda', ton: 'ish', matn: 'jarayonda' }, kalit: 'ishlab chiqarish sex tannarx xom ashyo partiya proizvodstvo' },
   // { yol: '/ishlab/yangi', nom: 'Yangi partiya', izoh: 'Xom ashyo → mahsulot, omborga kirim', ikon: IK.quti, kalit: 'yangi partiya ishlab chiqarish' },
   // ] },
-  { key: 'dillerlar', perm: 'avtolavka', nom: 'Dillerlar', izoh: 'Hamkor sotuvchilar: tovar berish, qarz, to\'lov', ikon: IK.dokon, yol: '/dillerlar', zanjir: true, faqat: 'distributsiya', match: ['/dillerlar'],
+  { key: 'dillerlar', perm: 'avtolavka', nom: 'Dillerlar', izoh: 'Hamkor sotuvchilar: tovar berish, qarz, to\'lov', ikon: IK.diller, yol: '/dillerlar', zanjir: true, faqat: 'distributsiya', match: ['/dillerlar'],
     sahifalar: [
-      { yol: '/dillerlar', nom: "Dillerlar ro'yxati", izoh: 'Qarzi, ombori, mijozlari', ikon: IK.dokon, aniq: true, ruxsat: DILLER_KORISH, kalit: 'diller hamkor sotuvchi qarz berish tolov qaytarish' },
+      { yol: '/dillerlar', nom: "Dillerlar ro'yxati", izoh: 'Qarzi, ombori, mijozlari', ikon: IK.diller, aniq: true, ruxsat: DILLER_KORISH, kalit: 'diller hamkor sotuvchi qarz berish tolov qaytarish' },
       { yol: '/dillerlar/sotuvlar', nom: 'Diller sotuvlari', izoh: "Dillerlar o'z mijozlariga sotgan cheklar", ikon: IK.chek, kalit: 'diller sotuvlari chek jurnal naqd plastik qarz' },
     ] },
   { key: 'buyumlar', perm: 'avtolavka', nom: 'Buyumlar', izoh: 'Sotilmaydigan jihozlar: muzlatgich, stend, banner — kimda nechta', ikon: IK.quti, yol: '/buyumlar', zanjir: true, faqat: 'distributsiya',
@@ -180,7 +184,7 @@ export const MODULLAR: Modul[] = [
       { yol: '/hisobot/xodim', nom: 'Agent hisoboti', izoh: 'Bitta agent: savdo, reja, naqd, qarz, kunlar', ikon: IK.agent, kalit: 'agent xodim hodim hisobot ish natija', faqat: 'distributsiya' },
       { yol: '/hisobot/tovarlar', nom: 'Tovarlar (ABC)', izoh: 'Pul topadigan va yotib qolgan tovarlar', ikon: IK.savat, kalit: 'abc tovar aylanma' },
       { yol: '/hisobot/reyting', nom: 'Mijozlar reytingi', izoh: "Ishonchli va xavfli mijozlar, rad sabablari, to'lov va'dalari", ikon: IK.yulduz, kalit: 'reyting ball ishonch rad etish vada kritik', faqat: 'distributsiya' },
-      { yol: '/hisobot/mijoz-faollik', nom: 'Mijozlar faolligi', izoh: 'Oy bo\'yicha: kim nechta zakaz berdi, kim bermadi', ikon: IK.yulduz, kalit: 'mijoz faollik reyting oy zakaz bermagan nofaol faol' },
+      { yol: '/hisobot/mijoz-faollik', nom: 'Mijozlar faolligi', izoh: 'Oy bo\'yicha: kim nechta zakaz berdi, kim bermadi', ikon: IK.taqvim, kalit: 'mijoz faollik reyting oy zakaz bermagan nofaol faol' },
       { yol: '/hisobot/qarzlar', nom: 'Mijozlar qarzi', izoh: "Debitorka: qarz yoshi, muddati o'tgan", ikon: IK.dokon, kalit: 'debitorka qarz nasiya' },
       { yol: '/hisobot/ombor', nom: 'Ombor', izoh: 'Zaxira qiymati va necha kunga yetadi', ikon: IK.ombor, kalit: 'zaxira qoldiq sklad' },
       { yol: '/hisobot/kirim', nom: 'Xaridlar (kirim)', izoh: 'Kimdan, nima, qancha olindi', ikon: IK.kirim, kalit: 'prixod xarid' },

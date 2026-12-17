@@ -81,7 +81,18 @@ watch(() => joriy.value.m?.key, k => { if (k) ochiq[k] = true }, { immediate: tr
 function modulBos(m: Modul) {
   if (bitta(m) || yig.value) { router.push(m.sahifalar[0]!.yol); mobil.value = false; return }
   ochiq[m.key] = !ochiq[m.key]
+  if (ochiq[m.key]) setTimeout(() => modulniKorsat(m.key), 270)   // ochilish animatsiyasi tugagach
 }
+/* Pastdagi modul ochilganda ichki sahifalari ekrandan tashqarida qolmasin */
+function modulniKorsat(k: string) {
+  const el = document.querySelector<HTMLElement>(`.sb [data-mod="${k}"]`), nav = el?.closest<HTMLElement>('.sb-nav')
+  if (!el || !nav) return
+  const sekin = matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ block: el.offsetHeight > nav.clientHeight ? 'start' : 'nearest', behavior: sekin ? 'auto' : 'smooth' })
+}
+/* Modul ichidagi faol sahifa tartibi (yo'q bo'lsa -1). Modul kaliti ham tekshiriladi:
+   bitta sahifa ikki modulda turishi mumkin ("Agent hisoboti"), faqat bittasi faol ko'rinsin */
+const faolI = (m: Modul) => (joriy.value.m?.key === m.key ? m.sahifalar.findIndex(x => x.yol === joriy.value.s?.yol) : -1)
 watch(() => route.fullPath, () => { mobil.value = false; userOpen.value = false; ishOpen.value = false })
 
 /* ── Yig'ilgan menyu: modul ustiga kelganda ichki sahifalar suzuvchi panelda ── */
@@ -91,7 +102,7 @@ function flyOch(m: Modul, e: Event) {
   if (!yig.value) return
   if (flyT) clearTimeout(flyT)
   const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  const boy = 52 + (bitta(m) ? 0 : m.sahifalar.length * 32 + 10)   // panelning taxminiy balandligi
+  const boy = 52 + (bitta(m) ? 0 : m.sahifalar.length * 36 + 12)   // panelning taxminiy balandligi
   fly.value = { m, top: Math.max(10, Math.min(r.top - 6, window.innerHeight - boy - 10)) }
 }
 function flyYop() { if (flyT) clearTimeout(flyT); flyT = setTimeout(() => (fly.value = null), 160) }
@@ -370,7 +381,7 @@ onUnmounted(() => {
               </router-link>
 
               <!-- ichki sahifali modul -->
-              <template v-else>
+              <div v-else class="mod" :class="{ och: ochiq[m.key] && !yig, faol: joriy.m?.key === m.key }" :data-mod="m.key">
                 <button class="ni" :class="{ act: joriy.m?.key === m.key, on: yig && joriy.m?.key === m.key }"
                   :aria-label="yig ? m.nom : undefined" :aria-expanded="yig ? undefined : !!ochiq[m.key]" @click="modulBos(m)"
                   @mouseenter="flyOch(m, $event)" @mouseleave="flyYop" @focus="flyOch(m, $event)" @blur="flyYop">
@@ -381,15 +392,17 @@ onUnmounted(() => {
                 </button>
                 <div v-if="!yig" class="sub" :class="{ open: ochiq[m.key] }">
                   <div class="sub-in" :inert="!ochiq[m.key] || undefined">
-                    <div class="sub-l">
-                      <router-link v-for="s in m.sahifalar" :key="s.yol" :to="s.yol" class="si" :class="{ on: joriy.s?.yol === s.yol }">
+                    <div class="sub-l" :style="{ '--i': Math.max(0, faolI(m)) }">
+                      <span class="si-pill" :class="{ bor: faolI(m) >= 0 }" aria-hidden="true"/>
+                      <router-link v-for="(s, i) in m.sahifalar" :key="s.yol" :to="s.yol" class="si" :class="{ on: faolI(m) === i }" :style="{ '--n': i }">
+                        <svg class="si-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" v-html="s.ikon"/>
                         <span class="si-t">{{ s.nom }}</span>
                         <span v-if="sahifaSon(s)" class="si-n" :class="{ ish: sahifaSon(s)?.ish }">{{ sahifaSon(s)?.matn }}</span>
                       </router-link>
                     </div>
                   </div>
                 </div>
-              </template>
+              </div>
             </template>
           </section>
         </nav>
@@ -416,10 +429,12 @@ onUnmounted(() => {
       <transition name="fly">
         <div v-if="yig && fly" class="fly" :style="{ top: fly.top + 'px' }" @mouseenter="flyQol" @mouseleave="flyYop">
           <router-link :to="fly.m.sahifalar[0]!.yol" class="fly-hd" tabindex="-1">
-            <b>{{ fly.m.nom }}</b><small>{{ fly.m.izoh }}</small>
+            <span class="ni-tl"><svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" v-html="fly.m.ikon"/></span>
+            <span class="fly-ht"><b>{{ fly.m.nom }}</b><small>{{ fly.m.izoh }}</small></span>
           </router-link>
           <div v-if="!bitta(fly.m)" class="fly-l">
-            <router-link v-for="s in fly.m.sahifalar" :key="s.yol" :to="s.yol" class="fs" :class="{ on: joriy.s?.yol === s.yol }" tabindex="-1">
+            <router-link v-for="(s, i) in fly.m.sahifalar" :key="s.yol" :to="s.yol" class="fs" :class="{ on: faolI(fly.m) === i }" tabindex="-1">
+              <svg class="si-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" v-html="s.ikon"/>
               <span class="fs-t">{{ s.nom }}</span>
               <span v-if="sahifaSon(s)" class="si-n" :class="{ ish: sahifaSon(s)?.ish }">{{ sahifaSon(s)?.matn }}</span>
             </router-link>
@@ -587,7 +602,7 @@ onUnmounted(() => {
   --sb-on-bg:#ffffff; --sb-on-ink:#5b21b6; --sb-on-ic:#7c3aed;
   --sb-on-sh:inset 0 -1px 0 rgba(76,29,149,.12), 0 8px 18px -8px rgba(30,8,72,.6);
   --main-bg:var(--bg); --page-bg:var(--bg); --page-scroll:#d5d0e3;
-  --sb-w:248px; --sb-wy:60px;
+  --sb-w:256px; --sb-wy:60px;
   display:flex; height:100vh; width:100vw; overflow:hidden; background:var(--bg); color:var(--ink);
   -webkit-font-smoothing:antialiased;
 }
@@ -650,46 +665,69 @@ onUnmounted(() => {
 .sb-gt { height:28px; display:flex; align-items:center; padding:0 10px; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--sb-t3); }
 .sb-gl { height:1px; margin:6px 12px; background:var(--sb-line); }
 
-/* Modul qatori */
-.ni { width:100%; height:34px; display:flex; align-items:center; gap:10px; padding:0 8px 0 10px; margin:1px 0; border:none; border-radius:8px;
+/* Modul qatori: ikon shisha katakchada */
+.ni { width:100%; height:38px; display:flex; align-items:center; gap:10px; padding:0 9px 0 6px; margin:0; border:none; border-radius:10px;
   background:none; color:var(--sb-t); font:inherit; font-size:13px; font-weight:500; text-decoration:none; text-align:left; cursor:pointer;
-  position:relative; transition:background .12s, color .12s; }
+  position:relative; transition:background .16s, color .16s, box-shadow .2s, transform .12s; }
 .ni:hover { background:var(--sb-hov); color:#fff; }
-.ni-tl { display:grid; place-items:center; flex-shrink:0; color:var(--sb-ic); transition:color .12s; }
-.ni-ic { width:16px; height:16px; }
-.ni:hover .ni-tl, .ni.act .ni-tl { color:#fff; }
-.ni.act { color:#fff; font-weight:600; }
+.ni:active { transform:scale(.98); }
+.sb-g > .ni, .mod { margin:2px 0; }
+.ni-tl { width:26px; height:26px; display:grid; place-items:center; flex-shrink:0; border-radius:8px; color:var(--sb-ic);
+  background:rgba(255,255,255,.09); box-shadow:inset 0 0 0 1px rgba(255,255,255,.09), inset 0 1px 0 rgba(255,255,255,.1);
+  transition:background .18s, color .18s, box-shadow .18s; }
+.ni-ic { width:15px; height:15px; }
+.ni:hover .ni-tl { color:#fff; background:rgba(255,255,255,.17); }
 /* faol sahifa — logodagi oq pin kabi: oq fon, binafsha yozuv */
 .ni.on { background:var(--sb-on-bg); color:var(--sb-on-ink); font-weight:600; box-shadow:var(--sb-on-sh); }
-.ni.on .ni-tl { color:var(--sb-on-ic); }
+.ni.on .ni-tl { color:#fff; background:linear-gradient(145deg, #8b5cf6, #6d28d9); box-shadow:0 3px 8px -3px rgba(109,40,217,.7); }
+/* ichida faol sahifa bor modul — oq katakcha */
+.ni.act:not(.on) { color:#fff; font-weight:600; }
+.ni.act:not(.on) .ni-tl { color:var(--sb-on-ic); background:var(--sb-on-bg); box-shadow:0 4px 10px -4px rgba(30,8,72,.65); }
 .ni-t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ni-n, .si-n.ish { min-width:20px; height:18px; padding:0 6px; border-radius:9px; background:rgba(255,255,255,.2); color:#fff;
   font-size:11px; font-weight:700; line-height:18px; text-align:center; font-variant-numeric:tabular-nums; }
-.ni-n.dot { position:absolute; top:7px; right:7px; min-width:0; width:7px; height:7px; padding:0; border-radius:50%;
+.ni-n.dot { position:absolute; top:5px; right:5px; min-width:0; width:8px; height:8px; padding:0; border-radius:50%;
   background:#fff; box-shadow:0 0 0 2px var(--sb-g1); }
 .ni.on .ni-n, .si.on .si-n.ish { background:var(--sb-on-ic); color:#fff; }
 .ni.on .ni-n.dot { background:var(--sb-on-ic); box-shadow:0 0 0 2px var(--sb-on-bg); }
 .si.on .si-n { color:var(--sb-on-ic); }
-.ni-ch { width:14px; height:14px; flex-shrink:0; color:var(--sb-t3); transition:transform .18s cubic-bezier(.2,.7,.2,1), color .12s; }
-.ni:hover .ni-ch { color:#fff; }
+.ni-ch { width:14px; height:14px; flex-shrink:0; color:var(--sb-t3); transition:transform .26s cubic-bezier(.2,.7,.2,1), color .16s; }
+.ni:hover .ni-ch, .mod.och .ni-ch { color:#fff; }
 .ni-ch.up { transform:rotate(90deg); }
-.sb--yigiq .ni { justify-content:center; width:40px; height:40px; margin:2px auto; padding:0; border-radius:10px; }
-.sb--yigiq .ni-ic { width:18px; height:18px; }
+.sb--yigiq .ni { justify-content:center; width:42px; height:42px; margin:3px auto; padding:0; border-radius:12px; }
+.sb--yigiq .ni-tl { width:30px; height:30px; border-radius:9px; }
+.sb--yigiq .ni-ic { width:17px; height:17px; }
+
+/* Ochilgan modul — sarlavhasi va sahifalari bitta panelda */
+.mod { scroll-margin:8px; border-radius:12px; transition:background .24s, box-shadow .24s; }
+.mod.och { background:rgba(20,6,56,.2); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.05); }
+.mod.och + .mod, .mod + .mod.och { margin-top:5px; }
 
 /* Ichki sahifalar — silliq ochiladi (grid 0fr → 1fr), yopiqda inert */
-.sub { display:grid; grid-template-rows:0fr; transition:grid-template-rows .2s cubic-bezier(.2,.7,.2,1); }
+.sub { display:grid; grid-template-rows:0fr; transition:grid-template-rows .26s cubic-bezier(.2,.7,.2,1); }
 .sub.open { grid-template-rows:1fr; }
-.sub-in { min-height:0; overflow:hidden; visibility:hidden; transition:visibility 0s .2s; }
+.sub-in { min-height:0; overflow:hidden; visibility:hidden; transition:visibility 0s .26s; }
 .sub.open .sub-in { visibility:visible; transition:visibility 0s; }
-.sub-l { position:relative; padding:1px 0 6px; }
-.sub-l::before { content:''; position:absolute; left:17.5px; top:2px; bottom:7px; width:1px; background:var(--sb-line2); }
-.si { height:30px; display:flex; align-items:center; gap:8px; margin:1px 0 1px 26px; padding:0 8px 0 10px; border-radius:8px;
-  color:var(--sb-t2); font-size:13px; text-decoration:none; position:relative; transition:background .12s, color .12s; }
-.si:hover { background:var(--sb-hov); color:#fff; }
-.si.on { background:var(--sb-on-bg); color:var(--sb-on-ink); font-weight:600; box-shadow:var(--sb-on-sh); }
-.si.on::before { content:''; position:absolute; left:-9.5px; top:7px; bottom:7px; width:2px; border-radius:1px; background:#fff; }
+/* qator 32px + oraliq 2px = 34px: oq belgi shu qadam bilan suriladi (--i — faol sahifa tartibi) */
+.sub-l { position:relative; display:flex; flex-direction:column; gap:2px; padding:3px 5px 6px 28px; }
+.sub-l::before { content:''; position:absolute; left:19px; top:3px; bottom:20px; width:1px; background:var(--sb-line2); }
+.si-pill { position:absolute; left:28px; right:5px; top:3px; height:32px; border-radius:9px; background:var(--sb-on-bg); box-shadow:var(--sb-on-sh);
+  opacity:0; transform:translateY(calc(var(--i) * 34px)) scale(.96); transition:transform .32s cubic-bezier(.3,1.25,.5,1), opacity .18s; }
+.si-pill.bor { opacity:1; transform:translateY(calc(var(--i) * 34px)); }
+.si-pill::before { content:''; position:absolute; left:-10px; top:8px; bottom:8px; width:3px; border-radius:2px; background:#fff; box-shadow:0 0 8px rgba(255,255,255,.55); }
+.si { height:32px; flex-shrink:0; display:flex; align-items:center; gap:8px; padding:0 6px 0 8px; border-radius:9px;
+  color:var(--sb-t2); font-size:13px; text-decoration:none; position:relative; transition:background .16s, color .16s; }
+.si-ic { width:15px; height:15px; flex-shrink:0; opacity:.78; transition:opacity .16s, transform .2s cubic-bezier(.2,.7,.2,1); }
+.si:not(.on):hover { background:var(--sb-hov); color:#fff; }
+.si:hover .si-ic { opacity:1; transform:translateX(1.5px); }
+.si:active .si-ic { transform:scale(.88); }
+.si.on { color:var(--sb-on-ink); font-weight:600; }
+.si.on .si-ic { opacity:1; color:var(--sb-on-ic); }
 .si-t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .si-n { font-size:11.5px; color:var(--sb-t3); font-variant-numeric:tabular-nums; }
+/* ochilganda sahifalar ketma-ket chiqadi */
+.sub.open .si { animation:siKir .26s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:calc(min(var(--n), 8) * 22ms); }
+@keyframes siKir { from { opacity:0; transform:translateX(-8px); } }
 
 /* Pastki qism: foydalanuvchi kartasi */
 .sb-ft { flex-shrink:0; padding:8px 10px 10px; border-top:1px solid var(--sb-line); display:flex; justify-content:center; }
@@ -704,18 +742,22 @@ onUnmounted(() => {
 .av--lg { width:40px; height:40px; font-size:14px; }
 
 /* Yig'ilgan menyuning suzuvchi paneli — menyuning o'zi kabi binafsha */
-.fly { position:fixed; z-index:60; left:calc(var(--sb-wy) + 6px); min-width:210px; max-width:280px; padding:4px; border-radius:12px;
+.fly { position:fixed; z-index:60; left:calc(var(--sb-wy) + 6px); min-width:228px; max-width:290px; padding:5px; border-radius:14px;
   color:var(--sb-t); background:linear-gradient(180deg, var(--sb-g1), var(--sb-g2)); border:1px solid rgba(255,255,255,.14);
   box-shadow:0 14px 34px -8px rgba(30,8,72,.5), 0 2px 6px rgba(30,8,72,.25); }
-.fly-hd { display:flex; flex-direction:column; gap:1px; padding:7px 10px 8px; border-radius:8px; text-decoration:none; }
-.fly-hd b { font-size:13px; font-weight:600; color:#fff; }
-.fly-hd small { font-size:11.5px; line-height:1.35; color:var(--sb-t3); }
+.fly-hd { display:flex; align-items:center; gap:10px; padding:8px 10px 8px 8px; border-radius:9px; text-decoration:none; }
+.fly-hd .ni-tl { width:30px; height:30px; color:#fff; }
+.fly-ht { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.fly-ht b { font-size:13px; font-weight:600; color:#fff; }
+.fly-ht small { font-size:11.5px; line-height:1.35; color:var(--sb-t3); }
 .fly-hd:hover { background:var(--sb-hov); }
-.fly-l { margin-top:2px; padding-top:4px; border-top:1px solid var(--sb-line); }
-.fs { height:30px; display:flex; align-items:center; gap:8px; padding:0 10px; border-radius:8px; color:var(--sb-t2); font-size:13px; text-decoration:none;
+.fly-l { display:flex; flex-direction:column; gap:2px; margin-top:4px; padding-top:5px; border-top:1px solid var(--sb-line); }
+.fs { height:33px; display:flex; align-items:center; gap:9px; padding:0 10px; border-radius:9px; color:var(--sb-t2); font-size:13px; text-decoration:none;
   transition:background .12s, color .12s; }
-.fs:hover { background:var(--sb-hov); color:#fff; }
-.fs.on { background:var(--sb-on-bg); color:var(--sb-on-ink); font-weight:600; }
+.fs:not(.on):hover { background:var(--sb-hov); color:#fff; }
+.fs:hover .si-ic, .fs.on .si-ic { opacity:1; }
+.fs.on { background:var(--sb-on-bg); color:var(--sb-on-ink); font-weight:600; box-shadow:var(--sb-on-sh); }
+.fs.on .si-ic { color:var(--sb-on-ic); }
 .fs.on .si-n { color:var(--sb-on-ic); }
 .fs.on .si-n.ish { background:var(--sb-on-ic); color:#fff; }
 .fs-t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -723,7 +765,8 @@ onUnmounted(() => {
 .fly-enter-from, .fly-leave-to { opacity:0; transform:translateX(-4px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sb, .sub, .ni-ch { transition:none; }
+  .sb, .sub, .mod, .ni, .ni-ch, .si-pill, .si-ic { transition:none; }
+  .sub.open .si { animation:none; }
 }
 
 /* ═══ YUQORI PANEL ═══ */
