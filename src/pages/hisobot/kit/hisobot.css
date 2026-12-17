@@ -11,7 +11,7 @@
 @media (max-width:760px) { .hs-grid--2 { grid-template-columns:minmax(0, 1fr); } }
 
 /* Karta */
-.hs-karta { background:var(--surface); border:1px solid var(--line); border-radius:12px; min-width:0; display:flex; flex-direction:column; }
+.hs-karta { background:var(--surface); border:1px solid var(--line); border-radius:12px; min-width:0; display:flex; flex-direction:column; box-shadow:var(--soya-1); }
 .hs-karta-hd { display:flex; align-items:center; gap:10px; padding:14px 16px 0; flex-wrap:wrap; }
 .hs-karta-hd h2 { font-size:14px; font-weight:600; margin:0; color:var(--ink); }
 .hs-karta-hd p { font-size:12px; color:var(--mut); margin:1px 0 0; }

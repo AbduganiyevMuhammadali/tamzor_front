@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { tasdiqla, sababSora } from '@/composables/useTasdiq'
+import { xabarBer } from '@/composables/useToast'
 /* Bitta mashina, bitta kun — jarayonning hamma qadami shu panelda.
    Bosqichga qarab faqat KEYINGI qadam ko'rsatiladi:
      · agent mobildan yuklash so'rasa — avval o'sha so'rov (tasdiqlash / rad etish)
@@ -29,7 +31,6 @@ const bugun = () => new Date().toISOString().slice(0, 10)
 const r = ref<any>(null)
 const yuklanmoqda = ref(true)
 const band = ref<'' | 'yuklash' | 'qabul' | 'pul' | 'sorov' | 'och'>('')
-const xabar = ref<{ matn: string; tur: string } | null>(null)
 const tab = ref<'hikoya' | 'tovar' | 'mijoz'>('hikoya')
 
 /* Yuklash (ertalab) */
@@ -68,7 +69,7 @@ const yangiReysYuklash = computed(() => {
 // Oldingi reysda topshirilgan naqd — inkassatsiya kun bo'yicha jami, yangi reysda faqat qolgani qabul qilinadi
 const oldinTopshirilgan = computed(() => (qaytaOchish.value && r.value?.pul?.inkassatsiya ? Number(r.value.pul.topshirildi || 0) : 0))
 async function qaytaOch() {
-  if (!confirm(`${r.value.agent.fullname}ning bugungi kuni qayta ochilsinmi?\n\nYangi reys: agentga yana yuk beriladi, sotuvlar shu kunga qo'shiladi, kun oxirida tovar va naqd yana topshiriladi.`)) return
+  if (!await tasdiqla(`${r.value.agent.fullname}ning bugungi kuni qayta ochilsinmi?\n\nYangi reys: agentga yana yuk beriladi, sotuvlar shu kunga qo'shiladi, kun oxirida tovar va naqd yana topshiriladi.`)) return
   band.value = 'och'
   try {
     await avtolavkaApi.kunQaytaOch({ agent_id: props.agentId })
@@ -91,7 +92,7 @@ const fmtVaqt = (s: string) => { const d = new Date(s); return isNaN(+d) ? '' : 
 const HAFTA = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba']
 const OYLAR = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
 const fmtSanaUzun = (s: string) => { const d = new Date(s + 'T00:00:00'); return isNaN(+d) ? s : `${d.getDate()}-${OYLAR[d.getMonth()]}, ${HAFTA[d.getDay()]}` }
-function korsat(matn: string, tur = 'ok') { xabar.value = { matn, tur }; setTimeout(() => { xabar.value = null }, 4200) }
+function korsat(matn: string, tur = 'ok') { xabarBer(matn, tur) }
 
 /* ── Yuklash ── */
 const yukQatorlar = computed(() => [...(tavsiya.value?.qatorlar || []), ...qoshimcha.value])
@@ -161,7 +162,7 @@ async function sorovTasdiqla() {
   finally { band.value = '' }
 }
 async function sorovRad() {
-  const sabab = prompt("Rad etish sababi (agent ilovada ko'radi):", '')
+  const sabab = await sababSora({ sarlavha: "So'rov rad etilsinmi?", matn: "Sababini yozing — agent uni ilovada ko'radi.", joy: 'Masalan: omborda tovar yetarli emas', ha: 'Rad etish', tur: 'xavf' })
   if (sabab === null) return
   band.value = 'sorov'
   try {
@@ -201,7 +202,7 @@ function brakQadam(t: any, yon: number) {
   if (Number(sanaldi[t.tovar_id] ?? t.qoldiq) + brak[t.tovar_id]! > Number(t.qoldiq)) sanaldi[t.tovar_id] = Number(t.qoldiq) - brak[t.tovar_id]!
 }
 async function qabulQil() {
-  if (qabulJami.value.farq > 0 && !confirm(`${fmtDona(qabulJami.value.farq)} kg (${fmtSum(qabulJami.value.farqSumma)} so'm) yetishmayapti. Farq agent zimmasida qoladi. Davom etasizmi?`)) return
+  if (qabulJami.value.farq > 0 && !await tasdiqla(`${fmtDona(qabulJami.value.farq)} kg (${fmtSum(qabulJami.value.farqSumma)} so'm) yetishmayapti. Farq agent zimmasida qoladi. Davom etasizmi?`)) return
   band.value = 'qabul'
   try {
     const h = await avtolavkaApi.qabulCreate({
@@ -235,7 +236,7 @@ const pulKerak = computed(() => Math.max(0, Number(r.value?.pul?.naqd_olindi || 
 const pulFarq = computed(() => pulKerak.value - Number(pulKiritildi.value ?? pulKerak.value))
 async function pulQabul() {
   const summa = Number(pulKiritildi.value ?? pulKerak.value)
-  if (pulFarq.value > 0.5 && !confirm(`${fmtSum(pulFarq.value)} so'm kamomad qayd etiladi. Davom etasizmi?`)) return
+  if (pulFarq.value > 0.5 && !await tasdiqla(`${fmtSum(pulFarq.value)} so'm kamomad qayd etiladi. Davom etasizmi?`)) return
   band.value = 'pul'
   try {
     // Inkassatsiya yozuvi kun bo'yicha bitta — jami topshirilgan (oldingi reys + hozirgi) yoziladi
@@ -308,7 +309,7 @@ const stansiyalar = computed(() => {
     { nom: 'Yuk berish', izoh: yuklashIzoh(x, vaqtOf('yuklash')), tayyor: x.tovar.berildi.dona > 0 },
     { nom: 'Savdo', izoh: (x.kun.tashrif ? `${x.kun.tashrif} tashrif · ${x.kun.savdo} savdo` : (birinchiSotuv ? fmtVaqt(birinchiSotuv.vaqt) : '—'))
         + (x.kun.uzoq_sotuv ? ` · ${x.kun.uzoq_sotuv} uzoqdan` : ''), tayyor: x.bosqich >= 2 || (x.bosqich === 1 && x.tovar.sotildi.dona > 0) },
-    { nom: 'Qoldiqni qaytarish', izoh: x.topshirish.tovar ? 'tovar qabul qilindi ✓' : 'ixtiyoriy', tayyor: x.topshirish.tovar },
+    { nom: 'Qoldiqni qaytarish', izoh: x.topshirish.tovar ? 'tovar qabul qilindi' : 'ixtiyoriy', tayyor: x.topshirish.tovar },
     { nom: kamomad.value ? 'Kamomad' : 'Yopiq', izoh: x.bosqich === 3 ? (kamomad.value ? 'qaror kerak' : 'farqsiz') : '', tayyor: x.bosqich === 3 },
   ]
 })
@@ -319,7 +320,7 @@ function yuklashIzoh(x: any, vaqt: string) {
   if (!x.tovar.berildi.dona) return 'kutilmoqda'
   const aq = x.kun.agent_qabul
   if (!aq?.yuklash) return vaqt
-  return `${vaqt} · ${aq.qabul >= aq.yuklash ? 'agent ilovada ko\'rdi ✓' : 'berildi'}`
+  return `${vaqt} · ${aq.qabul >= aq.yuklash ? 'agent ilovada ko\'rdi' : 'berildi'}`
 }
 
 /* ── Yuklash ma'lumotlari ── */
@@ -353,7 +354,7 @@ onMounted(yangila)
 
 <template>
   <div class="kp" :style="{ '--holat': rang }">
-    <div v-if="yuklanmoqda && !r" class="kp-load"><span class="kp-spin"/> Yuklanmoqda…</div>
+    <Skelet v-if="yuklanmoqda && !r" :qator="4"/>
 
     <template v-else-if="r">
       <!-- ═══ BOSH QISM ═══ -->
@@ -379,7 +380,7 @@ onMounted(yangila)
       <div class="kp-track">
         <div class="kp-road"><div class="kp-road-on" :style="{ width: `${Math.min(100, bosqich / 3 * 100)}%` }"/></div>
         <div v-for="(s, i) in stansiyalar" :key="s.nom" class="kp-st" :class="{ on: i === bosqich, ok: s.tayyor }">
-          <span class="kp-st-dot">{{ s.tayyor ? '✓' : i + 1 }}</span>
+          <span class="kp-st-dot"><Ikon v-if="s.tayyor" n="belgi" :o="13"/><template v-else>{{ i + 1 }}</template></span>
           <span class="kp-st-nom">{{ s.nom }}</span>
           <span class="kp-st-iz">{{ s.izoh }}</span>
         </div>
@@ -503,7 +504,7 @@ onMounted(yangila)
             <span class="kp-count-k">{{ miqdorMatn(t.qoldiq, t) }}</span>
             <span class="kp-step kp-step--s"><button @click="sanaldiQadam(t, -1)">−</button><input type="number" min="0" :max="t.qoldiq" :value="sanaldi[t.tovar_id] ?? t.qoldiq" @input="sanaldi[t.tovar_id] = Math.max(0, Math.min(t.qoldiq, Number(($event.target as HTMLInputElement).value)))"/><button @click="sanaldiQadam(t, 1)">+</button></span>
             <span class="kp-step kp-step--s kp-step--b"><button @click="brakQadam(t, -1)">−</button><input type="number" min="0" :value="brak[t.tovar_id] || 0" readonly/><button @click="brakQadam(t, 1)">+</button></span>
-            <span class="kp-count-f">{{ qabulFarq(t) > 0 ? '−' + fmtDona(qabulFarq(t)) : '✓' }}</span>
+            <span class="kp-count-f"><template v-if="qabulFarq(t) > 0">−{{ fmtDona(qabulFarq(t)) }}</template><Ikon v-else n="belgi" :o="14"/></span>
           </div>
           <div class="kp-count-ft">
             <input v-model="izoh" class="kp-izoh" placeholder="Izoh: farq sababi, kim sanadi…"/>
@@ -605,7 +606,6 @@ onMounted(yangila)
       </div>
     </template>
 
-    <Transition name="kp-fade"><div v-if="xabar" class="kp-toast" :class="xabar.tur">{{ xabar.matn }}</div></Transition>
   </div>
 </template>
 
@@ -640,7 +640,8 @@ onMounted(yangila)
 .kp-st { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; }
 .kp-st-dot { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:600; background:var(--surface); border:1.5px solid var(--line); color:var(--sub); margin-bottom:4px; }
 .kp-st.ok .kp-st-dot { background:var(--acc); border-color:var(--acc); color:#fff; }
-.kp-st.on .kp-st-dot { border-color:var(--acc); color:var(--acc); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 15%, transparent); }
+.kp-st.on:not(.ok) .kp-st-dot { color:var(--acc); }
+.kp-st.on .kp-st-dot { border-color:var(--acc); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 15%, transparent); }
 .kp-st-nom { font-size:12.5px; font-weight:500; color:var(--ink); }
 .kp-st:not(.ok):not(.on) .kp-st-nom { color:var(--mut); }
 .kp-st-iz { font-size:11.5px; color:var(--sub); min-height:14px; }
@@ -786,9 +787,6 @@ onMounted(yangila)
 .kp-tbl td.up { color:#dc2626; font-weight:500; }
 .kp-tbl td.down { color:#059669; font-weight:500; }
 
-.kp-toast { position:fixed; bottom:24px; right:24px; z-index:90; max-width:420px; padding:11px 14px; border-radius:8px; background:var(--ink); color:var(--surface); font-size:13px; font-weight:500; box-shadow:0 12px 32px rgba(0,0,0,.22); }
-.kp-toast.xato { background:#dc2626; color:#fff; }
-.kp-toast.ogoh { background:#b45309; color:#fff; }
 .kp-fade-enter-active, .kp-fade-leave-active { transition:opacity .2s, transform .2s; }
 .kp-fade-enter-from, .kp-fade-leave-to { opacity:0; transform:translateY(6px); }
 

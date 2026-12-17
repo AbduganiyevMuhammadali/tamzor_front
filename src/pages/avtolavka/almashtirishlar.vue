@@ -160,7 +160,7 @@ onMounted(() => {
       </table>
       <div v-if="rows.length && !korinadi.length" class="pl-bosh"><b>Qidiruv bo'yicha topilmadi</b>Shu sahifadagi {{ rows.length }} ta hujjat ichida "{{ search }}" yo'q.</div>
       <div v-if="!rows.length && !yuklanmoqda && !xato" class="pl-bosh"><b>Bu davrda almashtirish yo'q</b>Agent ilovada tovarni almashtirganda shu yerda chiqadi.</div>
-      <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !rows.length"/>
     </div>
     <div v-if="rows.length >= LIMIT || f.page > 1" class="pl-sah">
       <button class="pl-btn sm" :disabled="f.page <= 1" @click="f.page--; yukla()">‹ Oldingi</button><span>{{ f.page }}-sahifa</span><button class="pl-btn sm" :disabled="rows.length < LIMIT" @click="f.page++; yukla()">Keyingi ›</button>
@@ -183,7 +183,7 @@ onMounted(() => {
             </dd>
           </dl>
           <p v-if="t.xato" class="pl-err">{{ t.xato }}</p>
-          <div v-if="t.yuklanmoqda" class="pl-bosh">Yuklanmoqda…</div>
+          <Skelet v-if="t.yuklanmoqda"/>
           <template v-else>
             <h4 class="al-h">Qaytgan tovarlar</h4>
             <table v-if="t.qaytgan.length" class="pl-tbl">

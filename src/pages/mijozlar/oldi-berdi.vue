@@ -24,7 +24,7 @@
 
     <!-- ═══ MIJOZ TANLASH ═══ -->
     <div v-if="royxatOchiq || !tanlangan" class="ob-picker">
-      <div v-if="mijozYuklanmoqda" class="ob-loading"><span class="ob-spin"/> Yuklanmoqda...</div>
+      <Skelet v-if="mijozYuklanmoqda"/>
       <template v-else>
         <button v-for="m in filtrlangan.slice(0, 40)" :key="m.id"
           class="ob-pick" :class="{ on: tanlangan === m.id }" @click="mijozTanla(m.id)">
@@ -135,7 +135,7 @@
           <span class="ob-cnt">{{ qatorlar.length }} ta</span>
         </div>
 
-        <div v-if="yuklanmoqda" class="ob-loading"><span class="ob-spin"/> Yuklanmoqda...</div>
+        <Skelet v-if="yuklanmoqda"/>
         <div v-else-if="!qatorlar.length" class="ob-empty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <p>Bu davrda harakat yo'q</p>

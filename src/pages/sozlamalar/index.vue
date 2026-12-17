@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, computed, defineAsyncComponent } from 'vue'
 
 interface NavItem { key: string; label: string; icon: string; accent: string }
@@ -84,10 +85,10 @@ const PAGE_COMPONENTS: Record<string, ReturnType<typeof defineAsyncComponent>> =
 const activeKey = ref('tovar')
 // Saqlanmagan o'zgarishi bor bo'lim (`ozgargan` ni ochib bergan) — boshqa bo'limga o'tishdan oldin so'raladi
 const faolRef = ref<any>(null)
-function tanla(k: string) {
+async function tanla(k: string) {
   if (k === activeKey.value) return
   const n = faolRef.value?.ozgargan?.length
-  if (n && !confirm(`${n} ta o'zgarish saqlanmagan. Tashlab yuborilsinmi?`)) return
+  if (n && !await tasdiqla(`${n} ta o'zgarish saqlanmagan. Tashlab yuborilsinmi?`)) return
   activeKey.value = k
 }
 const allItems  = NAV_GROUPS.flatMap(g => g.items)

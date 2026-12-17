@@ -214,7 +214,7 @@ onUnmounted(() => { if (taymer) clearInterval(taymer); if (soat) clearInterval(s
         <span v-if="mashinalar.length" class="al-card-n">{{ yukOlganSoni }} / {{ mashinalar.length }} agentga yuk berilgan</span>
       </div>
 
-      <div v-if="yuklanmoqda && !doska" class="al-empty">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !doska" :qator="8"/>
       <div v-else-if="!mashinalar.length" class="al-empty">
         <b>Van Sell rejimidagi agent yo'q</b>
         <span>Agentlar → ro'yxat → agentni tahrirlash → "Van Sell (ko'chma savdo)" belgisini yoqing</span>
@@ -349,7 +349,7 @@ onUnmounted(() => { if (taymer) clearInterval(taymer); if (soat) clearInterval(s
 
 /* ═══ KO'RSATKICHLAR ═══ */
 .al-kpi { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
-.al-k { display:flex; align-items:flex-start; gap:14px; padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+.al-k { display:flex; align-items:flex-start; gap:14px; padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--soya-1); }
 .al-k-ic { width:40px; height:40px; flex-shrink:0; border-radius:10px; background:var(--acc-soft); color:var(--acc); display:flex; align-items:center; justify-content:center; }
 .al-k-ic svg { width:20px; height:20px; }
 .al-k.bad .al-k-ic { background:color-mix(in srgb, #dc2626 10%, transparent); color:#dc2626; }
@@ -361,7 +361,7 @@ onUnmounted(() => { if (taymer) clearInterval(taymer); if (soat) clearInterval(s
 .al-k.bad .al-k-v { color:#dc2626; }
 
 /* ═══ KARTA ═══ */
-.al-card { background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.al-card { background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--soya-1); }
 .al-card-hd { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; padding:14px 18px; border-bottom:1px solid var(--line); }
 .al-card-hd h2 { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; margin:0; color:var(--ink); }
 .al-h2-ic { width:28px; height:28px; border-radius:8px; background:var(--acc-soft); color:var(--acc); display:flex; align-items:center; justify-content:center; }

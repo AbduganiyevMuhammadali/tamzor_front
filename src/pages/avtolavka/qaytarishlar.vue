@@ -90,7 +90,7 @@ onMounted(() => {
         <tfoot v-if="rows.length"><tr><td colspan="5">Jami: {{ jami.soni }} ta · balansga {{ fmt(jami.balansga) }} · naqd {{ fmt(jami.naqd) }}</td><td class="r m">{{ fmt(jami.summa) }}</td><td colspan="2"></td></tr></tfoot>
       </table>
       <div v-if="!rows.length && !yuklanmoqda && !xato" class="pl-bosh"><b>Bu davrda qaytarish yo'q</b>Agent ilovada sotuvni ochib qaytarish qilganda shu yerda chiqadi.</div>
-      <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !rows.length"/>
     </div>
     <div v-if="rows.length >= LIMIT || f.page > 1" class="pl-sah">
       <button class="pl-btn sm" :disabled="f.page <= 1" @click="f.page--; yukla()">‹ Oldingi</button><span>{{ f.page }}-sahifa</span><button class="pl-btn sm" :disabled="rows.length < LIMIT" @click="f.page++; yukla()">Keyingi ›</button>
@@ -108,7 +108,7 @@ onMounted(() => {
             <template v-if="t.r.izoh"><dt>Izoh</dt><dd>{{ t.r.izoh }}</dd></template>
           </dl>
           <p v-if="t.xato" class="pl-err">{{ t.xato }}</p>
-          <div v-if="t.yuklanmoqda" class="pl-bosh">Yuklanmoqda…</div>
+          <Skelet v-if="t.yuklanmoqda"/>
           <div v-else-if="t.qatorlar.length" class="pl-card">
             <table class="pl-tbl">
               <thead><tr><th>Tovar</th><th class="r">Miqdor</th><th class="r">Narx</th><th class="r">Summa</th><th>Holat</th><th>Sabab</th></tr></thead>

@@ -27,9 +27,7 @@
     </div>
 
     <!-- Loading -->
-    <div class="yd-loading" v-if="loading">
-      <div class="yd-spinner"></div>
-    </div>
+    <Skelet v-if="loading" :qator="8"/>
 
     <template v-else-if="yetkazuvchi">
       <!-- Info Card -->
@@ -521,7 +519,7 @@ onMounted(async () => {
 @keyframes yd-spin { to { transform: rotate(360deg); } }
 
 /* Info Card */
-.yd-card { display: flex; align-items: flex-start; justify-content: space-between; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px 28px; margin-bottom: 16px; gap: 24px; }
+.yd-card { display: flex; align-items: flex-start; justify-content: space-between; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px 28px; margin-bottom: 16px; gap: 24px; box-shadow:var(--soya-1); }
 .yd-card-left { display: flex; align-items: flex-start; gap: 16px; }
 .yd-avatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #6d28d9, #7c3aed); color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .yd-info { display: flex; flex-direction: column; gap: 6px; }
@@ -544,13 +542,13 @@ onMounted(async () => {
 
 /* Stats */
 .yd-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
-.yd-stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; }
+.yd-stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; box-shadow:var(--soya-1); }
 .yd-stat-val { font-size: 20px; font-weight: 700; color: #1e293b; }
 .yd-stat-val--green { color: #22c55e; }
 .yd-stat-lbl { font-size: 12px; color: #94a3b8; margin-top: 4px; }
 
 /* Section */
-.yd-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+.yd-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; box-shadow:var(--soya-1); }
 .yd-section-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #f1f5f9; }
 .yd-section-title { font-size: 15px; font-weight: 600; color: #1e293b; margin: 0; }
 .yd-count { font-size: 12px; background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 20px; }

@@ -29,9 +29,9 @@
             <span class="ts-badge" :class="'ts-badge--' + t.holat">{{ HOLAT_LABEL[t.holat] }}</span>
           </div>
           <div class="ts-card-meta">
-            <span>🚚 {{ t.dostavchi_nomi }}</span>
-            <span>📅 {{ t.sana }}</span>
-            <span>📦 {{ t.hujjat_soni }} hujjat</span>
+            <span><Ikon n="transport" :o="13"/> {{ t.dostavchi_nomi }}</span>
+            <span><Ikon n="kun" :o="13"/> {{ t.sana }}</span>
+            <span><Ikon n="tovar" :o="13"/> {{ t.hujjat_soni }} hujjat</span>
           </div>
         </div>
       </div>
@@ -52,7 +52,7 @@
                 <div class="ts-doc-name">{{ a.mijoz_nomi || a.mijoz?.nomi }}</div>
                 <div class="ts-doc-meta">{{ a.raqam }} · {{ fmtSum(a.jami_summa) }} so'm · {{ HOLAT_LABEL[a.holat] || a.holat }}</div>
               </div>
-              <button class="ts-doc-del" @click="removeAriza(a.id)" title="Trip sheetdan olib tashlash">✕</button>
+              <button class="ts-doc-del" @click="removeAriza(a.id)" title="Trip sheetdan olib tashlash"><Ikon n="yop" :o="13"/></button>
             </div>
           </div>
 
@@ -220,12 +220,12 @@ watch(selected, () => {}, { deep: false })
 .hp-filters { display:flex; gap:8px; flex-wrap:wrap; }
 .hp-select, .hp-date { border:1.5px solid #e2e8f0; background:#fff; border-radius:10px; padding:8px 12px; font-size:13px; color:#1e293b; }
 .hp-select:focus, .hp-date:focus { outline:none; border-color:#8b5cf6; }
-.hp-empty { text-align:center; padding:60px 20px; color:#94a3b8; font-size:14px; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; }
+.hp-empty { text-align:center; padding:60px 20px; color:#94a3b8; font-size:14px; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; box-shadow:var(--soya-1); }
 .hp-skel-list { display:flex; flex-direction:column; gap:12px; }
 .hp-skel { border-radius:16px; background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%); background-size:200% 100%; animation:hp-shim 1.4s ease infinite; }
 .hp-skel--sm { height:90px; }
 @keyframes hp-shim { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-.hp-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; }
+.hp-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; box-shadow:var(--soya-1); }
 .hp-card-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
 .hp-card-title { font-size:14px; font-weight:800; color:#1e293b; }
 
@@ -236,7 +236,7 @@ watch(selected, () => {}, { deep: false })
 
 .ts-layout { display:grid; grid-template-columns:340px 1fr; gap:16px; align-items:start; }
 .ts-list { display:flex; flex-direction:column; gap:10px; }
-.ts-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:14px; padding:13px; cursor:pointer; transition:.15s; }
+.ts-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:14px; padding:13px; cursor:pointer; transition:.15s; box-shadow:var(--soya-1); }
 .ts-card:hover { border-color:#ddd6fe; }
 .ts-card--on { border-color:#8b5cf6; background:#f9f5ff; }
 .ts-card-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; }

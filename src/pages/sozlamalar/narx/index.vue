@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, computed, reactive, onMounted, watch } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { api } from '@/api/api'
@@ -64,7 +65,7 @@ async function yukla() {
 }
 
 async function tanla(r: Ruyxat) {
-  if (ozgargan.value && !confirm('Saqlanmagan o\'zgarishlar bor. Baribir boshqa ro\'yxatga o\'tasizmi?')) return
+  if (ozgargan.value && !await tasdiqla('Saqlanmagan o\'zgarishlar bor. Baribir boshqa ro\'yxatga o\'tasizmi?')) return
   tanlangan.value = r
   detalYuklanmoqda.value = true
   try {
@@ -157,7 +158,7 @@ async function standartQil(r: Ruyxat) {
 }
 
 async function ochir(r: Ruyxat) {
-  if (!confirm(`"${r.nomi}" narx ro'yxatini o'chirasizmi? Narxlar ham o'chadi.`)) return
+  if (!await tasdiqla(`"${r.nomi}" narx ro'yxatini o'chirasizmi? Narxlar ham o'chadi.`)) return
   try {
     const d = await api.delete(`/narx-ruyxatlar/${r.id}`)
     toast.success('O\'chirildi', d.toifalardan_uzildi ? `${d.toifalardan_uzildi} ta toifa standart narxga qaytdi` : '')
@@ -186,7 +187,7 @@ onMounted(yukla)
         <div class="np-search">
           <input v-model="qidiruv" placeholder="Ro'yxat qidirish..." class="np-in"/>
         </div>
-        <div v-if="yuklanmoqda && !ruyxatlar.length" class="np-empty">Yuklanmoqda...</div>
+        <Skelet v-if="yuklanmoqda && !ruyxatlar.length"/>
         <div v-else-if="!filtrlangan.length" class="np-empty">Ro'yxat yo'q</div>
         <button v-for="r in filtrlangan" :key="r.id" class="np-card"
           :class="{ 'np-card--on': tanlangan?.id === r.id, 'np-card--off': !r.faol }" @click="tanla(r)">
@@ -246,7 +247,7 @@ onMounted(yukla)
                 </tr>
               </thead>
               <tbody>
-                <tr v-if="detalYuklanmoqda"><td colspan="4" class="np-empty">Yuklanmoqda...</td></tr>
+                <tr v-if="detalYuklanmoqda"><td colspan="4"><Skelet/></td></tr>
                 <tr v-for="t in tovarFiltr" :key="t.tovar_id" :class="{ 'np-changed': Number(draft[t.tovar_id] || 0) !== asl[t.tovar_id] }">
                   <td class="np-strong">{{ t.tovar_nomi }}</td>
                   <td class="np-mut">{{ t.turkum || '—' }}</td>
@@ -298,9 +299,9 @@ onMounted(yukla)
 .np-sub { font-size:13px; color:#64748b; margin:4px 0 0; }
 .np-grid { display:grid; grid-template-columns: 300px 1fr; gap:16px; align-items:start; }
 @media (max-width: 900px) { .np-grid { grid-template-columns: 1fr; } }
-.np-side, .np-main { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px; }
+.np-side, .np-main { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px; box-shadow:var(--soya-1); }
 .np-search { margin-bottom:10px; }
-.np-card { width:100%; text-align:left; display:flex; flex-direction:column; gap:6px; padding:12px; margin-bottom:8px; border:1.5px solid #e2e8f0; border-radius:12px; background:#fff; cursor:pointer; transition:border-color .15s, background .15s; }
+.np-card { width:100%; text-align:left; display:flex; flex-direction:column; gap:6px; padding:12px; margin-bottom:8px; border:1.5px solid #e2e8f0; border-radius:12px; background:#fff; cursor:pointer; transition:border-color .15s, background .15s; box-shadow:var(--soya-1); }
 .np-card:hover { border-color:#ddd6fe; }
 .np-card--on { border-color:#8b5cf6; background:#f5f3ff; }
 .np-card--off { opacity:.55; }

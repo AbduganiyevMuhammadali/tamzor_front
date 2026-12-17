@@ -34,7 +34,7 @@
             <span class="hp-card-mijoz">{{ a.mijoz_nomi || '—' }}</span>
             <span class="hp-card-date">{{ fmtDate(a.sana) }}</span>
           </div>
-          <div class="hp-card-agent">👤 {{ a.agent_nomi || '—' }}</div>
+          <div class="hp-card-agent"><Ikon n="agent" :o="13"/> {{ a.agent_nomi || '—' }}</div>
           <div class="hp-audit-grid">
             <div class="hp-audit-cell"><span>Maydon</span><b>{{ a.maydon || 0 }} m²</b></div>
             <div class="hp-audit-cell"><span>Stend</span><b>{{ a.stend || 0 }}</b></div>
@@ -56,8 +56,8 @@
             <button v-for="(r,i) in a.rasmlar" :key="i" type="button" class="pl-link" style="margin-right:10px" @click="faylniOch(r, 'audit').catch(() => {})">Rasm {{ Number(i)+1 }}</button>
           </div>
           <div class="hp-card-ft">
-            <span v-if="a.kirish_vaqt || a.chiqish_vaqt">🕐 {{ a.kirish_vaqt || '?' }} – {{ a.chiqish_vaqt || '?' }}</span>
-            <span v-if="a.lat && a.lng">📍 {{ a.lat }}, {{ a.lng }}</span>
+            <span v-if="a.kirish_vaqt || a.chiqish_vaqt"><Ikon n="soat" :o="13"/> {{ a.kirish_vaqt || '?' }} – {{ a.chiqish_vaqt || '?' }}</span>
+            <span v-if="a.lat && a.lng"><Ikon n="hudud" :o="13"/> {{ a.lat }}, {{ a.lng }}</span>
           </div>
         </div>
       </div>
@@ -133,12 +133,13 @@
     <!-- Lightbox (rasmni katta ko'rish) -->
     <div v-if="lightbox" class="hp-lightbox" @click="lightbox = null">
       <img :src="lightbox" alt="audit rasm"/>
-      <button class="hp-lightbox-close" @click="lightbox = null">✕</button>
+      <button class="hp-lightbox-close" @click="lightbox = null"><Ikon n="yop"/></button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ikonSvg } from '@/utils/ikonlar'
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 // @ts-ignore
 import { hisobotApi, faylniOch } from '@/api/api'
@@ -277,8 +278,8 @@ async function renderMap() {
       const isStart = i === 0
       const isEnd = i === pts.length - 1
       const tooltipHtml =
-        `${isStart ? '🟢 Boshlanish' : isEnd ? '🏁 Oxirgi nuqta' : 'Nuqta ' + (i + 1)}<br>` +
-        `🕐 ${fmtTime(p.sana)}${p.battery != null ? ' · 🔋 ' + p.battery + '%' : ''}`
+        `${isStart ? '<b>Boshlanish</b>' : isEnd ? '<b>Oxirgi nuqta</b>' : 'Nuqta ' + (i + 1)}<br>` +
+        `${ikonSvg('soat', 12)} ${fmtTime(p.sana)}${p.battery != null ? ' · ' + ikonSvg('batareya', 13) + ' ' + p.battery + '%' : ''}`
 
       if (isStart || isEnd) {
         // Navigator-uslub A/B pin
@@ -306,7 +307,7 @@ async function renderMap() {
         fillOpacity: .85,
       }).addTo(leafletMap)
       marker.bindTooltip(
-        `${savdo ? '🛒 Savdo' : '🚫 Sotilmadi'} — <b>${t.nomi}</b><br>${t.info || ''}<br>🕐 ${fmtTime(t.sana)}`,
+        `${savdo ? ikonSvg('savat', 13) + ' Savdo' : ikonSvg('taqiq', 13) + ' Sotilmadi'} — <b>${t.nomi}</b><br>${t.info || ''}<br>${ikonSvg('soat', 12)} ${fmtTime(t.sana)}`,
         { direction: 'top', offset: [0, -8] },
       )
       bounds.push([t.lat, t.lng])
@@ -357,7 +358,7 @@ onMounted(async () => {
 .hp-tab--on { background:var(--seg-on-bg); color:var(--seg-on-ink); box-shadow:var(--seg-on-sh); }
 
 .hp-panel { min-height:200px; }
-.hp-empty { text-align:center; padding:60px 20px; color:#94a3b8; font-size:14px; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; }
+.hp-empty { text-align:center; padding:60px 20px; color:#94a3b8; font-size:14px; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; box-shadow:var(--soya-1); }
 
 /* Skeleton */
 .hp-skel-list { display:flex; flex-direction:column; gap:12px; }
@@ -368,7 +369,7 @@ onMounted(async () => {
 
 /* Audit cards */
 .hp-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
-.hp-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.hp-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:10px; box-shadow:var(--soya-1); }
 .hp-card-hd { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
 .hp-card-mijoz { font-size:15px; font-weight:800; color:#1e293b; }
 .hp-card-date { font-size:12px; color:#94a3b8; }
@@ -387,7 +388,7 @@ onMounted(async () => {
 .hp-card-ft { display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:#94a3b8; border-top:1px solid #f1f5f9; padding-top:9px; }
 
 /* Sotmaslik table */
-.hp-table-wrap { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; overflow:hidden; overflow-x:auto; }
+.hp-table-wrap { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; overflow:hidden; overflow-x:auto; box-shadow:var(--soya-1); }
 .hp-table { width:100%; border-collapse:collapse; min-width:520px; }
 .hp-table th { text-align:left; font-size:11.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; padding:12px 16px; background:#f8fafc; border-bottom:1px solid #f1f5f9; }
 .hp-table td { padding:12px 16px; font-size:13px; color:#1e293b; border-bottom:1px solid #f8fafc; }

@@ -181,7 +181,7 @@ onMounted(yukla)
       </div>
     </div>
     <p v-if="xato" class="pl-err">{{ xato }}</p>
-    <div v-if="yuklanmoqda && !d" class="pl-bosh">Yuklanmoqda…</div>
+    <Skelet v-if="yuklanmoqda && !d"/>
 
     <template v-if="d">
       <div class="pl-kpi">
@@ -238,7 +238,7 @@ onMounted(yukla)
             <tfoot v-if="sotuvlar?.data?.length"><tr><td colspan="3">Jami: {{ sotuvlar.jami.soni }} ta sotuv</td><td class="r m">{{ fmt(sotuvlar.jami.jami) }}</td><td class="r m">{{ fmt(sotuvlar.jami.tolangan) }}</td><td></td></tr></tfoot>
           </table>
           <div v-if="sotuvlar && !sotuvlar.data.length" class="pl-bosh"><b>Diller hali sotuv qilmagan</b></div>
-          <div v-if="!sotuvlar" class="pl-bosh">Yuklanmoqda…</div>
+          <Skelet v-if="!sotuvlar"/>
         </div>
       </template>
 
@@ -252,7 +252,7 @@ onMounted(yukla)
             <tfoot v-if="mijozlar?.data?.length"><tr><td colspan="3">Jami: {{ mijozlar.jami.soni }} ta mijoz</td><td class="r m">{{ fmt(mijozlar.jami.qarz) }}</td><td></td></tr></tfoot>
           </table>
           <div v-if="mijozlar && !mijozlar.data.length" class="pl-bosh"><b>Dillerning mijozi yo'q</b>Diller mijozlarini ilovadan o'zi qo'shadi.</div>
-          <div v-if="!mijozlar" class="pl-bosh">Yuklanmoqda…</div>
+          <Skelet v-if="!mijozlar"/>
         </div>
       </template>
 
@@ -290,7 +290,7 @@ onMounted(yukla)
       <div class="pl-m pl-m--keng">
         <div class="pl-m-hd"><div><h3>Tovar berish — {{ d?.diller?.fullname }}</h3><p>Tovar asosiy ombordan dillerga o'tadi va kompaniya savdosi sifatida yoziladi. Hujjat keyin tahrirlanmaydi</p></div><button class="pl-m-x" @click="bm.ochiq = false">×</button></div>
         <div class="pl-m-bd">
-          <div v-if="bm.yuklanmoqda" class="pl-bosh">Yuklanmoqda…</div>
+          <Skelet v-if="bm.yuklanmoqda"/>
           <template v-else>
             <div v-if="bm.qatorlar.length" class="pl-card">
               <table class="pl-tbl">

@@ -1,3 +1,4 @@
+import { sorovBoshlandi } from '@/utils/tarmoq'
 import { createRouter, createWebHistory } from 'vue-router'
 import { authStore } from '@/stores/auth'
 import { rejimStore, type Rejim } from '@/stores/rejim'
@@ -104,6 +105,13 @@ const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
   ],
 })
+
+/* Sahifa bo'lagi yuklanayotganda yuqorida yuklanish chizig'i ko'rinadi */
+let otishTugat: (() => void) | null = null
+const otishYop = () => { otishTugat?.(); otishTugat = null }
+router.beforeEach((to, from) => { otishYop(); if (to.path !== from.path) otishTugat = sorovBoshlandi(true) })
+router.afterEach(otishYop)
+router.onError(otishYop)
 
 router.beforeEach((to) => {
   const loggedIn = authStore.isLoggedIn.value

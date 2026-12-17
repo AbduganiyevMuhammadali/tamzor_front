@@ -56,7 +56,7 @@ watch(() => [props.agentId, props.mijozId], yukla, { immediate: true })
 </template>
 
 <style scoped>
-.bk { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border:1.5px solid #e6e3ef; border-radius:12px; background:#fff; font-size:13px; color:#334155; }
+.bk { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border:1.5px solid #e6e3ef; border-radius:12px; background:#fff; font-size:13px; color:#334155; box-shadow:var(--soya-1); }
 .bk-hd { display:flex; align-items:baseline; gap:8px; } .bk-hd b { font-size:13.5px; color:#0f172a; } .bk-hd small { color:#94a3b8; font-size:11.5px; } .bk-hd .pl-link { margin-left:auto; font-size:12.5px; }
 .bk-q { display:flex; flex-wrap:wrap; align-items:center; gap:6px; } .bk-q > span:first-child { color:#64748b; min-width:86px; }
 .bk-yoq { color:#94a3b8; }

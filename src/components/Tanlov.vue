@@ -9,9 +9,10 @@
    Ichida oddiy <option>/<optgroup> yoziladi, v-model / @change / :disabled / class — oddiy select'dagidek ishlaydi:
    ildizda native <select> turadi (qiymat, validatsiya, label, aria), ro'yxat esa o'zimizning oynada ochiladi.
    Variant matni "Nom · qo'shimcha" yoki "Nom — qo'shimcha" bo'lsa, qo'shimcha qismi o'ngda kulrang chiqadi.
-   `ikon` — IKONLAR kalitlaridan biri; ro'yxat 8 tadan oshsa qidiruv o'zi paydo bo'ladi.
+   `ikon` — utils/ikonlar.ts kalitlaridan biri; ro'yxat 8 tadan oshsa qidiruv o'zi paydo bo'ladi.
    Telefonda (sensorli ekran) qurilmaning o'z tanlovi ochiladi. */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
+import { IKONLAR } from '@/utils/ikonlar'
 
 type Variant = { i: number; nom: string; izoh: string; guruh: string; ochiq: boolean; bosh: boolean; kalit: string }
 
@@ -19,34 +20,6 @@ const props = withDefaults(defineProps<{ modelValue?: any; ikon?: string }>(), {
 const emit = defineEmits<{ 'update:modelValue': [any] }>()
 const model = computed({ get: () => props.modelValue, set: (v) => emit('update:modelValue', v) })
 
-/* 24×24 chiziqli ikonkalar */
-const IKONLAR: Record<string, string> = {
-  royxat: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
-  agent: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
-  dostavchi: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',
-  odamlar: '<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.500 6.500 0 0 1 13 0M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/>',
-  transport: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.500" cy="17.500" r="2"/><circle cx="17.500" cy="17.500" r="2"/>',
-  mijoz: '<path d="M4 10v9.5h16V10M3 10l1.6-5.5h14.8L21 10a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 19.5V15h4v4.5"/>',
-  hudud: '<path d="M12 21.5s7-6.2 7-11.5a7 7 0 1 0-14 0c0 5.300 7 11.500 7 11.500z"/><circle cx="12" cy="10" r="2.5"/>',
-  kassa: '<path d="M4 7.500V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5.500A1.500 1.500 0 0 1 4 6.500 1.500 1.500 0 0 1 5.500 5H17"/><path d="M16 14h.01"/>',
-  naqd: '<rect x="3" y="6.500" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.500"/><path d="M6.500 12h.01M17.500 12h.01"/>',
-  karta: '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 14.500h3.500"/>',
-  bank: '<path d="M3.500 9.500 12 4l8.500 5.500zM5.500 9.500V17M10 9.500V17M14 9.500V17M18.500 9.500V17M3.500 20h17"/>',
-  ombor: '<path d="M3.500 20.500V9L12 4l8.500 5v11.500M7.500 20.500v-8h9v8M7.500 16.500h9"/>',
-  tovar: '<path d="M12 3 4 7.300v9.400L12 21l8-4.300V7.300zM4 7.300l8 4.400 8-4.400M12 11.700V21"/>',
-  turkum: '<path d="M12.600 3.500H4.500a1 1 0 0 0-1 1v8.100l8.200 8.200a1.500 1.500 0 0 0 2.100 0l7-7a1.500 1.500 0 0 0 0-2.100z"/><path d="M8 8h.01"/>',
-  holat: '<circle cx="12" cy="12" r="8.500"/><path d="m8.500 12.200 2.400 2.400 4.600-5"/>',
-  sinf: '<path d="m12 3.500-9 4.700 9 4.700 9-4.700zM3 12.500l9 4.700 9-4.700M3 16.500l9 4.700 9-4.700"/>',
-  telegram: '<path d="M21 4 3 11l6.500 2.500L12 20l3-4 4 3z"/><path d="M9.500 13.500 21 4"/>',
-  kun: '<rect x="4" y="5.500" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>',
-  rol: '<path d="M12 3.500 5 6v5.500c0 4.300 2.900 7.700 7 9 4.100-1.300 7-4.700 7-9V6z"/><path d="m9.200 12 2 2 3.600-4"/>',
-  narx: '<path d="M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9 8.500h6M9 12.500h6"/>',
-  olchov: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.500 6a2.700 2.700 0 0 0 5 0zM19 7l-2.500 6a2.700 2.700 0 0 0 5 0z"/>',
-  hujjat: '<path d="M6.500 3.500h7l4.500 4.500v12.500H6.500zM13.500 3.500V8H18M9.500 12.500h5M9.500 16h5"/>',
-  qidir: '<circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.200-4.200"/>',
-  belgi: '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
-}
-IKONLAR.usul = IKONLAR.naqd || ''
 const AVATARLI =new Set(['agent', 'dostavchi'])
 const ikonaHtml = (k: string) => IKONLAR[k] || IKONLAR.royxat || ''
 

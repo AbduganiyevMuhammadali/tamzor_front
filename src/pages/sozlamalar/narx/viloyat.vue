@@ -1,4 +1,5 @@
 <script setup>
+import { tasdiqla } from '@/composables/useTasdiq'
 /* VILOYAT VA AGENT NARXLARI (backend §20, §39) — avval viloyat tanlanadi, keyin bitta jadval:
    Tovar | Turkum | Viloyat narxi (umumiy) | shu viloyatning har bir faol agenti uchun alohida ustun.
    Agent katagi bo'sh — agent umumiy narxda sotadi; narx kiritilsa — o'zining alohida narxi; tozalansa — narx: null (umumiyga qaytadi).
@@ -41,7 +42,7 @@ const korinadi = computed(() => (faqatYoq.value ? rows.value.filter(r => narxiYo
 const narxsiz = computed(() => rows.value.filter(narxiYoq).length)
 const sahifalar = computed(() => Math.max(1, Math.ceil(jami.value / limit.value)))
 // Saqlanmagan o'zgarish bo'lsa — davom etishdan oldin so'raladi (viloyat, sahifa, qidiruv almashganda ham)
-const tashlaymi = () => !ozgargan.value.length || confirm(`${ozgargan.value.length} ta narx saqlanmagan. Tashlab yuborilsinmi?`)
+const tashlaymi = async () => !ozgargan.value.length || await tasdiqla(`${ozgargan.value.length} ta narx saqlanmagan. Tashlab yuborilsinmi?`)
 
 /* Qatordagi agent narxlari: [{ agent_id, narx }] yoki { agentId: narx }. §39 matni qo'lda yo'q — ikkala ko'rinish ham o'qiladi */
 function agentNarxlari(r, umumiy) {
@@ -75,13 +76,13 @@ const qd = useQidiruv({
 const yukla = () => (viloyatId.value ? qd.qayta() : null)
 
 let eskiViloyat = ''
-function viloyatAlmash() {
-  if (!tashlaymi()) { viloyatId.value = eskiViloyat; return }
+async function viloyatAlmash() {
+  if (!await tashlaymi()) { viloyatId.value = eskiViloyat; return }
   eskiViloyat = viloyatId.value; xabar.value = ''; sahifa.value = 1; yukla()
 }
-function sahifaga(n) { if (n < 1 || n > sahifalar.value || !tashlaymi()) return; sahifa.value = n; xabar.value = ''; yukla() }
+async function sahifaga(n) { if (n < 1 || n > sahifalar.value || !await tashlaymi()) return; sahifa.value = n; xabar.value = ''; yukla() }
 // "Narxi yo'qlar" filtri joriy sahifada ishlaydi — hammasini bir sahifada ko'rish uchun hajm kattalashtiriladi
-function yoqFiltr() { if (faqatYoq.value && limit.value < 1000) { if (!tashlaymi()) { faqatYoq.value = false; return } limit.value = 1000; sahifa.value = 1; yukla() } }
+async function yoqFiltr() { if (faqatYoq.value && limit.value < 1000) { if (!await tashlaymi()) { faqatYoq.value = false; return } limit.value = 1000; sahifa.value = 1; yukla() } }
 
 async function saqla() {
   if (band.value || !ozgargan.value.length) return
@@ -152,7 +153,7 @@ defineExpose({ ozgargan })
         </tr></thead>
         <tbody>
           <tr v-for="r in korinadi" :key="r.tovar_id">
-            <td class="q1"><b>{{ r.nomi }}</b><small v-if="!ustunlar.length && !son(r.c)" class="pl-neg">⚠ Narx yo'q — agentlar sotolmaydi</small></td>
+            <td class="q1"><b>{{ r.nomi }}</b><small v-if="!ustunlar.length && !son(r.c)" class="pl-neg"><Ikon n="ogoh" :o="12"/> Narx yo'q — agentlar sotolmaydi</small></td>
             <td class="q2">{{ r.turkum || '—' }}</td>
             <td class="q3 r" :class="{ oz: vilOzgargan(r) }"><NumberInput v-model="r.c" :bosh="null" :disabled="!tahrir || band" css-class="vnp-in" placeholder="narx yozing" :title="r.updatedAt ? 'O\'zgargan: ' + vaqt(r.updatedAt) : ''" :aria-label="`${r.nomi} viloyat narxi`"/></td>
             <!-- 2026-12-15 optom yashirildi: <td class="r"><NumberInput v-model="r.o" :bosh="null" :disabled="!tahrir" css-class="vnp-in" placeholder="—" :aria-label="`${r.nomi} optom narx`"/></td> -->
@@ -166,7 +167,7 @@ defineExpose({ ozgargan })
         </tbody>
       </table>
       <div v-if="!korinadi.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ faqatYoq ? "Narxi yo'q tovar qolmadi" : 'Tovar topilmadi' }}</b>{{ viloyatlar.length ? '' : "Avval Sozlamalar → Hudud bo'limida viloyat qo'shing." }}</div>
-      <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !rows.length"/>
     </div>
     <div v-if="sahifalar > 1" class="pl-sah">
       <button class="pl-btn sm" :disabled="sahifa <= 1" @click="sahifaga(sahifa - 1)">‹ Oldingi</button><span>{{ sahifa }} / {{ sahifalar }}</span><button class="pl-btn sm" :disabled="sahifa >= sahifalar" @click="sahifaga(sahifa + 1)">Keyingi ›</button>

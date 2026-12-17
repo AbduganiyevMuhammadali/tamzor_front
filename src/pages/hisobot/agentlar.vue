@@ -58,7 +58,7 @@
 
     <!-- Table -->
     <div class="hap-table-wrap">
-      <div class="hap-loading" v-if="loading"><div class="hap-spinner"/></div>
+      <Skelet v-if="loading" :qator="8"/>
       <table class="hap-table" v-else>
         <thead>
           <tr>
@@ -221,12 +221,12 @@ onMounted(load)
 .hap-pbtn.on { background:#fff; color:#1e293b; box-shadow:0 2px 6px rgba(0,0,0,.08); }
 
 .hap-summary { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
-.hap-scard { background:#fff; border:1.5px solid #e8ecf8; border-radius:14px; padding:14px; display:flex; align-items:center; gap:11px; }
+.hap-scard { background:#fff; border:1.5px solid #e8ecf8; border-radius:14px; padding:14px; display:flex; align-items:center; gap:11px; box-shadow:var(--soya-1); }
 .hap-sc-ic { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .hap-sc-val { font-size:17px; font-weight:900; color:#1e293b; line-height:1; }
 .hap-sc-lbl { font-size:11px; color:#94a3b8; margin-top:3px; }
 
-.hap-table-wrap { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; overflow:hidden; }
+.hap-table-wrap { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; overflow:hidden; box-shadow:var(--soya-1); }
 .hap-loading { display:flex; justify-content:center; padding:50px; }
 .hap-spinner { width:32px; height:32px; border:3px solid #e2e8f0; border-top-color:#8b5cf6; border-radius:50%; animation:hap-rot .7s linear infinite; }
 @keyframes hap-rot { to { transform:rotate(360deg) } }

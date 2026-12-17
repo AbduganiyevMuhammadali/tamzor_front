@@ -140,10 +140,7 @@ const totalPages = computed(() => Math.ceil(total.value / limit))
         {{ yuklashXato }}
         <button class="pr-pag-btn" style="width:auto;padding:0 12px" @click="load()">Qayta urinish</button>
       </div>
-      <div v-else-if="loading && !rows.length" class="pr-loading">
-        <div class="pr-spinner"/>
-        Yuklanmoqda...
-      </div>
+      <Skelet v-else-if="loading && !rows.length"/>
       <template v-else>
         <table class="pr-table" v-if="rows.length">
           <thead>
@@ -311,7 +308,7 @@ const totalPages = computed(() => Math.ceil(total.value / limit))
 .shell.dark .pr-xabar { color:#6ee7b7; }
 
 /* Table */
-.pr-table-wrap { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; overflow:auto; }
+.pr-table-wrap { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; overflow:auto; box-shadow:var(--soya-1); }
 .pr-table { width:100%; border-collapse:collapse; }
 .pr-th { padding:10px 10px; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; background:var(--mini-bg); border-bottom:1px solid var(--card-border); white-space:nowrap; text-align:left; }
 .pr-th:first-child, .pr-td:first-child { padding-left:14px; }

@@ -245,10 +245,7 @@ const sparkPoints = computed(() => {
     <!-- ══ TABLE ══ -->
     <div v-else class="qd-card">
       <div class="qd-tbl-wrap">
-        <div v-if="loading && !rows.length" class="qd-loading">
-          <span class="qd-spin"/>
-          Yuklanmoqda...
-        </div>
+        <Skelet v-if="loading && !rows.length"/>
         <table v-else class="qd-tbl">
           <thead>
             <tr>
@@ -377,9 +374,7 @@ const sparkPoints = computed(() => {
             <div class="qd-drawer-body">
               <div class="qd-drawer-section-title">Harakat tarixi</div>
 
-              <div v-if="detailLoading" class="qd-loading">
-                <span class="qd-spin"/> Yuklanmoqda...
-              </div>
+              <Skelet v-if="detailLoading"/>
               <div v-else-if="!detailRows.length" class="qd-empty" style="padding:32px 0">
                 Harakat tarixi topilmadi
               </div>
@@ -427,6 +422,7 @@ const sparkPoints = computed(() => {
   display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:14px;
   border:1.5px solid var(--card-border,#e5e7eb); background:var(--card-bg,#fff);
   opacity:0; animation:qd-kpi-in .45s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:var(--d,0ms);
+  box-shadow:var(--soya-1);
 }
 @keyframes qd-kpi-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 .qd-kpi--accent { border-color:rgba(16,185,129,.3); background:linear-gradient(180deg, rgba(16,185,129,.05), transparent); }
@@ -465,7 +461,7 @@ const sparkPoints = computed(() => {
 @keyframes spin { to { transform:rotate(360deg); } }
 
 /* Card + Table */
-.qd-card { background:var(--card-bg,#fff); border:1.5px solid var(--card-border,#e5e7eb); border-radius:16px; overflow:hidden; }
+.qd-card { background:var(--card-bg,#fff); border:1.5px solid var(--card-border,#e5e7eb); border-radius:16px; overflow:hidden; box-shadow:var(--soya-1); }
 .qd-tbl-wrap { overflow-x:auto; }
 .qd-loading { display:flex; align-items:center; justify-content:center; gap:10px; padding:48px; color:var(--muted,#9ca3af); font-size:13px; }
 .qd-spin { display:inline-block; width:18px; height:18px; border:2px solid var(--card-border,#e5e7eb); border-top-color:#8b5cf6; border-radius:50%; animation:spin .7s linear infinite; }
@@ -522,6 +518,8 @@ const sparkPoints = computed(() => {
 
 /* Empty */
 .qd-empty { text-align:center; padding:48px; color:var(--muted,#9ca3af); font-size:13px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+td.qd-empty { display:table-cell; }
+td.qd-empty svg { display:block; margin:0 auto 10px; }
 .qd-empty svg { width:36px; height:36px; opacity:.25; }
 
 /* ══ Drawer ══ */

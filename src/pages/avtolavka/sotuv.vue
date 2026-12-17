@@ -445,7 +445,7 @@ const IKON = {
               </div>
               <button class="ws-btn sm" @click="mijozId = null">O'zgartirish</button>
             </div>
-            <div v-else class="ws-empty sm">Yuklanmoqda…</div>
+            <Skelet v-else :qator="4"/>
             <div v-if="mijoz?.qarz_bloklangan" class="ws-ogoh bad"><svg viewBox="0 0 24 24" v-html="IKON.ogoh"/><span>{{ mijoz.qarz_bloklangan }} Bu mijozga faqat to'liq naqd sotish mumkin.</span></div>
           </section>
 
@@ -585,7 +585,7 @@ const IKON = {
           </section>
         </aside>
       </div>
-      <div v-else-if="agentId && yuklanmoqda" class="ws-card ws-empty">Yuklanmoqda…</div>
+      <Skelet v-else-if="agentId && yuklanmoqda" :qator="4"/>
     </template>
 
     <!-- ═══ TASDIQLASH ═══ -->
@@ -638,7 +638,7 @@ svg { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; s
 .ws-btn.full { width:100%; height:42px; font-size:14px; }
 .ws-link { border:0; background:none; padding:0; color:var(--acc); font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
 
-.ws-card { background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+.ws-card { background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--soya-1); }
 .ws-sec { display:flex; align-items:center; gap:12px; padding:14px 16px; flex-wrap:wrap; }
 .ws-n { width:26px; height:26px; flex-shrink:0; border-radius:50%; background:var(--acc-soft); color:var(--acc); font-size:12.5px; font-weight:700; display:flex; align-items:center; justify-content:center; }
 .ws-sec-t { display:flex; flex-direction:column; gap:1px; flex:1; min-width:180px; }
@@ -681,6 +681,7 @@ svg { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; s
 .shell.dark .ws-ogoh { color:#fcd34d; }
 .shell.dark .ws-ogoh.bad { color:#fca5a5; }
 
+td.ws-empty { display:table-cell !important; }
 .ws-empty { display:flex; flex-direction:column; align-items:center; gap:6px; padding:36px 16px; text-align:center; color:var(--mut); font-size:13px; }
 .ws-empty b { color:var(--ink); font-size:14px; font-weight:600; }
 .ws-empty.sm { padding:18px 16px; }

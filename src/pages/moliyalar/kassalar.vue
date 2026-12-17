@@ -1,4 +1,5 @@
 <script setup>
+import { tasdiqla } from '@/composables/useTasdiq'
 /* KASSALAR — pul turadigan joylar va agentdan keladigan pul (backend §17–19).
    Uch yorliq, har biri alohida manzil:
      /moliya/kassalar      — kassalar (naqd / plastik), balans, CRUD
@@ -72,11 +73,11 @@ async function kassaFaol(k) {
   catch (e) { toast.error("O'zgartirilmadi", xatoMatn(e)) }
 }
 async function kassaOchir(k) {
-  if (!confirm(`"${k.nomi}" kassasi o'chirilsinmi?`)) return
+  if (!await tasdiqla(`"${k.nomi}" kassasi o'chirilsinmi?`)) return
   try { await kassalarApi.remove(k.id); toast.success("Kassa o'chirildi", k.nomi); await kassalarYukla() }
   catch (e) {
     // Harakati bor kassa o'chirilmaydi — faolsizlantirish taklif qilinadi
-    if (e?.status === 400 && k.faol && confirm(`${e.message}\n\nKassani faolsiz qilaymi? U yangi to'lovlar uchun tanlanmaydi, tarixi saqlanadi.`)) return kassaFaol(k)
+    if (e?.status === 400 && k.faol && await tasdiqla(`${e.message}\n\nKassani faolsiz qilaymi? U yangi to'lovlar uchun tanlanmaydi, tarixi saqlanadi.`)) return kassaFaol(k)
     toast.error("O'chirilmadi", xatoMatn(e))
   }
 }
@@ -236,7 +237,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
         </tbody>
       </table>
       <div v-if="!kassalar.length && !yuklanmoqda && !xato" class="pl-bosh"><b>Hali kassa yo'q</b>Avval naqd kassa, keyin har viloyat uchun plastik kassa qo'shing — agentlar plastik to'lovni shu kassalarga qabul qiladi.</div>
-      <div v-if="yuklanmoqda && !kassalar.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !kassalar.length"/>
     </div>
 
     <!-- ══ 2. Plastik to'lovlar ══ -->
@@ -283,7 +284,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
           <tfoot v-if="plastik.length"><tr><td colspan="5">Jami: {{ plastikJami.soni }} ta</td><td class="r m">{{ fmt(plastikJami.summa) }}</td><td colspan="3"></td></tr></tfoot>
         </table>
         <div v-if="!plastik.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ pf.holat === 'kutilmoqda' ? "Tasdiq kutayotgan plastik to'lov yo'q" : "Bu filtr bo'yicha to'lov yo'q" }}</b>Agent ilovadan plastik to'lov qabul qilganda shu yerda chiqadi.</div>
-        <div v-if="yuklanmoqda && !plastik.length" class="pl-bosh">Yuklanmoqda…</div>
+        <Skelet v-if="yuklanmoqda && !plastik.length"/>
       </div>
       <div v-if="plastik.length >= LIMIT || pf.page > 1" class="pl-sah">
         <button class="pl-btn sm" :disabled="pf.page <= 1" @click="pf.page--; yukla()">‹ Oldingi</button><span>{{ pf.page }}-sahifa</span><button class="pl-btn sm" :disabled="plastik.length < LIMIT" @click="pf.page++; yukla()">Keyingi ›</button>
@@ -331,7 +332,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
           <tfoot v-if="topshiruv.length"><tr><td colspan="3">Jami: {{ topshiruvJami.soni }} ta</td><td class="r m">{{ fmt(topshiruvJami.summa) }}</td><td colspan="5"></td></tr></tfoot>
         </table>
         <div v-if="!topshiruv.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ tf.holat === 'kutilmoqda' ? "Tasdiq kutayotgan topshiruv yo'q" : "Bu filtr bo'yicha topshiruv yo'q" }}</b>Agent ilovadan naqd yoki karta orqali pul topshirganda shu yerda chiqadi.</div>
-        <div v-if="yuklanmoqda && !topshiruv.length" class="pl-bosh">Yuklanmoqda…</div>
+        <Skelet v-if="yuklanmoqda && !topshiruv.length"/>
       </div>
       <div v-if="topshiruv.length >= LIMIT || tf.page > 1" class="pl-sah">
         <button class="pl-btn sm" :disabled="tf.page <= 1" @click="tf.page--; yukla()">‹ Oldingi</button><span>{{ tf.page }}-sahifa</span><button class="pl-btn sm" :disabled="topshiruv.length < LIMIT" @click="tf.page++; yukla()">Keyingi ›</button>

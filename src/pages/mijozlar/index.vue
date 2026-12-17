@@ -127,7 +127,7 @@
     <!-- ── LIST VIEW ───────────────────────────────────────────────── -->
     <template v-if="view === 'list'">
       <div class="mj-table-wrap">
-        <div class="mj-loading" v-if="loading"><div class="mj-spinner"/></div>
+        <Skelet v-if="loading" :qator="8"/>
         <div class="mj-table-scroll" v-else>
         <table class="mj-table">
           <thead>
@@ -325,7 +325,7 @@
                   :style="{ width: Math.min(100, kreditFoiz(detailMijoz)) + '%' }"/>
               </div>
               <div class="mj-kredit-note" v-if="kreditFoiz(detailMijoz) >= 100">
-                ⛔ Limit to'lgan — yangi zakaz bloklanadi
+                <Ikon n="taqiq" :o="13"/> Limit to'lgan — yangi zakaz bloklanadi
               </div>
             </div>
 
@@ -657,6 +657,8 @@
 </template>
 
 <script setup>
+import { xabarBer } from '@/composables/useToast'
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { api } from '@/api/api'
@@ -693,7 +695,7 @@ api.get('/telegram/sozlama').then(d => { tgMajburiy.value = !!d?.majburiy && d?.
 const tgQollab   = computed(() => rows.value.some(r => r && 'telegram' in r))
 const tgRows     = computed(() => !fTg.value ? rows.value : rows.value.filter(r => (fTg.value === 'yoq' ? !r.telegram : r.telegram === fTg.value)))
 const total      = ref(0)
-const loading    = ref(false)
+const loading    = ref(true)   // birinchi ochilishda ham skelet: "Mijoz topilmadi" javob kelmasdan chiqmasin
 const page       = ref(1)
 const perPage    = 20
 const totalPages = computed(() => Math.ceil(total.value / perPage) || 1)
@@ -887,7 +889,7 @@ async function saveMijoz() {
 }
 
 async function deleteMijoz(m) {
-  if (!confirm(`"${m.nomi}" ni o'chirmoqchimisiz?`)) return
+  if (!await tasdiqla(`"${m.nomi}" ni o'chirmoqchimisiz?`)) return
   try {
     await api.delete(`/mijozlar/${m.id}`)
     if (detailMijoz.value?.id === m.id) detailMijoz.value = null
@@ -896,10 +898,10 @@ async function deleteMijoz(m) {
     if (e.message === 'session_expired') return
     // Tarixi/balansi bor mijozni backend o'chirmaydi (400) — o'rniga nofaol qilish taklif etiladi
     if (e.status === 400 && m.faol !== false) {
-      if (!confirm(`${e.message}\n\n"${m.nomi}" ni o'chirish o'rniga NOFAOL qilaymi? (ro'yxatlarda ko'rinmaydi, tarixi saqlanadi)`)) return
+      if (!await tasdiqla(`${e.message}\n\n"${m.nomi}" ni o'chirish o'rniga NOFAOL qilaymi? (ro'yxatlarda ko'rinmaydi, tarixi saqlanadi)`)) return
       try { await api.patch(`/mijozlar/${m.id}`, { nomi: m.nomi, faol: false }); await load() }
-      catch (x) { if (x.message !== 'session_expired') alert(x.message) }
-    } else alert(e.message)
+      catch (x) { if (x.message !== 'session_expired') xabarBer(x.message, 'xato') }
+    } else xabarBer(e.message, 'xato')
   }
 }
 
@@ -912,7 +914,7 @@ watch(() => route.query.mijoz, async (v) => {
     const m = await api.get(`/mijozlar/${Number(v)}`)
     if (route.query.mijoz !== v) return
     if (['telegram', 'skidka'].includes(route.query.tab)) { openEdit(m); formTab.value = route.query.tab } else openDetail(m)
-  } catch (e) { if (e?.message !== 'session_expired') alert(e?.message || "Mijozni ochib bo'lmadi") }
+  } catch (e) { if (e?.message !== 'session_expired') xabarBer(e?.message || "Mijozni ochib bo'lmadi", 'xato') }
 }, { immediate: true })
 function toggleDay(d) {
   const i = selectedDays.value.indexOf(d)
@@ -1098,7 +1100,7 @@ onUnmounted(() => { if (leafletMap) { leafletMap.remove(); leafletMap = null } }
 /* KPI */
 .mj-kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
 @media (max-width: 1100px) { .mj-kpis { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-.mj-kpi { display:flex; align-items:center; gap:12px; padding:14px 16px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; text-align:left; font:inherit; color:inherit; }
+.mj-kpi { display:flex; align-items:center; gap:12px; padding:14px 16px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; text-align:left; font:inherit; color:inherit; box-shadow:var(--soya-1); }
 .mj-kpi--btn { cursor:pointer; transition:border-color .13s, box-shadow .13s; }
 .mj-kpi--btn:hover { border-color:#ddd6fe; box-shadow:0 2px 10px rgba(124,58,237,.08); }
 .mj-kpi--on { border-color:#8b5cf6; box-shadow:0 0 0 3px rgba(139,92,246,.12); }
@@ -1112,7 +1114,7 @@ onUnmounted(() => { if (leafletMap) { leafletMap.remove(); leafletMap = null } }
 .mj-kpi-mat span { font-size:12px; color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 /* Reyting taqsimoti */
-.mj-dist { display:flex; flex-direction:column; gap:10px; padding:12px 16px 14px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; }
+.mj-dist { display:flex; flex-direction:column; gap:10px; padding:12px 16px 14px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; box-shadow:var(--soya-1); }
 .mj-dist-hd { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .mj-dist-t { font-size:12px; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; }
 .mj-dist-legend { display:flex; gap:6px; flex-wrap:wrap; }
@@ -1146,7 +1148,7 @@ onUnmounted(() => { if (leafletMap) { leafletMap.remove(); leafletMap = null } }
 .mj-clear-btn { display:flex; align-items:center; gap:5px; padding:0 12px; height:36px; border-radius:10px; border:1.5px solid #fecaca; background:#fef2f2; color:#ef4444; font-size:12.5px; font-weight:600; cursor:pointer; }
 
 /* Table */
-.mj-table-wrap { background:#fff; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; }
+.mj-table-wrap { background:#fff; border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; box-shadow:var(--soya-1); }
 .mj-table-scroll { overflow-x:auto; }
 .mj-loading { display:flex; justify-content:center; padding:60px; }
 .mj-spinner { width:28px; height:28px; border:3px solid #e2e8f0; border-top-color:#8b5cf6; border-radius:50%; animation:mj-spin .7s linear infinite; }
@@ -1232,7 +1234,8 @@ onUnmounted(() => { if (leafletMap) { leafletMap.remove(); leafletMap = null } }
 .mj-act--del  { background:rgba(239,68,68,.06); color:#ef4444; }
 .mj-act--del:hover  { background:rgba(239,68,68,.15); }
 .mj-empty { text-align:center; padding:50px; color:#94a3b8; }
-.mj-empty svg { margin-bottom:10px; }
+.mj-empty svg { display:block; margin:0 auto 10px; }
+.mj-empty .mj-add-btn { display:inline-flex; margin:4px auto 0; }
 .mj-empty p { font-size:14px; font-weight:600; color:#334155; margin:0 0 8px; }
 
 /* Pagination */

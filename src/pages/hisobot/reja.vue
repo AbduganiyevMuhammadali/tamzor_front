@@ -24,7 +24,7 @@
         </Tanlov>
         <input v-model="rSana" type="date" class="hp-date" @change="loadReja"/>
         <button class="rj-btn rj-btn--ghost" @click="genModalOpen = true" :disabled="!rAgent">
-          🔁 Haftalik avto-generatsiya
+          <Ikon n="qayta" :o="14"/> Haftalik avto-generatsiya
         </button>
       </div>
 
@@ -34,7 +34,7 @@
           <!-- Bugungi reja -->
           <div class="hp-card">
             <div class="hp-card-hd">
-              <div class="hp-card-title">📋 {{ rSana }} kungi reja ({{ rejaList.length }})</div>
+              <div class="hp-card-title"><Ikon n="hujjat" :o="16"/> {{ rSana }} kungi reja ({{ rejaList.length }})</div>
             </div>
             <div v-if="loadingReja" class="hp-skel hp-skel--sm"/>
             <div v-else-if="!rejaList.length" class="hp-empty" style="padding:30px">Reja yo'q</div>
@@ -46,9 +46,9 @@
                   <div class="rj-addr">{{ r.manzil || '—' }}</div>
                 </div>
                 <span class="rj-status" :class="r.bajarildi ? 'ok' : (r.checkin_vaqt ? 'progress' : 'pending')">
-                  {{ r.bajarildi ? '✓ Bajarildi' : (r.checkin_vaqt ? '🕐 Jarayonda' : 'Kutilmoqda') }}
+                  <Ikon :n="r.bajarildi ? 'belgi' : 'soat'" :o="12"/> {{ r.bajarildi ? 'Bajarildi' : (r.checkin_vaqt ? 'Jarayonda' : 'Kutilmoqda') }}
                 </span>
-                <button class="rj-del" @click="ochirReja(r.id)" title="O'chirish">✕</button>
+                <button class="rj-del" @click="ochirReja(r.id)" title="O'chirish"><Ikon n="yop" :o="13"/></button>
               </div>
             </div>
           </div>
@@ -89,10 +89,10 @@
           </div>
           <div class="pf-bar"><div class="pf-fill" :class="pfClass(p.bajarilish_foizi)" :style="{ width: Math.min(100, p.bajarilish_foizi) + '%' }"/></div>
           <div class="pf-nums">
-            <span>📋 Reja: <b>{{ p.reja_soni }}</b></span>
-            <span>✓ Bajarildi: <b>{{ p.bajarildi_soni }}</b></span>
-            <span>🛒 Savdo: <b>{{ p.savdo_soni }}</b></span>
-            <span>🚫 Sotilmadi: <b>{{ p.sotmaslik_soni }}</b></span>
+            <span><Ikon n="hujjat" :o="13"/> Reja: <b>{{ p.reja_soni }}</b></span>
+            <span><Ikon n="belgi" :o="13"/> Bajarildi: <b>{{ p.bajarildi_soni }}</b></span>
+            <span><Ikon n="savat" :o="13"/> Savdo: <b>{{ p.savdo_soni }}</b></span>
+            <span><Ikon n="taqiq" :o="13"/> Sotilmadi: <b>{{ p.sotmaslik_soni }}</b></span>
           </div>
         </div>
       </div>
@@ -248,13 +248,13 @@ onMounted(async () => {
 
 .hp-select, .hp-date { border:1.5px solid #e2e8f0; background:#fff; border-radius:10px; padding:8px 12px; font-size:13px; color:#1e293b; }
 .hp-select:focus, .hp-date:focus { outline:none; border-color:#8b5cf6; }
-.hp-empty { text-align:center; padding:60px 20px; color:#94a3b8; font-size:14px; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; }
+.hp-empty { text-align:center; padding:60px 20px; color:#94a3b8; font-size:14px; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; box-shadow:var(--soya-1); }
 .hp-skel-list { display:flex; flex-direction:column; gap:12px; }
 .hp-skel { border-radius:16px; background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%); background-size:200% 100%; animation:hp-shim 1.4s ease infinite; }
 .hp-skel--sm { height:100px; }
 @keyframes hp-shim { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 
-.hp-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; }
+.hp-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; box-shadow:var(--soya-1); }
 .hp-card-hd { margin-bottom:12px; }
 .hp-card-title { font-size:14px; font-weight:800; color:#1e293b; }
 
@@ -291,7 +291,7 @@ onMounted(async () => {
 
 /* Plan-Fact */
 .pf-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
-.pf-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; }
+.pf-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; box-shadow:var(--soya-1); }
 .pf-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; }
 .pf-name { font-size:14px; font-weight:800; color:#1e293b; }
 .pf-foiz { font-size:16px; font-weight:900; }

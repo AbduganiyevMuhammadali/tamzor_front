@@ -74,7 +74,7 @@
       </button>
     </div>
 
-    <div v-if="loading" class="am-loading"><span class="am-spin"/> Yuklanmoqda...</div>
+    <Skelet v-if="loading"/>
 
     <Transition v-else name="am-sw" mode="out-in">
     <div :key="tab">

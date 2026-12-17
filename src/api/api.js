@@ -1,3 +1,5 @@
+import { sorovBoshlandi } from '@/utils/tarmoq'
+
 /* API manzili.
  *
  * Ishlab chiqarishda (nginx orqasida) BASE bo'sh bo'ladi — brauzer
@@ -60,10 +62,25 @@ function request(path, options = {}) {
   return yozuv.promise.then(nusxa)
 }
 
-async function sorov(path, options = {}) {
+/* Tarmoq xatosi ("Failed to fetch") — tushunarli matn bilan; bekor qilingan so'rov (AbortError) o'zgarishsiz o'tadi */
+async function yubor(url, opt) {
+  try { return await fetch(url, opt) }
+  catch (e) {
+    if (bekorXatomi(e)) throw e
+    throw Object.assign(new Error("Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring"), { tarmoq: true, cause: e })
+  }
+}
+
+/* Yuqoridagi yuklanish chizig'i shu yerda yoqiladi/o'chadi (utils/tarmoq.ts) */
+function sorov(path, options = {}) {
+  const tugat = sorovBoshlandi()
+  return sorovYubor(path, options).finally(tugat)
+}
+
+async function sorovYubor(path, options = {}) {
   const token = getToken()
   const signal = options.signal ?? joriySignal ?? undefined
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await yubor(`${BASE}${path}`, {
     ...options,
     signal,
     headers: {
@@ -103,10 +120,14 @@ function xatoYasa(res, data) {
 }
 
 /* Fayl yuborish (multipart/form-data) — Content-Type'ni brauzer o'zi qo'yadi (boundary bilan) */
-async function upload(path, formData, method = 'POST') {
+function upload(path, formData, method = 'POST') {
+  const tugat = sorovBoshlandi()
+  return uploadYubor(path, formData, method).finally(tugat)
+}
+async function uploadYubor(path, formData, method) {
   kesh.clear()   // yozish — spravochnik keshi eskiradi
   const token = getToken()
-  const res = await fetch(`${BASE}${path}`, { method, body: formData, headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  const res = await yubor(`${BASE}${path}`, { method, body: formData, headers: token ? { Authorization: `Bearer ${token}` } : {} })
   const text = await res.text()
   let data = null
   try { data = text ? JSON.parse(text) : null } catch { /* ignore */ }

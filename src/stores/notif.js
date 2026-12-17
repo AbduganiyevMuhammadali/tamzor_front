@@ -159,7 +159,7 @@ export const notifStore = {
   // Yangi zakaz (ariza) tushdi — darhol ovoz + toast
   // sana = zakaz tushgan (ariza yaratilgan) vaqt
   yangiZakaz({ arizaId, raqam, mijoz, agent, summa, manba, sana }) {
-    const manbaText = manba === 'mobil' ? '📱 Telefondan' : '💻 Web'
+    const manbaText = manba === 'mobil' ? 'Telefondan' : 'Web orqali'
     return this.add({
       tur:      'zakaz',
       sarlavha: `Yangi zakaz — ${raqam || '#' + arizaId}`,

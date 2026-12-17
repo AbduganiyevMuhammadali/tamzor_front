@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
 /* TELEGRAM MIJOZ BOTI — SOZLAMALAR (backend §34, §40)
      GET   /telegram/sozlama → { bot: { sozlangan, username, havola }, turlar, tur_nomlari, qatiy, ulangan_mijozlar, bloklagan_mijozlar }
      PATCH /telegram/sozlama { majburiy: bool } yoki { turlar: { sotuv: true, … } } — faqat Admin
@@ -49,7 +50,7 @@ const majburiyBor = computed(() => typeof d.value?.majburiy === 'boolean')
 async function majburiyAlmash() {
   if (band.value || !admin) return
   const yangi = !d.value.majburiy
-  if (yangi && !confirm(`Ulanmagan mijozlarga darhol sotib bo'lmaydi. Hozir ulangan: ${d.value.ulangan_mijozlar ?? 0} ta mijoz. Yoqilsinmi?`)) return
+  if (yangi && !await tasdiqla({ sarlavha: 'Telegramga ulash majburiy qilinsinmi?', matn: `Ulanmagan mijozlarga darhol sotib bo'lmaydi. Hozir ulangan: ${d.value.ulangan_mijozlar ?? 0} ta mijoz.`, ha: 'Yoqish', tur: 'ogoh' })) return
   band.value = true; xato.value = ''; xabar.value = ''
   try {
     qolla(await api.patch('/telegram/sozlama', { majburiy: yangi }))

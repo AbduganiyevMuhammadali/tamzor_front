@@ -51,7 +51,7 @@
               </div>
             </div>
             <span class="ik-badge" :class="'ik-badge--' + r.holat">
-              {{ r.holat === 'yopiq' ? "✓ Yopiq" : r.holat === 'kamomad' ? '⚠ Kamomad' : 'Ochiq' }}
+              <Ikon v-if="r.holat === 'yopiq' || r.holat === 'kamomad'" :n="r.holat === 'yopiq' ? 'belgi' : 'ogoh'" :o="12"/> {{ r.holat === 'yopiq' ? 'Yopiq' : r.holat === 'kamomad' ? 'Kamomad' : 'Ochiq' }}
             </span>
           </div>
 
@@ -134,10 +134,10 @@
 
         <div v-if="kamomadSoni" class="ik-filtr">
           <button class="ik-chip" :class="!faqatKamomad && 'is-on'" @click="faqatKamomad = false; xodimFiltr = null">Hammasi · {{ hData.kunlar.length }}</button>
-          <button class="ik-chip ik-chip--red" :class="faqatKamomad && 'is-on'" @click="faqatKamomad = true">⚠ Faqat kamomad · {{ kamomadSoni }}</button>
+          <button class="ik-chip ik-chip--red" :class="faqatKamomad && 'is-on'" @click="faqatKamomad = true"><Ikon n="ogoh" :o="13"/> Faqat kamomad · {{ kamomadSoni }}</button>
           <span v-if="xodimFiltr" class="ik-filtr-xodim">
             {{ hData.agentlar.find(a => kalit(a) === xodimFiltr)?.agent_nomi }}
-            <button class="ik-filtr-x" @click="xodimFiltr = null">✕</button>
+            <button class="ik-filtr-x" @click="xodimFiltr = null"><Ikon n="yop" :o="12"/></button>
           </span>
         </div>
 
@@ -172,7 +172,7 @@
                 <td>
                   <!-- Topshirilmagan naqd qolgan kun — saqlangan holat "yopiq" bo'lsa ham kamomad ko'rinadi -->
                   <span class="ik-badge" :class="'ik-badge--' + (k.farq > 0.5 ? 'kamomad' : k.holat)">
-                    {{ k.farq > 0.5 ? '⚠ Kamomad' : k.holat === 'yopiq' ? "✓ Yopiq" : k.holat === 'kamomad' ? '⚠ Kamomad' : 'Ochiq' }}
+                    <Ikon v-if="k.farq > 0.5 || k.holat === 'yopiq' || k.holat === 'kamomad'" :n="k.farq > 0.5 || k.holat === 'kamomad' ? 'ogoh' : 'belgi'" :o="12"/> {{ k.farq > 0.5 ? 'Kamomad' : k.holat === 'yopiq' ? 'Yopiq' : k.holat === 'kamomad' ? 'Kamomad' : 'Ochiq' }}
                   </span>
                 </td>
               </tr>
@@ -392,27 +392,27 @@ onMounted(load)
 .ik-as-name { font-size:13px; font-weight:700; color:#1e293b; margin-bottom:6px; }
 .ik-as-nums { display:flex; flex-direction:column; gap:2px; font-size:12px; color:#1e293b; }
 
-.ik-table-wrap { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; overflow:auto; }
+.ik-table-wrap { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; overflow:auto; box-shadow:var(--soya-1); }
 .ik-table { width:100%; border-collapse:collapse; font-size:13px; }
 .ik-table th { text-align:left; padding:10px 14px; font-size:11.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.3px; border-bottom:1.5px solid #f1f5f9; white-space:nowrap; }
 .ik-table td { padding:10px 14px; border-bottom:1px solid #f8fafc; color:#1e293b; white-space:nowrap; }
 .ik-table tr:last-child td { border-bottom:none; }
 
-.hp-empty { text-align:center; padding:60px 20px; color:#94a3b8; font-size:14px; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; }
+.hp-empty { text-align:center; padding:60px 20px; color:#94a3b8; font-size:14px; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; box-shadow:var(--soya-1); }
 .hp-skel-list { display:flex; flex-direction:column; gap:12px; }
 .hp-skel { border-radius:16px; background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%); background-size:200% 100%; animation:hp-shim 1.4s ease infinite; }
 .hp-skel--sm { height:120px; }
 @keyframes hp-shim { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 
 /* Summary */
-.ik-summary { display:flex; gap:14px; flex-wrap:wrap; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px 20px; }
+.ik-summary { display:flex; gap:14px; flex-wrap:wrap; background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px 20px; box-shadow:var(--soya-1); }
 .ik-sum-item { display:flex; flex-direction:column; gap:2px; }
 .ik-sum-lbl { font-size:11.5px; color:#94a3b8; }
 .ik-sum-val { font-size:17px; font-weight:800; color:#1e293b; }
 
 /* Agent kartalari */
 .ik-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:14px; }
-.ik-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+.ik-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; box-shadow:var(--soya-1); }
 .ik-card--kamomad { border-color:#fecaca; background:#fffbfb; }
 .ik-card--yopiq { border-color:#bbf7d0; }
 

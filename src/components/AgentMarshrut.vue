@@ -332,7 +332,7 @@ onBeforeUnmount(() => { if (map) { map.remove(); map = null } })
 
 /* ── Yuqori panel ── */
 .mr-top { display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-          background:#fff; border:1px solid #e2e8f0; border-radius:13px; padding:12px 16px; }
+          background:#fff; border:1px solid #e2e8f0; border-radius:13px; padding:12px 16px; box-shadow:var(--soya-1); }
 .mr-stats { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
 .mr-stat { display:flex; flex-direction:column; }
 .mr-stat-v { font-size:16px; font-weight:800; color:#1e293b; line-height:1.15; }
@@ -349,7 +349,7 @@ onBeforeUnmount(() => { if (map) { map.remove(); map = null } })
 /* ── Tana ── */
 .mr-body { display:grid; grid-template-columns:230px 1fr 290px; gap:12px; height:560px; }
 
-.mr-side { background:#fff; border:1px solid #e2e8f0; border-radius:13px; padding:9px; overflow-y:auto; }
+.mr-side { background:#fff; border:1px solid #e2e8f0; border-radius:13px; padding:9px; overflow-y:auto; box-shadow:var(--soya-1); }
 .mr-side-hd { font-size:11px; font-weight:800; color:#94a3b8; text-transform:uppercase;
               letter-spacing:.04em; padding:5px 8px 9px; }
 .mr-arow { display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:10px;
@@ -376,7 +376,7 @@ onBeforeUnmount(() => { if (map) { map.remove(); map = null } })
 
 /* ── Vaqt chizig'i ── */
 .mr-tl-wrap { background:#fff; border:1px solid #e2e8f0; border-radius:13px;
-              display:flex; flex-direction:column; overflow:hidden; }
+              display:flex; flex-direction:column; overflow:hidden; box-shadow:var(--soya-1); }
 .mr-tl-hd { padding:12px 14px; border-bottom:1px solid #f1f5f9; }
 .mr-tl-hd > span:first-child { font-size:13px; font-weight:800; color:#1e293b; display:block; }
 .mr-tl-sub { font-size:11px; color:#94a3b8; margin-top:2px; display:block; }

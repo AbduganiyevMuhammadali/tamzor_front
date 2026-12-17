@@ -91,7 +91,7 @@
           </div>
         </div>
 
-        <div v-if="loading && !yuklangan" class="ks-loading"><div class="ks-spinner"/></div>
+        <Skelet v-if="loading && !yuklangan" :qator="8"/>
         <div v-else-if="!data.harakatlar.length" class="ks-empty">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
           <p>Harakat yo'q</p>
@@ -135,7 +135,7 @@
     <Teleport to="body">
       <div v-if="lightbox" class="ks-lightbox" @click="lightbox = null">
         <img :src="lightbox" alt="chek rasm"/>
-        <button class="ks-lightbox-close" @click="lightbox = null">✕</button>
+        <button class="ks-lightbox-close" @click="lightbox = null"><Ikon n="yop"/></button>
       </div>
     </Teleport>
 
@@ -227,17 +227,13 @@
       </Transition>
     </Teleport>
 
-    <!-- Toast -->
-    <Teleport to="body">
-      <Transition name="toast">
-        <div v-if="toastShow" class="ks-toast" :class="toastType">{{ toastMsg }}</div>
-      </Transition>
-    </Teleport>
 
   </div>
 </template>
 
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
+import { xabarBer } from '@/composables/useToast'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -295,15 +291,7 @@ const addForm  = reactive({ tur: 'kirim', kategoriya: 'mijoz_tolov', summa: null
 
 const lightbox = ref<string | null>(null)
 
-const toastShow = ref(false)
-const toastMsg  = ref('')
-const toastType = ref('ok')
-let toastTimer: ReturnType<typeof setTimeout>
-function showToast(msg: string, type = 'ok') {
-  clearTimeout(toastTimer)
-  toastMsg.value = msg; toastType.value = type; toastShow.value = true
-  toastTimer = setTimeout(() => { toastShow.value = false }, 2600)
-}
+function showToast(msg: string, type = 'ok') { xabarBer(msg, type) }
 
 const katOptions = computed(() => KAT_ALL.filter(k => k.tur === addForm.tur))
 /* Mijoz to'lovi (kirim, mijoz_tolov) qarzdan oshmaydi — backend §26. Qarz = manfiy balans.
@@ -392,7 +380,7 @@ async function saveAmal() {
 }
 
 async function del(id: number) {
-  if (!confirm('Bu kassa amalini o\'chirmoqchimisiz?')) return
+  if (!await tasdiqla('Bu kassa amalini o\'chirmoqchimisiz?')) return
   try {
     await kassaApi.delete(id)
     showToast('O\'chirildi')
@@ -467,7 +455,7 @@ onMounted(() => { load(); loadMijozlar(); xarajatApi.kassalar().then((d: any) =>
 .ks-add-btn:hover { transform:translateY(-1px); }
 
 .ks-kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
-.ks-kpi-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; display:flex; align-items:center; gap:12px; }
+.ks-kpi-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; display:flex; align-items:center; gap:12px; box-shadow:var(--soya-1); }
 .ks-kpi-card--bal { background:linear-gradient(135deg,#8b5cf6,#8b5cf6); border-color:transparent; }
 .ks-kpi-ic { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .ks-kpi-val { font-size:19px; font-weight:900; color:#1e293b; line-height:1; }
@@ -475,7 +463,7 @@ onMounted(() => { load(); loadMijozlar(); xarajatApi.kassalar().then((d: any) =>
 
 .ks-body { display:grid; grid-template-columns:280px 1fr; gap:14px; flex:1; min-height:0; overflow:hidden; }
 
-.ks-cats { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:3px; overflow-y:auto; }
+.ks-cats { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:3px; overflow-y:auto; box-shadow:var(--soya-1); }
 .ks-cats-hd { font-size:11px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; padding:4px 8px 8px; }
 .ks-cat { display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:10px; cursor:pointer; border:1.5px solid transparent; transition:.12s; }
 .ks-cat:hover { background:#f8fafc; }
@@ -575,9 +563,6 @@ onMounted(() => { load(); loadMijozlar(); xarajatApi.kassalar().then((d: any) =>
 .km-save:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; transform:none; }
 .ks-spin-sm { width:13px; height:13px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:ks-rot .6s linear infinite; }
 
-.ks-toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); padding:11px 20px; border-radius:12px; z-index:1100; font-size:13.5px; font-weight:600; color:#fff; box-shadow:0 8px 32px rgba(0,0,0,.15); }
-.ks-toast.ok { background:linear-gradient(135deg,#10b981,#059669); }
-.ks-toast.err { background:linear-gradient(135deg,#ef4444,#dc2626); }
 .toast-enter-active, .toast-leave-active { transition:opacity .22s, transform .22s; }
 .toast-enter-from { opacity:0; transform:translateX(-50%) translateY(14px); }
 .toast-leave-to   { opacity:0; transform:translateX(-50%) translateY(14px); }

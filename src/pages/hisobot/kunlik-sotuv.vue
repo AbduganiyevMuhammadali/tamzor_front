@@ -149,7 +149,7 @@ function excel() {
           <td v-if="H" class="r jm b">{{ miq(jami.dona) }}</td><td v-if="S" class="r jm" :class="{ b: !H }">{{ fmt(jami.summa) }}</td>
         </tr></tfoot>
       </table>
-      <div v-else class="pl-bosh"><template v-if="yuklanmoqda">Yuklanmoqda…</template><template v-else><b>Bu davrda sotuv yo'q</b>Boshqa davr yoki viloyatni tanlab ko'ring.</template></div>
+      <div v-else class="pl-bosh"><Skelet v-if="yuklanmoqda"/><template v-else><b>Bu davrda sotuv yo'q</b>Boshqa davr yoki viloyatni tanlab ko'ring.</template></div>
     </div>
   </div>
 </template>

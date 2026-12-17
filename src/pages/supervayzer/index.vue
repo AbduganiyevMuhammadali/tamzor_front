@@ -578,10 +578,7 @@
         <!-- TAB: REJA -->
         <div v-if="detailTab==='reja'" class="sv-tab-body sv-reja-tab">
           <!-- Yuklanmoqda -->
-          <div v-if="arizalarLoading" class="sv-reja-loading">
-            <svg class="sv-reja-spin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.07-8.33"/></svg>
-            Yuklanmoqda...
-          </div>
+          <Skelet v-if="arizalarLoading"/>
           <!-- Bo'sh -->
           <div v-else-if="!agentArizalar.length" class="sv-reja-empty">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -1089,6 +1086,8 @@
 </template>
 
 <script setup>
+import { ikonSvg } from '@/utils/ikonlar'
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { agentApi, kassalarApi } from '@/api/api'
@@ -1341,7 +1340,7 @@ async function saveAgent() {
 }
 
 async function deleteAgent(agent) {
-  if (!confirm(`"${agent.fullname}" agentini o'chirishni tasdiqlaysizmi?`)) return
+  if (!await tasdiqla(`"${agent.fullname}" agentini o'chirishni tasdiqlaysizmi?`)) return
   try {
     await agentApi.delete(agent.id)
     if (selectedAgent.value?.id === agent.id) selectedAgent.value = null
@@ -1349,7 +1348,7 @@ async function deleteAgent(agent) {
     await load()
   } catch (e) {
     // Tarixi bor agentni backend o'chirmaydi — o'rniga nofaol qilish taklif etiladi
-    if (e.status === 400 && agent.faol !== false && confirm(`${e.message}\n\n"${agent.fullname}" ni o'chirish o'rniga NOFAOL qilaymi?`)) {
+    if (e.status === 400 && agent.faol !== false && await tasdiqla(`${e.message}\n\n"${agent.fullname}" ni o'chirish o'rniga NOFAOL qilaymi?`)) {
       try { await agentApi.toggleFaol(agent.id); toast.success('Nofaol qilindi', agent.fullname); await load() }
       catch (x) { toast.error('Xatolik', x.message || '') }
     } else toast.error("O'chirishda xatolik", e.message || 'Xatolik yuz berdi')
@@ -1504,11 +1503,12 @@ const kpiCards = computed(() => {
   const ts = agents.value.reduce((s,a)=>s+a.fakt_summa,0)
   const on = agents.value.filter(a=>a.online).length
   return [
-    { key:'a', label:'Jami agentlar',     value:agents.value.length, trend:5,  color:'#8b5cf6', bg:'rgba(139,92,246,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
-    { key:'o', label:'Hozir onlayn',       value:on,                 trend:0,  color:'#8b5cf6', bg:'rgba(139,92,246,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.64 13a19.79 19.79 0 01-3.07-8.67A2 2 0 013.55 2h3a2 2 0 012 1.72 12.05 12.05 0 00.7 2.81 2 2 0 01-.45 2.11L7.91 9.91a16 16 0 006.17 6.17l1.06-1.06a2 2 0 012.11-.45 12.05 12.05 0 002.81.7A2 2 0 0122 16.92z"/></svg>` },
-    { key:'m', label:'Jami mijozlar',      value:tm,                 trend:3,  color:'#7c3aed', bg:'rgba(124,58,237,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>` },
-    { key:'t', label:'Bugungi tashriflar', value:tt,                 trend:-2, color:'#8b5cf6', bg:'rgba(139,92,246,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>` },
-    { key:'s', label:"Umumiy savdo",       value:fmtS(ts)+' so\'m',  trend:8,  color:'#8b5cf6', bg:'rgba(139,92,246,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>` },
+    // 2026-12-17 trend foizlari olib tashlandi: qo'lda yozilgan soxta raqam edi. Backend oldingi davrni bersa, `trend` qaytariladi
+    { key:'a', label:'Jami agentlar',     value:agents.value.length, color:'#8b5cf6', bg:'rgba(139,92,246,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
+    { key:'o', label:'Hozir onlayn',       value:on,                 color:'#8b5cf6', bg:'rgba(139,92,246,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.64 13a19.79 19.79 0 01-3.07-8.67A2 2 0 013.55 2h3a2 2 0 012 1.72 12.05 12.05 0 00.7 2.81 2 2 0 01-.45 2.11L7.91 9.91a16 16 0 006.17 6.17l1.06-1.06a2 2 0 012.11-.45 12.05 12.05 0 002.81.7A2 2 0 0122 16.92z"/></svg>` },
+    { key:'m', label:'Jami mijozlar',      value:tm,                 color:'#7c3aed', bg:'rgba(124,58,237,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>` },
+    { key:'t', label:'Bugungi tashriflar', value:tt,                 color:'#8b5cf6', bg:'rgba(139,92,246,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>` },
+    { key:'s', label:"Umumiy savdo",       value:fmtS(ts)+' so\'m',  color:'#8b5cf6', bg:'rgba(139,92,246,.1)', icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>` },
   ]
 })
 
@@ -1924,7 +1924,7 @@ function drawMarkers(effectiveStart, ordered, agColor, realStart) {
           background:${agColor};color:#fff;
           font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;
           white-space:nowrap;box-shadow:0 2px 8px ${agColor}50;">
-          📍 Siz
+          ${ikonSvg('hudud', 11)} Siz
         </div>
       </div>`
     userMarker = L.marker([realStart.lat, realStart.lng], {
@@ -1976,8 +1976,8 @@ function drawMarkers(effectiveStart, ordered, agColor, realStart) {
           </div>
         </div>
         ${m.sinf ? `<span style="display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;background:${c}18;color:${c};">${m.sinf}-sinf</span>` : ''}
-        ${m.manzil ? `<div style="font-size:12px;color:#475569;margin-top:8px;display:flex;gap:4px;"><span>📍</span><span>${m.manzil}</span></div>` : ''}
-        ${m.telefon ? `<div style="font-size:12px;color:#475569;margin-top:4px;display:flex;gap:4px;"><span>📞</span><span>${m.telefon}</span></div>` : ''}
+        ${m.manzil ? `<div style="font-size:12px;color:#475569;margin-top:8px;display:flex;gap:4px;"><span>${ikonSvg('hudud', 13)}</span><span>${m.manzil}</span></div>` : ''}
+        ${m.telefon ? `<div style="font-size:12px;color:#475569;margin-top:4px;display:flex;gap:4px;"><span>${ikonSvg('qongiroq', 13)}</span><span>${m.telefon}</span></div>` : ''}
         ${distLine}
       </div>`
 
@@ -2086,7 +2086,7 @@ onUnmounted(() => { if (routeMap) routeMap.remove() })
 
 /* KPI */
 .sv-kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
-.sv-kpi-card { background:#fff; border:1px solid #e8ecf8; border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:13px; transition:.2s; }
+.sv-kpi-card { background:#fff; border:1px solid #e8ecf8; border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:13px; transition:.2s; box-shadow:var(--soya-1); }
 .sv-kpi-card:hover { box-shadow:0 6px 20px rgba(139,92,246,.1); transform:translateY(-2px); border-color:#ddd6fe; }
 .sv-kpi-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .sv-kpi-icon :deep(svg) { width:20px; height:20px; }
@@ -2121,7 +2121,7 @@ onUnmounted(() => { if (routeMap) routeMap.remove() })
 .sv-empty svg { opacity:.35; }
 .sv-empty p { margin:0; font-size:14px; }
 
-.sv-agent-card { background:#fff; border:1.5px solid #e2e8f0; border-radius:20px; overflow:hidden; cursor:pointer; transition:.2s; display:flex; flex-direction:column; }
+.sv-agent-card { background:#fff; border:1.5px solid #e2e8f0; border-radius:20px; overflow:hidden; cursor:pointer; transition:.2s; display:flex; flex-direction:column; box-shadow:var(--soya-1); }
 .sv-agent-card:hover { border-color:#ddd6fe; box-shadow:0 8px 28px rgba(139,92,246,.12); transform:translateY(-2px); }
 .sv-agent-card--on { border-color:#8b5cf6 !important; box-shadow:0 8px 28px rgba(139,92,246,.2) !important; background:#fbfaff; }
 
@@ -2182,7 +2182,7 @@ onUnmounted(() => { if (routeMap) routeMap.remove() })
 .sv-card-see { display:flex; align-items:center; gap:4px; font-size:12px; font-weight:600; color:#8b5cf6; }
 
 /* LIST VIEW */
-.sv-list-wrap { border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; background:#fff; }
+.sv-list-wrap { border:1px solid #e2e8f0; border-radius:16px; overflow:hidden; background:#fff; box-shadow:var(--soya-1); }
 .sv-list-tbl { width:100%; border-collapse:collapse; font-size:13.5px; white-space:nowrap; }
 .sv-list-tbl thead tr { background:#f8fafc; border-bottom:1.5px solid #e2e8f0; }
 .sv-list-tbl th { padding:11px 16px; text-align:left; font-size:10.5px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; }
@@ -2209,7 +2209,7 @@ onUnmounted(() => { if (routeMap) routeMap.remove() })
 .sv-status-chip.off { background:#f8fafc; color:#94a3b8; }
 
 /* DETAIL PANEL */
-.sv-detail { background:#fff; border:1px solid #e2e8f0; border-radius:20px; overflow:hidden; }
+.sv-detail { background:#fff; border:1px solid #e2e8f0; border-radius:20px; overflow:hidden; box-shadow:var(--soya-1); }
 .sv-slide-enter-active,.sv-slide-leave-active { transition:.25s; }
 .sv-slide-enter-from,.sv-slide-leave-to { opacity:0; transform:translateY(-8px); }
 

@@ -151,7 +151,7 @@
                     <td>
                       <span class="im-chip" :class="q.holat">{{ HOLAT[q.holat] }}</span>
                       <div v-if="q.sabab" class="im-sabab">{{ q.sabab }}<template v-if="q.ozgarishlar?.length">: {{ ozgarishMatn(q) }}</template></div>
-                      <div v-for="(g, i) in q.ogoh" :key="i" class="im-ogoh">⚠ {{ g }}</div>
+                      <div v-for="(g, i) in q.ogoh" :key="i" class="im-ogoh"><Ikon n="ogoh" :o="13"/> {{ g }}</div>
                     </td>
                   </tr>
                 </tbody>
@@ -380,7 +380,7 @@ function yop() { if (band.value) return; emit('yopildi', { saqlandi }) }
 
 /* 3 */
 .im-kpi { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-bottom:12px; }
-.im-k { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px 12px; border-radius:12px; border:1.5px solid #e2e8f0; background:#fff; cursor:pointer; text-align:left; }
+.im-k { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:10px 12px; border-radius:12px; border:1.5px solid #e2e8f0; background:#fff; cursor:pointer; text-align:left; box-shadow:var(--soya-1); }
 .im-k b { font-size:20px; font-weight:800; color:#1e293b; line-height:1.1; } .im-k span { font-size:11.5px; color:#64748b; font-weight:600; }
 .im-k.on { border-color:#8b5cf6; box-shadow:0 0 0 3px rgba(139,92,246,.15); }
 .im-k.ok b { color:#059669; } .im-k.brand b { color:#7c3aed; } .im-k.err b { color:#dc2626; } .im-k.warn b { color:#d97706; } .im-k.mut b { color:#64748b; }

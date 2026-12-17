@@ -1,196 +1,70 @@
-<template>
-  <teleport to="body">
-    <div class="toast-container">
-      <transition-group name="toast-anim" tag="div" class="toast-list">
-        <div
-          v-for="t in toasts"
-          :key="t.id"
-          :class="['toast', `toast--${t.type}`]"
-          @click="remove(t.id)"
-        >
-          <!-- Icon -->
-          <div class="toast-icon">
-            <!-- success -->
-            <svg v-if="t.type==='success'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-            <!-- error -->
-            <svg v-else-if="t.type==='error'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="15" y1="9" x2="9" y2="15"/>
-              <line x1="9" y1="9" x2="15" y2="15"/>
-            </svg>
-            <!-- warning -->
-            <svg v-else-if="t.type==='warning'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="17" x2="12.01" y2="17"/>
-            </svg>
-            <!-- info -->
-            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <line x1="12" y1="8" x2="12" y2="12"/>
-              <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-          </div>
-
-          <!-- Body -->
-          <div class="toast-body">
-            <div class="toast-title">{{ t.title }}</div>
-            <div v-if="t.message" class="toast-msg">{{ t.message }}</div>
-          </div>
-
-          <!-- Close -->
-          <button class="toast-close" @click.stop="remove(t.id)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-
-          <!-- Progress bar -->
-          <div class="toast-progress">
-            <div class="toast-progress-fill" :style="{ animationDuration: t.duration + 'ms' }"/>
-          </div>
-        </div>
-      </transition-group>
-    </div>
-  </teleport>
-</template>
-
 <script setup>
+/* Bildirishnomalar (useToast / xabarBer). Yuqori o'rtada chiqadi: o'ng tomonda yon oynalar va
+   yangi bildirishnomalar (MainLayout) turadi, pastda — saqlash tugmalari. */
 import { useToast } from '@/composables/useToast'
-const { toasts, remove } = useToast()
+const { toasts, remove, toxtat, davom } = useToast()
 </script>
 
+<template>
+  <Teleport to="body">
+    <TransitionGroup name="xb" tag="div" class="xb-joy">
+      <div
+        v-for="t in toasts" :key="t.id" class="xb" :class="[`xb--${t.type}`, { 'xb--toxta': t.toxtadi }]"
+        :role="t.type === 'error' || t.type === 'warning' ? 'alert' : 'status'"
+        @mouseenter="toxtat(t)" @mouseleave="davom(t)"
+      >
+        <span class="xb-ik">
+          <svg v-if="t.type === 'success'" viewBox="0 0 24 24"><circle class="xb-d" cx="12" cy="12" r="9" pathLength="1"/><path class="xb-c" d="m8 12.300 2.700 2.700L16 9.300" pathLength="1"/></svg>
+          <svg v-else-if="t.type === 'error'" viewBox="0 0 24 24"><circle class="xb-d" cx="12" cy="12" r="9" pathLength="1"/><path class="xb-c" d="m9 9 6 6" pathLength="1"/><path class="xb-c xb-c2" d="m15 9-6 6" pathLength="1"/></svg>
+          <svg v-else-if="t.type === 'warning'" viewBox="0 0 24 24"><path class="xb-d" d="M10.300 4.300 2.600 17.600A2 2 0 0 0 4.300 20.600h15.400a2 2 0 0 0 1.700-3L13.700 4.300a2 2 0 0 0-3.400 0z" pathLength="1"/><path class="xb-c" d="M12 9.500v4" pathLength="1"/><path class="xb-n" d="M12 17h.01"/></svg>
+          <svg v-else viewBox="0 0 24 24"><circle class="xb-d" cx="12" cy="12" r="9" pathLength="1"/><path class="xb-c" d="M12 11.500V16" pathLength="1"/><path class="xb-n" d="M12 8h.01"/></svg>
+        </span>
+        <div class="xb-t">
+          <b>{{ t.title }}<i v-if="t.soni > 1">×{{ t.soni }}</i></b>
+          <span v-if="t.message">{{ t.message }}</span>
+        </div>
+        <button type="button" class="xb-x" aria-label="Yopish" @click="remove(t.id)"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        <span :key="t.soni" class="xb-v" :style="{ animationDuration: t.duration + 'ms' }"/>
+      </div>
+    </TransitionGroup>
+  </Teleport>
+</template>
+
 <style scoped>
-.toast-container {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 99999;
-  pointer-events: none;
-  width: 360px;
-}
-.toast-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+.xb-joy { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:99999; width:min(420px, calc(100vw - 24px)); display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }
+.xb { --r:#7c3aed; position:relative; display:flex; align-items:flex-start; gap:11px; width:100%; padding:12px 10px 14px 12px; border-radius:14px; overflow:hidden; pointer-events:auto;
+  background:#fff; color:#1e1b2e; border:1px solid color-mix(in srgb, var(--r) 22%, #e7e3f2);
+  box-shadow:0 18px 40px -14px rgba(46,16,101,.32), 0 3px 10px rgba(46,16,101,.08); }
+.xb--success { --r:#059669; } .xb--error { --r:#dc2626; } .xb--warning { --r:#d97706; }
+[data-theme="dark"] .xb { background:#1e1a2e; color:#ece9f6; border-color:color-mix(in srgb, var(--r) 45%, #3a3352); box-shadow:0 18px 44px -12px rgba(0,0,0,.7); }
+[data-theme="dark"] .xb--success { --r:#34d399; } [data-theme="dark"] .xb--error { --r:#f87171; } [data-theme="dark"] .xb--warning { --r:#fbbf24; } [data-theme="dark"] .xb--info { --r:#a78bfa; }
+.xb-ik { display:grid; place-items:center; width:34px; height:34px; flex-shrink:0; border-radius:10px; color:var(--r); background:color-mix(in srgb, var(--r) 12%, transparent); }
+.xb-ik svg, .xb-x svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.xb-ik svg { width:20px; height:20px; }
+/* Ikonka chizilib chiqadi: avval halqa, keyin belgi */
+.xb-d, .xb-c { stroke-dasharray:1; stroke-dashoffset:1; animation:xb-chiz .42s .08s cubic-bezier(.65,0,.35,1) forwards; }
+.xb-c { animation-duration:.24s; animation-delay:.42s; } .xb-c2 { animation-delay:.56s; }
+.xb-n { animation:xb-nuqta .2s .6s backwards; }
+@keyframes xb-chiz { to { stroke-dashoffset:0; } }
+@keyframes xb-nuqta { from { opacity:0; } }
+.xb-t { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; padding-top:7px; }
+.xb-t b { font-size:13.5px; font-weight:700; line-height:1.4; overflow-wrap:anywhere; white-space:pre-line; }
+.xb-t i { margin-left:6px; padding:1px 6px; border-radius:999px; font-style:normal; font-size:11px; background:color-mix(in srgb, var(--r) 14%, transparent); color:var(--r); }
+.xb-t span { font-size:12.5px; line-height:1.45; opacity:.75; overflow-wrap:anywhere; white-space:pre-line; }
+.xb-x { width:26px; height:26px; flex-shrink:0; display:grid; place-items:center; margin-top:4px; padding:0; border:0; border-radius:8px; background:none; color:inherit; opacity:.45; cursor:pointer; transition:opacity .15s, background .15s; }
+.xb-x:hover { opacity:1; background:color-mix(in srgb, currentColor 9%, transparent); }
+.xb-x svg { width:14px; height:14px; }
+.xb-v { position:absolute; left:0; bottom:0; width:100%; height:3px; background:var(--r); opacity:.55; transform-origin:left; animation:xb-vaqt linear forwards; }
+.xb--toxta .xb-v { animation-play-state:paused; }
+@keyframes xb-vaqt { to { transform:scaleX(0); } }
 
-.toast {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px 18px;
-  border-radius: 16px;
-  border: 1px solid;
-  background: #fff;
-  box-shadow: 0 8px 32px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06);
-  cursor: pointer;
-  pointer-events: all;
-  overflow: hidden;
-  transition: box-shadow .15s;
+.xb-enter-active { transition:transform .38s cubic-bezier(.21,1.02,.36,1), opacity .24s; }
+.xb-leave-active { transition:transform .2s ease-in, opacity .18s; position:absolute; }
+.xb-move { transition:transform .3s cubic-bezier(.22,1,.36,1); }
+.xb-enter-from { opacity:0; transform:translateY(-28px) scale(.94); }
+.xb-leave-to { opacity:0; transform:translateY(-14px) scale(.96); }
+@media (prefers-reduced-motion: reduce) {
+  .xb-d, .xb-c { animation:none; stroke-dashoffset:0; } .xb-n { animation:none; }
+  .xb-enter-active, .xb-leave-active, .xb-move { transition:opacity .15s; } .xb-enter-from, .xb-leave-to { transform:none; }
 }
-.toast:hover { box-shadow: 0 12px 40px rgba(0,0,0,.16); }
-
-/* Types */
-.toast--success { border-color: #bbf7d0; background: #f0fdf4; }
-.toast--error   { border-color: #fecaca; background: #fef2f2; }
-.toast--warning { border-color: #fde68a; background: #fffbeb; }
-.toast--info    { border-color: #ddd6fe; background: #f5f3ff; }
-
-/* Icon */
-.toast-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.toast-icon svg { width: 18px; height: 18px; }
-.toast--success .toast-icon { background: rgba(16,185,129,.15); color: #10b981; }
-.toast--error   .toast-icon { background: rgba(239,68,68,.12);  color: #ef4444; }
-.toast--warning .toast-icon { background: rgba(245,158,11,.15); color: #f59e0b; }
-.toast--info    .toast-icon { background: rgba(124,58,237,.12); color: #7c3aed; }
-
-/* Body */
-.toast-body { flex: 1; min-width: 0; }
-.toast-title {
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.3;
-}
-.toast--success .toast-title { color: #15803d; }
-.toast--error   .toast-title { color: #dc2626; }
-.toast--warning .toast-title { color: #92400e; }
-.toast--info    .toast-title { color: #5b21b6; }
-
-.toast-msg {
-  font-size: 12.5px;
-  margin-top: 3px;
-  line-height: 1.5;
-  opacity: .85;
-}
-.toast--success .toast-msg { color: #166534; }
-.toast--error   .toast-msg { color: #991b1b; }
-.toast--warning .toast-msg { color: #78350f; }
-.toast--info    .toast-msg { color: #4c1d95; }
-
-/* Close */
-.toast-close {
-  width: 24px;
-  height: 24px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: .5;
-  transition: opacity .13s, background .13s;
-  flex-shrink: 0;
-  padding: 0;
-}
-.toast-close svg { width: 13px; height: 13px; }
-.toast-close:hover { opacity: 1; background: rgba(0,0,0,.07); }
-.toast--error .toast-close { color: #dc2626; }
-
-/* Progress bar */
-.toast-progress {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: rgba(0,0,0,.06);
-  border-radius: 0 0 16px 16px;
-  overflow: hidden;
-}
-.toast-progress-fill {
-  height: 100%;
-  border-radius: 99px;
-  animation: toast-progress linear forwards;
-}
-.toast--success .toast-progress-fill { background: #10b981; }
-.toast--error   .toast-progress-fill { background: #ef4444; }
-.toast--warning .toast-progress-fill { background: #f59e0b; }
-.toast--info    .toast-progress-fill { background: #7c3aed; }
-
-@keyframes toast-progress {
-  from { width: 100%; }
-  to   { width: 0%; }
-}
-
-/* Animations */
-.toast-anim-enter-active { transition: all .28s cubic-bezier(.34,1.56,.64,1); }
-.toast-anim-leave-active { transition: all .22s ease; }
-.toast-anim-enter-from  { opacity: 0; transform: translateX(60px) scale(.95); }
-.toast-anim-leave-to    { opacity: 0; transform: translateX(60px) scale(.95); }
-.toast-anim-move        { transition: transform .28s ease; }
 </style>

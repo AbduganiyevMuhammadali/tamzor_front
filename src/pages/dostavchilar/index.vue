@@ -138,10 +138,7 @@
               </div>
             </div>
 
-            <div v-if="rejaLoading" class="dd-load">
-              <svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.07-8.33"/></svg>
-              Yuklanmoqda...
-            </div>
+            <Skelet v-if="rejaLoading" :qator="4"/>
             <div v-else-if="!rejaArizalar.length" class="dd-tab-empty">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               <p>Yetkaziladigan buyurtma yo'q</p>
@@ -297,10 +294,7 @@
                 <input type="date" v-model="kassaSana" class="dd-date-in" @change="loadKassa"/>
               </div>
             </div>
-            <div v-if="kassaLoading" class="dd-load">
-              <svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.07-8.33"/></svg>
-              Yuklanmoqda...
-            </div>
+            <Skelet v-if="kassaLoading" :qator="4"/>
             <template v-else-if="kassa">
               <div class="dk-grid">
                 <div class="dk-card">
@@ -353,10 +347,7 @@
 
           <!-- ═══ TAB: TARIX ═══ -->
           <div class="dd-body" v-show="tab === 'tarix'">
-            <div v-if="tarixLoading" class="dd-load">
-              <svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.07-8.33"/></svg>
-              Yuklanmoqda...
-            </div>
+            <Skelet v-if="tarixLoading" :qator="4"/>
             <div v-else-if="!tarixArizalar.length" class="dd-tab-empty">
               <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <p>Tarix bo'sh</p>
@@ -464,17 +455,13 @@
       </Transition>
     </Teleport>
 
-    <!-- Toast -->
-    <Teleport to="body">
-      <Transition name="toast">
-        <div v-if="toastShow" class="dp-toast" :class="toastType">{{ toastMsg }}</div>
-      </Transition>
-    </Teleport>
 
   </div>
 </template>
 
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
+import { xabarBer } from '@/composables/useToast'
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 // @ts-ignore
@@ -544,15 +531,7 @@ const segTimes     = ref<number[]>([])
 const activeStop   = ref<number|null>(null)
 
 // Toast
-const toastShow = ref(false)
-const toastMsg  = ref('')
-const toastType = ref('ok')
-let toastTimer: ReturnType<typeof setTimeout>
-function showToast(msg: string, type = 'ok') {
-  clearTimeout(toastTimer)
-  toastMsg.value = msg; toastType.value = type; toastShow.value = true
-  toastTimer = setTimeout(() => { toastShow.value = false }, 2600)
-}
+function showToast(msg: string, type = 'ok') { xabarBer(msg, type) }
 
 // ── Computed ──────────────────────────────────────────────
 const filtered = computed(() => {
@@ -664,7 +643,7 @@ async function kassaQabul() {
   const summa = kassaSumma.value ?? kassa.value.kerak
   const sx_xato = qiymatXato(sx.dostavchiKassaQabul.summa!, summa)
   if (sx_xato) { showToast(sx_xato, 'err'); return }
-  if (summa < kassa.value.kerak - 0.5 && !confirm(`${fmtSum(kassa.value.kerak - summa)} so'm kamomad qayd etiladi. Davom etasizmi?`)) return
+  if (summa < kassa.value.kerak - 0.5 && !await tasdiqla(`${fmtSum(kassa.value.kerak - summa)} so'm kamomad qayd etiladi. Davom etasizmi?`)) return
   kassaSaving.value = true
   try {
     // kutilgan_topshirilgan — sahifada ko'rinib turgan "topshirildi": boshqa kassir parallel qabul
@@ -938,7 +917,7 @@ onMounted(load)
 .dp-empty p { font-size:14px; font-weight:700; color:#64748b; margin:0; }
 
 /* Card */
-.dp-card { display:flex; align-items:center; gap:10px; background:#fff; border:1.5px solid #e8ecf8; border-radius:13px; padding:11px 13px; cursor:pointer; transition:.13s; }
+.dp-card { display:flex; align-items:center; gap:10px; background:#fff; border:1.5px solid #e8ecf8; border-radius:13px; padding:11px 13px; cursor:pointer; transition:.13s; box-shadow:var(--soya-1); }
 .dp-card:hover { border-color:#ddd6fe; box-shadow:0 2px 10px rgba(139,92,246,.07); }
 .dp-card.on    { border-color:#8b5cf6; background:#fbfaff; box-shadow:0 3px 14px rgba(139,92,246,.12); }
 .dp-card.off   { opacity:.6; }
@@ -956,7 +935,7 @@ onMounted(load)
 .dp-aktiv-l { font-size:9.5px; color:#94a3b8; margin-top:2px; }
 
 /* Detail */
-.dp-detail { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; }
+.dp-detail { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:var(--soya-1); }
 .slide-in-enter-active, .slide-in-leave-active { transition:.2s; }
 .slide-in-enter-from, .slide-in-leave-to { opacity:0; transform:translateX(16px); }
 
@@ -987,7 +966,7 @@ onMounted(load)
 .dd-tab.on .dd-tab-cnt { background:var(--cnt-on-bg); color:var(--chip-on-ink); }
 .dd-tab-cnt--warn { background:rgba(217,119,6,.12) !important; color:#d97706 !important; }
 .dk-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-.dk-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:3px; }
+.dk-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:3px; box-shadow:var(--soya-1); }
 .dk-card--warn { border-color:rgba(217,119,6,.35); background:rgba(217,119,6,.04); }
 .dk-l { font-size:11px; color:#64748b; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
 .dk-v { font-size:20px; font-weight:800; color:#1e293b; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
@@ -1147,9 +1126,6 @@ onMounted(load)
 .dm-save:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; transform:none; }
 
 /* Toast */
-.dp-toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); padding:11px 20px; border-radius:12px; z-index:1100; font-size:13.5px; font-weight:600; color:#fff; box-shadow:0 8px 32px rgba(0,0,0,.15); pointer-events:none; }
-.dp-toast.ok  { background:linear-gradient(135deg,#10b981,#059669); }
-.dp-toast.err { background:linear-gradient(135deg,#ef4444,#dc2626); }
 .toast-enter-active, .toast-leave-active { transition:opacity .22s, transform .22s; }
 .toast-enter-from { opacity:0; transform:translateX(-50%) translateY(14px); }
 .toast-leave-to   { opacity:0; transform:translateX(-50%) translateY(14px); }

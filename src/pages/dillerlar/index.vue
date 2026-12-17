@@ -1,4 +1,5 @@
 <script setup>
+import { tasdiqla } from '@/composables/useTasdiq'
 /* DILLERLAR — kompaniya hamkorlari ro'yxati (backend §24).
    Diller tovarni kompaniyadan diller narxida oladi (to'liq to'lab, qisman yoki qarzga) va o'zi xohlagan narxda sotadi.
    Bu yerda: dillerning kompaniyaga qarzi, omboridagi tovar summasi, mijozlari soni. Diller faqat shu bo'limda
@@ -19,12 +20,12 @@ const forma = ref({ ochiq: false, diller: null })
 const formaOch = (d = null) => { forma.value = { ochiq: true, diller: d } }
 function saqlandi() { toast.success(forma.value.diller ? 'Diller yangilandi' : "Diller qo'shildi"); forma.value = { ochiq: false, diller: null }; qd.qayta() }
 async function faolAlmash(r) {
-  if (r.faol && !confirm(`"${r.fullname}" faolsiz qilinsinmi? U ilovaga kira olmaydi.`)) return
+  if (r.faol && !await tasdiqla(`"${r.fullname}" faolsiz qilinsinmi? U ilovaga kira olmaydi.`)) return
   try { await agentApi.toggleFaol(r.id); toast.success(r.faol ? 'Faolsiz qilindi' : 'Faollashtirildi', r.fullname); qd.qayta() }
   catch (e) { if (e?.message !== 'session_expired') toast.error('Saqlanmadi', e?.message || '') }
 }
 async function ochir(r) {
-  if (!confirm(`"${r.fullname}" dillerini o'chirasizmi? Mijozlari biriktirilmagan holda qoladi.`)) return
+  if (!await tasdiqla(`"${r.fullname}" dillerini o'chirasizmi? Mijozlari biriktirilmagan holda qoladi.`)) return
   try { await agentApi.delete(r.id); toast.success("Diller o'chirildi", r.fullname); qd.qayta() }
   catch (e) { if (e?.message !== 'session_expired') toast.error("O'chirib bo'lmadi", e?.message || '') }
 }
@@ -94,7 +95,7 @@ onMounted(() => { agentApi.spravochnik().then(d => { viloyatlar.value = d?.terri
         <tfoot v-if="rows.length"><tr><td colspan="2">Jami: {{ jami.soni }} ta diller</td><td class="r m">{{ fmt(jami.qarz) }}</td><td :colspan="boshqaradi ? 5 : 4"></td></tr></tfoot>
       </table>
       <div v-if="!rows.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ qidiruv || f.territoriya_id ? 'Diller topilmadi' : "Hali diller yo'q" }}</b>{{ boshqaradi ? 'Yuqoridagi "+ Yangi diller" tugmasi bilan qo\'shing.' : '' }}</div>
-      <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !rows.length"/>
     </div>
     <div v-if="sahifalar > 1" class="pl-sah">
       <button class="pl-btn sm" :disabled="sahifa <= 1" @click="sahifa--; qd.qayta()">‹ Oldingi</button><span>{{ sahifa }} / {{ sahifalar }}</span><button class="pl-btn sm" :disabled="sahifa >= sahifalar" @click="sahifa++; qd.qayta()">Keyingi ›</button>

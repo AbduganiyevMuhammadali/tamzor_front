@@ -97,7 +97,7 @@ onMounted(load)
 .xv-sub { margin:2px 0 0; font-size:12px; color:var(--mut,#64748b); }
 .xv-grid { display:grid; grid-template-columns:minmax(0,420px) 1fr; gap:14px; align-items:start; }
 @media (max-width: 900px) { .xv-grid { grid-template-columns:1fr; } }
-.xv-card { border:1px solid var(--line,#e2e8f0); border-radius:12px; background:var(--surface,#fff); padding:16px; }
+.xv-card { border:1px solid var(--line,#e2e8f0); border-radius:12px; background:var(--surface,#fff); padding:16px; box-shadow:var(--soya-1); }
 .xv-card--info { background:var(--hov,#f8fafc); }
 .xv-card-t { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--mut,#94a3b8); margin-bottom:10px; }
 .xv-row { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid var(--line,#eef2f7); font-size:13px; }

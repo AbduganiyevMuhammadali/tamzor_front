@@ -47,13 +47,13 @@ defineExpose({ ozgargan })
     <!-- 2026-12-15 optom yashirildi: "mijoz narx turi chakana bo'lsa — chakana, optom bo'lsa — optom narx" -->
     <p class="vn-izoh">Agent o'z viloyatining narxida sotadi. Mijoz toifasiga narx ro'yxati biriktirilgan bo'lsa, o'sha ustun turadi. Bitta agentga alohida narx — Sozlamalar → Viloyat narxlari jadvalida.</p>
     <p v-if="xato" class="pl-err">{{ xato }}</p>
-    <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+    <Skelet v-if="yuklanmoqda && !rows.length" :qator="4"/>
     <div v-else-if="rows.length" class="pl-card">
       <table class="pl-tbl">
         <thead><tr><th>Viloyat</th><th class="r">Viloyat narxi</th><!-- 2026-12-15 optom yashirildi: <th class="r">Optom narx</th> --><th>Oxirgi o'zgarish</th></tr></thead>
         <tbody>
           <tr v-for="r in rows" :key="r.territoriya_id" :class="{ 'vn-oz': son(r.c) !== r.c0 }">
-            <td><b>{{ r.territoriya_nomi }}</b><small v-if="!son(r.c)" class="pl-neg">⚠ Narx yo'q — agentlar sotolmaydi</small><!-- 2026-12-15 optom yashirildi: <small v-else-if="!son(r.c) || !son(r.o)" class="vn-yarim">{{ !son(r.c) ? 'Chakana' : 'Optom' }} narx yo'q — shu narx turidagi mijozga sotilmaydi</small> --></td>
+            <td><b>{{ r.territoriya_nomi }}</b><small v-if="!son(r.c)" class="pl-neg"><Ikon n="ogoh" :o="12"/> Narx yo'q — agentlar sotolmaydi</small><!-- 2026-12-15 optom yashirildi: <small v-else-if="!son(r.c) || !son(r.o)" class="vn-yarim">{{ !son(r.c) ? 'Chakana' : 'Optom' }} narx yo'q — shu narx turidagi mijozga sotilmaydi</small> --></td>
             <td class="r"><NumberInput v-model="r.c" :bosh="null" :disabled="!tahrir" css-class="vn-in" placeholder="—" :aria-label="`${r.territoriya_nomi} viloyat narxi`"/></td>
             <!-- 2026-12-15 optom yashirildi: <td class="r"><NumberInput v-model="r.o" :bosh="null" :disabled="!tahrir" css-class="vn-in" placeholder="—" :aria-label="`${r.territoriya_nomi} optom narx`"/></td> -->
             <td><template v-if="r.updatedAt">{{ vaqt(r.updatedAt) }}<small>{{ r.user_nomi || '' }}</small></template><span v-else class="pl-mut">—</span></td>

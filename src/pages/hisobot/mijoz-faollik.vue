@@ -136,7 +136,7 @@ onMounted(() => {
         <template v-if="nofaol"><b>Zakaz bermagan mijoz yo'q</b>{{ oyNomi(f.oy) }}da barcha faol mijozlar kamida {{ minSon }} ta zakaz bergan.</template>
         <template v-else><b>{{ oyNomi(f.oy) }}da faol mijoz yo'q</b>Shu oyda kamida {{ minSon }} ta zakaz bergan mijoz topilmadi. Oyni yoki filtrni o'zgartirib ko'ring.</template>
       </div>
-      <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !rows.length"/>
     </div>
 
     <div v-if="sahifalar > 1" class="pl-sah">

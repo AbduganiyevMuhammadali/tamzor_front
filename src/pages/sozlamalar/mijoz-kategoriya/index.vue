@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, computed, reactive, onMounted } from 'vue'
 import { api } from '@/api/api'
 import { useToast } from '@/composables/useToast'
@@ -70,7 +71,7 @@ async function save() {
 }
 
 async function remove(row: MijozKat) {
-  if (!confirm(`"${row.nomi}" kategoriyani o'chirishni tasdiqlaysizmi?`)) return
+  if (!await tasdiqla(`"${row.nomi}" kategoriyani o'chirishni tasdiqlaysizmi?`)) return
   try {
     await api.delete(`/mijozlar/kategoriya/${row.id}`)
     toast.success("O'chirildi", `"${row.nomi}" o'chirildi`)
@@ -306,7 +307,7 @@ onMounted(load)
 .mk-empty-sub { font-size:13px; color:#94a3b8; }
 
 /* Table */
-.mk-table-wrap { border:1.5px solid #e8ecf8; border-radius:16px; overflow:hidden; background:#fff; }
+.mk-table-wrap { border:1.5px solid #e8ecf8; border-radius:16px; overflow:hidden; background:#fff; box-shadow:var(--soya-1); }
 .mk-table { width:100%; border-collapse:collapse; font-size:13.5px; }
 .mk-table thead tr { background:#f8fafc; border-bottom:1.5px solid #e2e8f0; }
 .mk-table th { padding:11px 16px; text-align:left; font-size:11px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.05em; }

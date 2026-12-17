@@ -89,7 +89,7 @@
             <input v-model="qidiruv" placeholder="Izoh bo'yicha qidirish…"/>
           </div>
         </div>
-        <div v-if="yuklanmoqda && !d.rows.length" class="xr-empty">Yuklanmoqda…</div>
+        <Skelet v-if="yuklanmoqda && !d.rows.length"/>
         <div v-else-if="!guruhlar.length" class="xr-empty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg>
           <b>{{ qidiruv ? 'Topilmadi' : 'Bu davrda xarajat yo\'q' }}</b>
@@ -252,6 +252,8 @@
 </template>
 
 <script setup>
+import { xabarBer } from '@/composables/useToast'
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { api, faylniOch, xarajatApi } from '@/api/api'
@@ -455,8 +457,8 @@ async function saqla(yana) {
   finally { band.value = false }
 }
 async function ochir(r) {
-  if (!confirm(`${r.nomi} — ${fmt(r.summa)} so'm xarajatini o'chirasizmi? Kassadan ham o'chadi.`)) return
-  try { await api.delete(`/xarajatlar/${r.id}`); await Promise.all([yukla(), kassalarYukla()]) } catch (e) { xabar.value = null; alert(e.status === 403 ? "Ruxsat yo'q" : e.message || "O'chirilmadi") }
+  if (!await tasdiqla(`${r.nomi} — ${fmt(r.summa)} so'm xarajatini o'chirasizmi? Kassadan ham o'chadi.`)) return
+  try { await api.delete(`/xarajatlar/${r.id}`); await Promise.all([yukla(), kassalarYukla()]) } catch (e) { xabar.value = null; xabarBer(e.status === 403 ? "Ruxsat yo'q" : e.message || "O'chirilmadi", 'xato') }
 }
 
 /* Toifalar */
@@ -529,7 +531,7 @@ onMounted(() => { turlarYukla(); yukla(); kassalarYukla() })
 .xr-ik.sm :deep(svg) { width:14px; height:14px; }
 
 .xr-kpi { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
-.xr-k { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:15px; border:1.5px solid var(--line); background:var(--surface); min-width:0; }
+.xr-k { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:15px; border:1.5px solid var(--line); background:var(--surface); min-width:0; box-shadow:var(--soya-1); }
 .xr-k-ic { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .xr-k-ic :deep(svg), .xr-k-ic svg { width:20px; height:20px; }
 .xr-k--x .xr-k-ic { background:rgba(239,68,68,.12); color:#dc2626; } .xr-k--x b { color:#dc2626; }
@@ -543,7 +545,7 @@ onMounted(() => { turlarYukla(); yukla(); kassalarYukla() })
 
 .xr-body { display:grid; grid-template-columns:1fr 320px; gap:14px; align-items:start; }
 .xr-side { display:flex; flex-direction:column; gap:14px; }
-.xr-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:6px; }
+.xr-card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:6px; box-shadow:var(--soya-1); }
 .xr-card-hd { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
 .xr-card-hd b { font-size:14px; font-weight:800; }
 .xr-card-hd small { font-size:11.5px; color:var(--sub); margin-left:auto; }

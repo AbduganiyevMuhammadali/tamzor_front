@@ -290,7 +290,7 @@ const IKON = {
       </div>
 
       <div v-if="xato" class="as-empty err">{{ xato }} <button class="as-link" @click="yukla()">Qayta urinish</button></div>
-      <div v-else-if="yuklanmoqda && !rows.length" class="as-empty">Yuklanmoqda…</div>
+      <Skelet v-else-if="yuklanmoqda && !rows.length"/>
       <div v-else-if="!rows.length && korinish === 'bekor'" class="as-empty"><b>Bu davrda bekor qilingan chek yo'q</b><span>Takror yoki xato chekni ochib, "Sotuvni bekor qilish" bosilsa shu yerda sabab bilan ko'rinadi.</span></div>
       <div v-else-if="!rows.length && korinish === 'takror'" class="as-empty"><b>Takror chek ehtimoli topilmadi</b><span>Bitta mijozga, bitta agentdan, aynan bir xil summaga 2 soat ichida ikki chek bo'lsa shu yerda chiqadi.</span></div>
       <div v-else-if="!rows.length && dillerSahifa" class="as-empty"><b>Bu davrda diller sotuvi yo'q</b><span>Dillerlar o'z mijozlariga ilovadan sotganda cheklar shu yerda ko'rinadi. Davrni o'zgartirib ko'ring.</span></div>
@@ -411,7 +411,7 @@ const IKON = {
 
           <div class="as-d-sec">
             <h3>Tovarlar <span>{{ tanlangan.tovar_soni }}</span></h3>
-            <div v-if="!tafsilot" class="as-d-yuk">Yuklanmoqda…</div>
+            <Skelet v-if="!tafsilot"/>
             <table v-else class="as-d-t2">
               <thead><tr><th>Nomi</th><th class="r">Miqdor</th><th class="r">Narx</th><th class="r">Summa</th></tr></thead>
               <tbody>
@@ -500,7 +500,7 @@ svg { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; s
 
 /* ═══ KO'RSATKICHLAR ═══ */
 .as-kpi { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
-.as-k { display:flex; align-items:flex-start; gap:14px; padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-radius:12px; min-width:0; }
+.as-k { display:flex; align-items:flex-start; gap:14px; padding:16px 18px; background:var(--surface); border:1px solid var(--line); border-radius:12px; min-width:0; box-shadow:var(--soya-1); }
 .as-k-ic { width:40px; height:40px; flex-shrink:0; border-radius:10px; background:var(--acc-soft); color:var(--acc); display:flex; align-items:center; justify-content:center; }
 .as-k-ic svg { width:20px; height:20px; }
 .as-k.ok .as-k-ic { background:color-mix(in srgb, #059669 11%, transparent); color:#059669; }

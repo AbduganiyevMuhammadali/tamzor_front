@@ -101,7 +101,7 @@
           <div class="bw-card-row3">
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             {{ fmtDate(row.jonatish_sana) }}
-            <template v-if="row.dostavchi_nomi"> · 🚚 {{ row.dostavchi_nomi }}</template>
+            <template v-if="row.dostavchi_nomi"> · <Ikon n="transport" :o="12"/> {{ row.dostavchi_nomi }}</template>
             <button class="bw-card-chek" :class="{ busy: chekBusy.has(row.id) }" :disabled="chekBusy.has(row.id)"
               @click.stop="chekChopEt([row], true)" title="80 mm chek — chop etish">
               <span v-if="chekBusy.has(row.id)" class="bw-spin bw-spin--sm"/>
@@ -468,18 +468,6 @@
       </Transition>
     </Teleport>
 
-    <!-- TOAST -->
-    <Teleport to="body">
-      <Transition name="toast-slide">
-        <div v-if="toast.show" class="bw-toast" :class="`bw-toast--${toast.type}`">
-          <div class="bw-toast-ic">
-            <svg v-if="toast.type === 'success'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </div>
-          <span>{{ toast.msg }}</span>
-        </div>
-      </Transition>
-    </Teleport>
 
     <!-- ═══ DOSTAVCHI TAYINLASH MODAL ═══ -->
     <DostavchiTayinlashModal
@@ -493,6 +481,7 @@
 </template>
 
 <script setup>
+import { xabarBer } from '@/composables/useToast'
 import { ref, computed, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQidiruv } from '@/composables/useQidiruv'
@@ -547,13 +536,7 @@ const bekorSababi = ref('')
 // Yetkazilgan buyurtmani bekor qilish (takror / xato) — faqat Admin/Programmer (backend ham tekshiradi)
 const admin = computed(() => authStore.isAdmin.value)
 
-const toast = reactive({ show: false, msg: '', type: 'success' })
-let toastTimer
-function showToast(msg, type = 'success', ms = 2600) {
-  clearTimeout(toastTimer)
-  Object.assign(toast, { show: true, msg, type })
-  toastTimer = setTimeout(() => { toast.show = false }, ms)
-}
+function showToast(msg, type = 'success', ms) { xabarBer(msg, type, ms) }
 
 // ── Computed ─────────────────────────────────────────────
 const filtered = computed(() => rows.value)
@@ -893,6 +876,7 @@ onMounted(load)
   border: 1.5px solid #e2e8f0; border-radius: 13px; padding: 11px 12px;
   cursor: pointer; background: #fff; transition: .13s;
   display: flex; flex-direction: column; gap: 6px;
+  box-shadow:var(--soya-1);
 }
 .bw-card:hover  { border-color: #ddd6fe; box-shadow: 0 2px 10px rgba(139,92,246,.07); }
 .bw-card.active { border-color: #8b5cf6; box-shadow: 0 3px 14px rgba(139,92,246,.12); background: #fbfaff; }
@@ -1367,19 +1351,6 @@ onMounted(load)
 .m-btn-send:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
 
 /* Toast */
-.bw-toast {
-  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 10px;
-  padding: 12px 20px; border-radius: 12px; z-index: 800;
-  font-size: 13.5px; font-weight: 600; color: #fff;
-  box-shadow: 0 8px 32px rgba(0,0,0,.18); pointer-events: none;
-}
-.bw-toast--success { background: linear-gradient(135deg, #10b981, #059669); }
-.bw-toast--error   { background: linear-gradient(135deg, #ef4444, #dc2626); }
-.bw-toast-ic {
-  width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.2);
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
 .toast-slide-enter-active, .toast-slide-leave-active { transition: opacity .22s, transform .22s; }
 .toast-slide-enter-from { opacity: 0; transform: translateX(-50%) translateY(14px); }
 .toast-slide-leave-to   { opacity: 0; transform: translateX(-50%) translateY(14px); }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
 /* MIJOZ SKIDKALARI (backend §31) — mijoz kartasidagi "Skidkalar" tabi: tovar bo'yicha skidka (foiz yoki so'm,
    ixtiyoriy muddat). Bitta mijoz + tovar uchun bitta qoida.
      GET    /mijozlar/:id/skidkalar
@@ -101,7 +102,7 @@ async function saqla() {
   finally { saqlanmoqda.value = false }
 }
 async function ochir(r: any) {
-  if (!confirm(`"${r.tovar_nomi}" uchun skidka (${skidkaMatn(r)}) olib tashlansinmi?`)) return
+  if (!await tasdiqla(`"${r.tovar_nomi}" uchun skidka (${skidkaMatn(r)}) olib tashlansinmi?`)) return
   xato.value = ''
   try { await api.delete(`/mijozlar/${props.mijozId}/skidkalar/${r.tovar_id}`); rows.value = rows.value.filter(x => x.tovar_id !== r.tovar_id) }
   catch (e: any) { xato.value = e?.message || "O'chirib bo'lmadi" }
@@ -174,7 +175,7 @@ async function ochir(r: any) {
           </tr>
         </tbody>
       </table>
-      <div v-else-if="yuklanmoqda" class="ms-bosh">Yuklanmoqda…</div>
+      <Skelet v-else-if="yuklanmoqda" :qator="4"/>
       <div v-else-if="!xato" class="ms-bosh"><b>Skidka yo'q</b>Bu mijoz hamma tovarni odatdagi narxda oladi.</div>
     </div>
   </div>

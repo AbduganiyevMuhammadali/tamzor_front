@@ -104,7 +104,7 @@ const HODISALAR = [
 .rs-sub { margin:2px 0 0; font-size:12px; color:var(--mut,#64748b); }
 .rs-grid { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:14px; align-items:start; }
 @media (max-width: 1000px) { .rs-grid { grid-template-columns:1fr; } }
-.rs-card { border:1px solid var(--line,#e2e8f0); border-radius:12px; background:var(--surface,#fff); padding:16px; }
+.rs-card { border:1px solid var(--line,#e2e8f0); border-radius:12px; background:var(--surface,#fff); padding:16px; box-shadow:var(--soya-1); }
 .rs-card--info { background:var(--hov,#f8fafc); }
 .rs-card-t { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--mut,#94a3b8); margin-bottom:8px; }
 .rs-row { display:flex; align-items:center; gap:14px; padding:11px 0; border-bottom:1px solid var(--line,#eef2f7); }

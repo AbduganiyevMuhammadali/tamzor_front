@@ -1,0 +1,72 @@
+/* ═══ CHUQURLIK VA HARAKAT — butun tizim uchun bitta joy ═══
+   Kartalar: --soya-1 (tinch), --soya-2 (ustida turganda / ko'tarilgan), --soya-3 (oyna).
+   Harakatlar qisqa (0,15–0,35 s) va faqat opacity/transform — sekin kompyuterda ham ravon.
+   Foydalanuvchi qurilmasida "harakatni kamaytirish" yoqilgan bo'lsa hammasi o'chadi. */
+:root, [data-theme="light"] {
+  --soya-1: 0 1px 2px rgba(46,16,101,.04), 0 6px 18px -10px rgba(46,16,101,.14);
+  --soya-2: 0 2px 4px rgba(46,16,101,.05), 0 14px 30px -12px rgba(46,16,101,.24);
+  --soya-3: 0 32px 80px -16px rgba(30,8,72,.42), 0 4px 14px rgba(30,8,72,.10);
+  --silliq: cubic-bezier(.22,1,.36,1);
+}
+[data-theme="dark"] {
+  --soya-1: 0 1px 2px rgba(0,0,0,.3), 0 8px 20px -10px rgba(0,0,0,.5);
+  --soya-2: 0 2px 4px rgba(0,0,0,.35), 0 16px 34px -12px rgba(0,0,0,.7);
+  --soya-3: 0 32px 80px -12px rgba(0,0,0,.8), 0 0 0 1px rgba(167,139,250,.12);
+}
+
+/* Sahifa almashganda kontent yumshoq kiradi. :where — ustunligi nol, sahifaning o'z animatsiyasi ustun */
+:where(main.page:not(.page--full)) > * { animation:h-kir .34s var(--silliq) backwards; }
+
+/* Tugmalar bosilganda "sezadi". scale — transform ishlatadigan tugmalarni buzmaydi */
+:where(button, .pl-btn, a.pl-btn) { transition:background-color .15s, border-color .15s, color .15s, box-shadow .15s, opacity .15s, scale .12s; }
+button:not(:disabled):active { scale:.97; }
+:where(button, a):focus-visible { outline:2px solid #8b5cf6; outline-offset:2px; }
+
+/* Jadvallar: qatorlar ketma-ket paydo bo'ladi (birinchi 14 tasi), raqamlar ustunda tekis turadi */
+:where(main.page) :where(tbody) > tr { transition:background-color .14s; }
+:where(main.page) :where(tbody) > tr:nth-child(-n+14) { animation:h-korin .3s backwards; }
+:where(main.page) :where(tbody) > tr:nth-child(2) { animation-delay:.02s; } :where(main.page) :where(tbody) > tr:nth-child(3) { animation-delay:.04s; }
+:where(main.page) :where(tbody) > tr:nth-child(4) { animation-delay:.06s; } :where(main.page) :where(tbody) > tr:nth-child(5) { animation-delay:.08s; }
+:where(main.page) :where(tbody) > tr:nth-child(6) { animation-delay:.1s; } :where(main.page) :where(tbody) > tr:nth-child(7) { animation-delay:.12s; }
+:where(main.page) :where(tbody) > tr:nth-child(n+8):nth-child(-n+14) { animation-delay:.15s; }
+:where(main.page td) { font-variant-numeric:tabular-nums; }
+.pl-tbl th { background:color-mix(in srgb, var(--hov) 55%, var(--surface)); }
+.pl-tbl tbody tr:hover { background:color-mix(in srgb, var(--hov) 60%, transparent); }
+
+/* Ko'rsatkich kartalari */
+.pl-kpi > * { animation:h-kir .36s var(--silliq) backwards; transition:box-shadow .2s, transform .2s var(--silliq), border-color .2s; }
+.pl-kpi > *:nth-child(2) { animation-delay:.04s; } .pl-kpi > *:nth-child(3) { animation-delay:.08s; } .pl-kpi > *:nth-child(4) { animation-delay:.12s; } .pl-kpi > *:nth-child(n+5) { animation-delay:.16s; }
+.pl-kpi > *:hover { box-shadow:var(--soya-2); transform:translateY(-2px); }
+.pl-btn--p { box-shadow:0 8px 18px -10px rgba(109,40,217,.75); }
+.pl-btn--ok { box-shadow:0 8px 18px -10px rgba(4,120,87,.75); }
+.pl-btn.sm { box-shadow:none; }
+
+/* Birinchi yuklanishda ko'rsatkichlar "0" bo'lib ko'rinib aldamasin — skelet turguncha raqam o'rnida yorug' chiziq */
+.pl:has(> .pl-card .sk) .pl-kpi b, .al:has(.sk) .al-k-v { color:transparent !important; border-radius:7px; width:55%; background:linear-gradient(100deg, rgba(109,40,217,.08) 35%, rgba(109,40,217,.17) 50%, rgba(109,40,217,.08) 65%) 0 0 / 300% 100%; animation:h-yorug 1.5s ease-in-out infinite; }
+.al:has(.sk) .al-k-v * { color:transparent !important; }
+
+/* Oynalar: fon xiralashib, oyna pastdan ko'tarilib chiqadi (Transition yozilmagan modallar) */
+.pl-ov, .yh-ov, .xr-ov, .qz-ov, .np-ov, .im-overlay, .rj-modal-ov, .ts-modal-ov, .pr-modal-bg, .dr-ov, .ic-modal { animation:h-korin .18s backwards; }
+:is(.pl-ov, .yh-ov, .xr-ov, .qz-ov, .np-ov, .im-overlay, .rj-modal-ov, .ts-modal-ov, .pr-modal-bg, .dr-ov, .ic-modal) > * { animation:h-oyna .3s cubic-bezier(.21,1.05,.36,1) backwards; }
+.pl-m { box-shadow:var(--soya-3); }
+
+/* Bo'sh ro'yxat: sarlavhali xabar ustida ikonka */
+.pl-bosh { animation:h-kir .3s var(--silliq) backwards; }
+.pl-bosh:has(> b)::before { content:''; display:block; width:52px; height:52px; margin:0 auto 12px; border-radius:16px; background:rgba(139,92,246,.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 13.5 6 5.5h12l2.5 8v5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1zM3.5 13.5h5a3.5 3.5 0 0 0 7 0h5'/%3E%3C/svg%3E") center / 26px no-repeat; }
+
+/* Xato va ogohlantirish xabarlari e'tiborni tortadi, lekin bir marta */
+.pl-err, .ogoh-tasma { animation:h-silkin .4s backwards; }
+.fx-xato { animation:h-kir .2s backwards; }
+
+@keyframes h-kir { from { opacity:0; transform:translateY(8px); } }
+@keyframes h-yorug { from { background-position:100% 0; } to { background-position:0 0; } }
+@keyframes h-korin { from { opacity:0; } }
+@keyframes h-oyna { from { opacity:0; transform:translateY(22px) scale(.96); } }
+@keyframes h-silkin { from { opacity:0; transform:translateX(-7px); } 35% { opacity:1; transform:translateX(5px); } 65% { transform:translateX(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; }
+  :where(main.page) > *, :where(main.page) :where(tbody) > tr, .pl-kpi > *, .pl-ov, .pl-ov > *, .pl-bosh, .pl-err, .ogoh-tasma, .fx-xato { animation:none !important; }
+  button:not(:disabled):active { scale:none; }
+  .pl-kpi > *:hover { transform:none; }
+}

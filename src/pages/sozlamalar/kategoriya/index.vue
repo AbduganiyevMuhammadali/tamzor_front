@@ -393,7 +393,7 @@ onMounted(load)
 .tk-body--panel { grid-template-columns:1fr 340px; }
 @media (max-width: 900px) { .tk-body--panel { grid-template-columns:1fr; } }
 
-.tk-table-wrap { border:1px solid var(--line,#e2e8f0); border-radius:12px; overflow:hidden; background:var(--surface,#fff); }
+.tk-table-wrap { border:1px solid var(--line,#e2e8f0); border-radius:12px; overflow:hidden; background:var(--surface,#fff); box-shadow:var(--soya-1); }
 .tk-table { width:100%; border-collapse:collapse; font-size:13px; }
 .tk-table th { text-align:left; padding:10px 12px; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--mut,#94a3b8); background:var(--hov,#f8fafc); border-bottom:1px solid var(--line,#e2e8f0); }
 .tk-table td { padding:9px 12px; border-bottom:1px solid var(--line,#f1f5f9); color:var(--ink,#0f172a); vertical-align:middle; }
@@ -418,7 +418,7 @@ onMounted(load)
 .tk-act--edit:hover { color:#7c3aed; border-color:#ddd6fe; }
 .tk-act--del:hover { color:#dc2626; border-color:#fecaca; background:rgba(220,38,38,.06); }
 
-.tk-panel { border:1px solid var(--line,#e2e8f0); border-radius:12px; background:var(--surface,#fff); padding:14px; }
+.tk-panel { border:1px solid var(--line,#e2e8f0); border-radius:12px; background:var(--surface,#fff); padding:14px; box-shadow:var(--soya-1); }
 .tk-panel-hd { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
 .tk-panel-sub { margin-left:8px; font-size:12px; color:var(--mut,#64748b); }
 .tk-panel-empty { padding:18px; text-align:center; font-size:12.5px; color:var(--mut,#94a3b8); }

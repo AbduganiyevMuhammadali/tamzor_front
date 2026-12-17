@@ -54,11 +54,11 @@
                 </button>
                 <button class="dm-tab" :class="{ on: tab === 'dostavchi' }" @click="tab = 'dostavchi'">
                   Dostavchi
-                  <span v-if="pickedNomi" class="dm-tab-badge dm-tab-badge--ok">✓</span>
+                  <span v-if="pickedNomi" class="dm-tab-badge dm-tab-badge--ok"><Ikon n="belgi" :o="11"/></span>
                 </button>
               </div>
 
-              <div v-if="loading" class="dm-list-empty"><span class="dm-spin"/> Yuklanmoqda...</div>
+              <Skelet v-if="loading" :qator="4"/>
 
               <!-- ── ZAKAZLAR ── -->
               <div v-else-if="tab === 'zakaz'" class="dm-list">
@@ -128,7 +128,7 @@
                       <div class="dm-dinfo">
                         <span class="dm-dname">
                           {{ d.ism }}
-                          <span v-if="d.id === data?.tavsiya_id" class="dm-tavsiya-badge">★ Tavsiya</span>
+                          <span v-if="d.id === data?.tavsiya_id" class="dm-tavsiya-badge"><Ikon n="yulduz" :o="11"/> Tavsiya</span>
                         </span>
                         <span class="dm-dmeta">{{ d.transport || '—' }}{{ d.mashina_raqam ? ' · ' + d.mashina_raqam : '' }}</span>
                       </div>

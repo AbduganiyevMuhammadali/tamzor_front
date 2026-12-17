@@ -96,7 +96,7 @@ onMounted(load)
 .ck-sub { margin:2px 0 0; font-size:12px; color:var(--mut,#64748b); }
 .ck-grid { display:grid; grid-template-columns:1fr 360px; gap:14px; align-items:start; }
 @media (max-width: 900px) { .ck-grid { grid-template-columns:1fr; } }
-.ck-card { border:1px solid var(--line,#e2e8f0); border-radius:12px; background:var(--surface,#fff); padding:16px; }
+.ck-card { border:1px solid var(--line,#e2e8f0); border-radius:12px; background:var(--surface,#fff); padding:16px; box-shadow:var(--soya-1); }
 .ck-card-t { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--mut,#94a3b8); margin-bottom:10px; }
 .ck-field { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
 .ck-field label { font-size:12px; font-weight:600; color:var(--mut,#475569); }

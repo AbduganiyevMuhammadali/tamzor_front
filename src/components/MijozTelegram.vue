@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
 /* MIJOZ KARTASI — TELEGRAM (backend §34)
      GET    /telegram/mijoz/:id → { boglar: [{ id, telefon, ism, holat: 'faol'|'bloklangan', xato, oxirgi_xabar }], xabarlar: [oxirgi 50] }
      DELETE /telegram/mijoz/:id/:bogId — bog'lanishni o'chirish (faqat Admin)
@@ -34,7 +35,7 @@ async function yukla() {
 watch(() => props.mijozId, yukla, { immediate: true })
 
 async function ochir(b: any) {
-  if (!confirm(`${b.ism || b.telefon || 'Bu'} bog'lanishi o'chirilsinmi?\n\nMijoz qayta ulanishi uchun botni yana /start qilishi kerak bo'ladi.`)) return
+  if (!await tasdiqla(`${b.ism || b.telefon || 'Bu'} bog'lanishi o'chirilsinmi?\n\nMijoz qayta ulanishi uchun botni yana /start qilishi kerak bo'ladi.`)) return
   xato.value = ''
   try { await api.delete(`/telegram/mijoz/${props.mijozId}/${b.id}`); boglar.value = boglar.value.filter(x => x.id !== b.id) }
   catch (e: any) { xato.value = e?.message || "O'chirib bo'lmadi" }
@@ -54,7 +55,7 @@ async function nusxaOl() {
 
     <div v-if="havola" class="mt-hav">
       <span>Mijozga yuboring: <a :href="havola" target="_blank" rel="noopener">{{ havola }}</a><small>Mijoz havolani ochib, "Start" bosadi va o'z telefon raqamini yuboradi — raqam mijoz kartasidagi telefon bilan mos kelsa ulanadi.</small></span>
-      <button type="button" class="mt-btn" @click="nusxaOl">{{ nusxa ? 'Nusxalandi ✓' : 'Havolani nusxalash' }}</button>
+      <button type="button" class="mt-btn" @click="nusxaOl">{{ nusxa ? 'Nusxalandi' : 'Havolani nusxalash' }}</button>
     </div>
     <p v-else-if="soz && !soz.bot?.sozlangan" class="mt-ogoh">Bot sozlanmagan (serverda token yo'q) — mijoz hozircha ulana olmaydi.</p>
 

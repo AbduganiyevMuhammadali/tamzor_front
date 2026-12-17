@@ -100,7 +100,7 @@ watch(agent, agentdaYukla)
         </div>
 
         <p v-if="xato" class="pl-err">{{ xato }}</p>
-        <div v-if="yuklanmoqda" class="pl-bosh">Yuklanmoqda…</div>
+        <Skelet v-if="yuklanmoqda" :qator="4"/>
         <div v-else class="pl-card yb-jadval">
           <table class="pl-tbl">
             <thead><tr><th>Tovar</th><th class="r">Omborda</th><th class="r">Agentda</th><th class="r yb-th-m">Beriladi</th><th class="r">Summa</th></tr></thead>

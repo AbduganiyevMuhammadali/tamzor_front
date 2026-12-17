@@ -92,7 +92,7 @@ function sana(k: 'dan' | 'gacha', v: string) {
 .hs-hd-t p { font-size:13.5px; color:var(--mut); margin:3px 0 0; }
 .hs-hd-r { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 
-.hs-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+.hs-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--soya-1); }
 .hs-seg { display:inline-flex; padding:3px; gap:2px; background:var(--seg-track); border:1px solid var(--seg-brd); border-radius:10px; }
 .hs-seg button { height:30px; padding:0 11px; border:none; border-radius:8px; background:none; color:var(--seg-ink); font:inherit; font-size:12.5px; font-weight:500; cursor:pointer; white-space:nowrap; transition:color .15s; }
 .hs-seg button:hover { color:var(--seg-ink-h); }

@@ -69,7 +69,7 @@
             <div class="pg-card-body">
               <div class="pg-card-name">
                 {{ row.mijoz_nomi || '—' }}
-                <span v-if="row.manba === 'mobil'" class="pg-manba-badge" title="Telefondan tushgan">📱</span>
+                <span v-if="row.manba === 'mobil'" class="pg-manba-badge" title="Telefondan tushgan"><Ikon n="telefon" :o="13"/></span>
               </div>
               <div class="pg-card-meta">
                 <span class="pg-card-num">#{{ row.raqam }}</span>
@@ -575,16 +575,6 @@
       </Transition>
     </Teleport>
 
-    <!-- Toast -->
-    <Teleport to="body">
-      <Transition name="toast">
-        <div v-if="toastShow" class="pg-toast" :class="toastType === 'error' ? 'err' : 'ok'">
-          <svg v-if="toastType !== 'error'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          {{ toastMsg }}
-        </div>
-      </Transition>
-    </Teleport>
 
   </div>
 </template>
@@ -596,7 +586,7 @@ import { useQidiruv } from '@/composables/useQidiruv'
 import { useForma } from '@/validation/useForma'
 import { tozala } from '@/validation/qoidalar'
 import * as sx from '@/validation/sxemalar'
-import { useToast } from '@/composables/useToast'
+import { useToast, xabarBer } from '@/composables/useToast'
 // @ts-ignore
 import { arizaApi, api } from '@/api/api'
 import { miqdorMatn, birlikOl } from '@/utils/birlik'
@@ -654,15 +644,7 @@ const tasdiqModal    = ref(false)
 const tasdiqForm     = reactive({ izoh: '' })
 
 // Toast
-const toastShow = ref(false)
-const toastMsg  = ref('')
-const toastType = ref('success')
-let toastTimer: ReturnType<typeof setTimeout>
-function showToast(msg: string, type = 'success') {
-  clearTimeout(toastTimer)
-  toastMsg.value = msg; toastType.value = type; toastShow.value = true
-  toastTimer = setTimeout(() => { toastShow.value = false }, 2800)
-}
+function showToast(msg: string, type = 'success') { xabarBer(msg, type) }
 
 // Form
 const emptyForm = () => ({
@@ -924,7 +906,7 @@ async function doHolat(holat: string, extra: Record<string,any> = {}) {
     if (holat === 'tasdiqlangan') {
       rows.value = rows.value.filter((r: any) => r.id !== result.id)
       selected.value = null
-      showToast(`✅ Buyurtma tasdiqlandi`)
+      showToast('Buyurtma tasdiqlandi')
     } else {
       const idx = rows.value.findIndex((r: any) => r.id === result.id)
       if (idx !== -1) rows.value[idx] = { ...rows.value[idx], holat: result.holat }
@@ -1068,6 +1050,7 @@ watch(() => route.query.doc, () => openDocFromQuery())
   display:flex; align-items:flex-start; gap:10px;
   background:#fff; border:1.5px solid #e8ecf8; border-radius:14px;
   padding:12px 14px; cursor:pointer; transition:.13s;
+  box-shadow:var(--soya-1);
 }
 .pg-card:hover { border-color:#ddd6fe; box-shadow:0 2px 10px rgba(139,92,246,.07); }
 .pg-card.on    { border-color:#8b5cf6; background:#fbfaff; box-shadow:0 3px 14px rgba(139,92,246,.12); }
@@ -1101,6 +1084,7 @@ watch(() => route.query.doc, () => openDocFromQuery())
 .pg-detail {
   background:#fff; border:1.5px solid #e8ecf8; border-radius:16px;
   display:flex; flex-direction:column; overflow:hidden;
+  box-shadow:var(--soya-1);
 }
 .slide-in-enter-active, .slide-in-leave-active { transition:.2s; }
 .slide-in-enter-from, .slide-in-leave-to { opacity:0; transform:translateX(16px); }
@@ -1659,15 +1643,6 @@ watch(() => route.query.doc, () => openDocFromQuery())
 .td-tasdiq-btn:disabled { opacity:.4; cursor:not-allowed; box-shadow:none; transform:none; }
 
 /* Toast */
-.pg-toast {
-  position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
-  display:flex; align-items:center; gap:8px;
-  padding:11px 20px; border-radius:12px; z-index:1100;
-  font-size:13.5px; font-weight:600; color:#fff;
-  box-shadow:0 8px 32px rgba(0,0,0,.15); pointer-events:none; white-space:nowrap;
-}
-.pg-toast.ok  { background:linear-gradient(135deg,#10b981,#059669); }
-.pg-toast.err { background:linear-gradient(135deg,#ef4444,#dc2626); }
 .toast-enter-active, .toast-leave-active { transition:opacity .22s, transform .22s; }
 .toast-enter-from { opacity:0; transform:translateX(-50%) translateY(14px); }
 .toast-leave-to   { opacity:0; transform:translateX(-50%) translateY(14px); }

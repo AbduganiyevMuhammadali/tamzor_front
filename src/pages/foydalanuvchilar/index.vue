@@ -1,4 +1,5 @@
 <script setup>
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, computed, reactive, watch, onMounted } from 'vue'
 import { api } from '@/api/api.js'
 import NumberInput from '@/components/NumberInput.vue'
@@ -254,7 +255,7 @@ async function saveUser() {
 }
 
 async function deleteUser(id) {
-  if (!confirm("Foydalanuvchini o'chirishni tasdiqlaysizmi?")) return
+  if (!await tasdiqla("Foydalanuvchini o'chirishni tasdiqlaysizmi?")) return
   try {
     await api.delete(`/users/id/${id}`)
     users.value = users.value.filter(u => u.id !== id)
@@ -455,10 +456,7 @@ function getInitials(name) {
     <template v-if="activeTab==='users'">
 
       <!-- Loading / Error -->
-      <div v-if="loading" class="api-loading">
-        <span class="spin"/>
-        Yuklanmoqda...
-      </div>
+      <Skelet v-if="loading"/>
       <div v-if="apiError" class="api-err">
         <svg viewBox="0 0 20 20" fill="currentColor" v-html="SVG.ban"/>
         {{ apiError }}
@@ -926,7 +924,7 @@ function getInitials(name) {
 
 /* Stats */
 .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
-.stat-card { display:flex; align-items:center; gap:14px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:16px 20px; }
+.stat-card { display:flex; align-items:center; gap:14px; background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:16px 20px; box-shadow:var(--soya-1); }
 .sic { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .sic svg { width:20px; height:20px; }
 .sv { font-size:22px; font-weight:700; color:var(--title); line-height:1; }
@@ -957,7 +955,7 @@ function getInitials(name) {
 
 /* User cards */
 .user-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
-.ucard { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; transition:.15s; }
+.ucard { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:10px; transition:.15s; box-shadow:var(--soya-1); }
 .ucard:hover { box-shadow:0 4px 18px rgba(0,0,0,.07); transform:translateY(-1px); }
 
 .ucard-hd { display:flex; align-items:center; gap:10px; }
@@ -1004,7 +1002,7 @@ function getInitials(name) {
 
 /* Role cards */
 .roles-list { display:flex; flex-direction:column; gap:10px; }
-.rcard { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; overflow:hidden; position:relative; }
+.rcard { background:var(--card-bg); border:1px solid var(--card-border); border-radius:14px; overflow:hidden; position:relative; box-shadow:var(--soya-1); }
 .rcard-strip { position:absolute; left:0; top:0; bottom:0; width:3px; }
 .rcard-hd { display:flex; align-items:center; gap:12px; padding:14px 16px 14px 20px; border-bottom:1px solid var(--card-border); }
 .rcard-av { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }

@@ -113,7 +113,7 @@ defineExpose({ yukla })
         <tfoot v-if="rows.length"><tr><td colspan="3">Jami: {{ jami.soni }} ta</td><td class="r m">{{ fmt(jami.summa) }}</td><td colspan="5"></td></tr></tfoot>
       </table>
       <div v-if="!rows.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ f.holat === 'kutilmoqda' ? "Tasdiq kutayotgan xarajat yo'q" : "Bu filtr bo'yicha so'rov yo'q" }}</b>Limitdan katta xarajat kiritilganda shu yerda chiqadi.</div>
-      <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !rows.length"/>
     </div>
     <div v-if="sahifalar > 1" class="pl-sah">
       <button class="pl-btn sm" :disabled="f.page <= 1" @click="f.page--; yukla()">‹ Oldingi</button><span>{{ f.page }} / {{ sahifalar }}</span><button class="pl-btn sm" :disabled="f.page >= sahifalar" @click="f.page++; yukla()">Keyingi ›</button>

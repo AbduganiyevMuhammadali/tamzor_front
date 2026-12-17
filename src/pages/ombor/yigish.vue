@@ -92,18 +92,6 @@
       </div>
     </div>
 
-    <!-- TOAST -->
-    <Teleport to="body">
-      <Transition name="yg-toast-slide">
-        <div v-if="toast.show" class="yg-toast" :class="`yg-toast--${toast.type}`">
-          <div class="yg-toast-ic">
-            <svg v-if="toast.type === 'success'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </div>
-          <span>{{ toast.msg }}</span>
-        </div>
-      </Transition>
-    </Teleport>
 
     <!-- ═══ DOSTAVCHI TAYINLASH MODAL ═══ -->
     <DostavchiTayinlashModal
@@ -117,6 +105,7 @@
 </template>
 
 <script setup>
+import { xabarBer } from '@/composables/useToast'
 import { ref, computed, reactive, onMounted } from 'vue'
 // @ts-ignore
 import { arizaApi } from '@/api/api'
@@ -133,13 +122,7 @@ const search   = ref('')
 const tab      = ref('tasdiqlangan')
 const changing = ref(null)
 
-const toast = reactive({ show: false, msg: '', type: 'success' })
-let toastTimer
-function showToast(msg, type = 'success') {
-  clearTimeout(toastTimer)
-  Object.assign(toast, { show: true, msg, type })
-  toastTimer = setTimeout(() => { toast.show = false }, 2600)
-}
+function showToast(msg, type = 'success') { xabarBer(msg, type) }
 
 const filtered = computed(() => rows.value.filter(r => r.holat === tab.value))
 
@@ -221,7 +204,7 @@ onMounted(load)
 
 .yg-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px; padding-bottom:16px; }
 
-.yg-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; transition:.13s; }
+.yg-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; transition:.13s; box-shadow:var(--soya-1); }
 .yg-card:hover { box-shadow:0 4px 16px rgba(139,92,246,.08); }
 
 .yg-card-hd { display:flex; align-items:center; gap:11px; }
@@ -258,13 +241,6 @@ onMounted(load)
 .yg-spin--sm { width:13px; height:13px; }
 @keyframes yg-rot { to { transform:rotate(360deg) } }
 
-.yg-toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:12px 20px; border-radius:12px; z-index:1100; font-size:13.5px; font-weight:600; color:#fff; box-shadow:0 8px 32px rgba(0,0,0,.15); }
-.yg-toast--success { background:linear-gradient(135deg,#10b981,#059669); }
-.yg-toast--error { background:linear-gradient(135deg,#ef4444,#dc2626); }
-.yg-toast-ic { width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.yg-toast-slide-enter-active, .yg-toast-slide-leave-active { transition:opacity .22s, transform .22s; }
-.yg-toast-slide-enter-from { opacity:0; transform:translateX(-50%) translateY(14px); }
-.yg-toast-slide-leave-to { opacity:0; transform:translateX(-50%) translateY(14px); }
 
 @media(max-width:600px) { .yg-grid { grid-template-columns:1fr; } }
 

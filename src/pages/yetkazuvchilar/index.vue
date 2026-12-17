@@ -1,4 +1,6 @@
 <script setup>
+import { xabarBer } from '@/composables/useToast'
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, reactive, computed, onMounted, toRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { api } from '../../api/api.js'
@@ -98,11 +100,11 @@ async function saveForm() {
 }
 
 async function deleteRow(y) {
-  if (!confirm(`"${y.ism}" ni o'chirasizmi?`)) return
+  if (!await tasdiqla(`"${y.ism}" ni o'chirasizmi?`)) return
   try {
     await api.delete(`/yetkazuvchilar/${y.id}`)
     loadData()
-  } catch (e) { alert(e.message) }
+  } catch (e) { xabarBer(e.message, 'xato') }
 }
 
 const pages = computed(() => Math.ceil(total.value / limit) || 1)
@@ -211,9 +213,7 @@ function balansInfo(b) {
 
       <div class="yl-tbl-wrap">
         <div v-if="yuklashXato" class="yl-loading">{{ yuklashXato }}</div>
-        <div v-else-if="loading && !rows.length" class="yl-loading">
-          <span class="yl-spin"/> Yuklanmoqda...
-        </div>
+        <Skelet v-else-if="loading && !rows.length"/>
         <table v-else class="yl-tbl">
           <thead>
             <tr>
@@ -370,7 +370,7 @@ function balansInfo(b) {
 .yl-btn--ghost { border:1.5px solid var(--card-border,#e5e7eb); background:transparent; color:var(--muted,#9ca3af); }
 .yl-btn--ghost:hover { background:var(--mini-bg,#f8fafc); }
 
-.yl-card { background:var(--card-bg,#fff); border:1.5px solid var(--card-border,#e5e7eb); border-radius:16px; overflow:hidden; }
+.yl-card { background:var(--card-bg,#fff); border:1.5px solid var(--card-border,#e5e7eb); border-radius:16px; overflow:hidden; box-shadow:var(--soya-1); }
 .yl-card-head { display:flex; align-items:center; gap:8px; padding:14px 18px 12px; font-size:11px; font-weight:700; color:var(--muted,#9ca3af); text-transform:uppercase; letter-spacing:.05em; border-bottom:1.5px solid var(--card-border,#e5e7eb); }
 .yl-card-head svg { width:14px; height:14px; }
 .yl-chip { margin-left:auto; padding:2px 9px; border-radius:99px; background:rgba(139,92,246,.08); border:1px solid rgba(139,92,246,.15); color:#8b5cf6; font-size:11px; font-weight:700; }

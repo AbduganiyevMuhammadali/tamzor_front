@@ -100,7 +100,7 @@ defineExpose({ yukla })
         <tfoot v-if="rows.length"><tr><td colspan="3">Jami: {{ jami.soni }} ta</td><td class="r m">{{ fmt(jami.summa) }}</td><td colspan="4"></td></tr></tfoot>
       </table>
       <div v-if="!rows.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ f.holat === 'kutilmoqda' ? "Tasdiq kutayotgan agent xarajati yo'q" : "Bu filtr bo'yicha xarajat yo'q" }}</b>Agent mobil ilovada o'z naqdidan xarajat kiritganda shu yerda chiqadi.</div>
-      <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !rows.length"/>
     </div>
     <div v-if="pages > 1" class="pl-sah">
       <button class="pl-btn sm" :disabled="f.page <= 1" @click="f.page--; yukla()">‹ Oldingi</button><span>{{ f.page }} / {{ pages }}</span><button class="pl-btn sm" :disabled="f.page >= pages" @click="f.page++; yukla()">Keyingi ›</button>

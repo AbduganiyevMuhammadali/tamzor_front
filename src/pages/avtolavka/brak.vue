@@ -132,7 +132,7 @@ async function qabulQil() {
           </tbody>
         </table>
         <div v-if="!agentlar.length && !yuklanmoqda && !xato" class="pl-bosh"><b>Agentlarda brak yo'q</b>Agent mijozdan yaroqsiz tovar qaytarib olganda shu yerda ko'rinadi.</div>
-        <div v-if="yuklanmoqda && !agentlar.length" class="pl-bosh">Yuklanmoqda…</div>
+        <Skelet v-if="yuklanmoqda && !agentlar.length"/>
       </div>
 
       <!-- Tanlangan agent braki -->
@@ -157,7 +157,7 @@ async function qabulQil() {
             </tbody>
             <tfoot><tr><td>Jami</td><td class="r">{{ fmtDona(jamiBrak) }}</td><td/><td class="r m">{{ fmt(jamiSumma) }}</td><td class="r m">{{ fmtDona(jamiQabul) }}</td></tr></tfoot>
           </table>
-          <div v-else-if="tYuklanmoqda" class="pl-bosh">Yuklanmoqda…</div>
+          <Skelet v-else-if="tYuklanmoqda"/>
           <div v-else-if="!tXato" class="pl-bosh"><b>Bu agentda brak yo'q</b>Hammasi qabul qilingan.</div>
 
           <div v-if="qatorlar.length" class="bq-ft">

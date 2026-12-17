@@ -43,7 +43,7 @@
     <!-- ═══ ASOSIY ═══ -->
     <div class="ao-body">
       <aside class="ao-side">
-        <div v-if="yuklanmoqda && !d" class="ao-load"><span class="ao-spin2"/> Yuklanmoqda...</div>
+        <Skelet v-if="yuklanmoqda && !d"/>
         <div v-else-if="!korinadigan.length" class="ao-empty-sm">Bu holatda agent yo'q</div>
 
         <button v-for="a in korinadigan" :key="a.id" class="ao-row"

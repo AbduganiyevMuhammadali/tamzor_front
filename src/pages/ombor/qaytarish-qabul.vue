@@ -26,7 +26,7 @@
 
     <!-- ═══ QABUL KUTILMOQDA ═══ -->
     <template v-if="tab === 'kutish'">
-      <div v-if="yuklanmoqda && !royxat.length" class="qq-load"><span class="qq-spin2"/> Yuklanmoqda...</div>
+      <Skelet v-if="yuklanmoqda && !royxat.length"/>
 
       <div v-else-if="!royxat.length" class="qq-empty">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M22 11.1V12a10 10 0 11-5.9-9.1"/><polyline points="22 4 12 14 9 11"/></svg>
@@ -77,7 +77,7 @@
                   </td>
                   <td class="r">
                     <span v-if="farq(q) > 0" class="qq-farq">−{{ miqdorMatn(farq(q), q) }}</span>
-                    <span v-else class="qq-ok">✓</span>
+                    <span v-else class="qq-ok"><Ikon n="belgi" :o="14"/></span>
                   </td>
                 </tr>
               </tbody>
@@ -88,7 +88,7 @@
                   <td class="r"><b>{{ fmtDona(jamiQabul(a)) }}</b></td>
                   <td class="r">
                     <span v-if="jamiFarq(a) > 0" class="qq-farq">−{{ fmtDona(jamiFarq(a)) }}</span>
-                    <span v-else class="qq-ok">✓</span>
+                    <span v-else class="qq-ok"><Ikon n="belgi" :o="14"/></span>
                   </td>
                 </tr>
               </tfoot>
@@ -168,14 +168,11 @@
       </template>
     </template>
 
-    <!-- Xabar -->
-    <Transition name="qq-fade">
-      <div v-if="xabar" class="qq-toast" :class="xabar.tur">{{ xabar.matn }}</div>
-    </Transition>
   </div>
 </template>
 
 <script setup lang="ts">
+import { xabarBer } from '@/composables/useToast'
 import { ref, reactive, onMounted } from 'vue'
 // @ts-ignore
 import { api } from '@/api/api'
@@ -208,7 +205,6 @@ const yuklanmoqda = ref(false)
 const saqlanmoqda = ref<number | null>(null)
 const kirit = reactive<Record<number, number>>({})
 const izoh  = reactive<Record<number, string>>({})
-const xabar = ref<{ matn: string; tur: string } | null>(null)
 
 function fmtDona(v: number) {
   const n = Number(v || 0)
@@ -235,10 +231,7 @@ const jamiAytdi = (a: Ariza) => a.qatorlar.reduce((s, q) => s + Number(q.jami_do
 const jamiQabul = (a: Ariza) => a.qatorlar.reduce((s, q) => s + qabulQiymat(q), 0)
 const jamiFarq  = (a: Ariza) => Math.max(0, jamiAytdi(a) - jamiQabul(a))
 
-function korsat(matn: string, tur = 'ok') {
-  xabar.value = { matn, tur }
-  setTimeout(() => { xabar.value = null }, 3500)
-}
+function korsat(matn: string, tur = 'ok') { xabarBer(matn, tur) }
 
 async function yukla() {
   yuklanmoqda.value = true
@@ -401,13 +394,6 @@ onMounted(yukla)
                 border-color:rgba(255,255,255,.35); border-top-color:#fff; }
 
 /* XABAR */
-.qq-toast { position:fixed; right:22px; bottom:22px; z-index:900;
-            padding:12px 18px; border-radius:11px; font-size:13px; font-weight:600;
-            box-shadow:0 12px 30px rgba(15,23,42,.18); background:var(--surface);
-            border:1px solid var(--border); color:var(--ink); max-width:340px; }
-.qq-toast.ok    { border-color:color-mix(in oklab,var(--good) 40%,var(--border)); color:var(--good); }
-.qq-toast.ogoh  { border-color:color-mix(in oklab,var(--warning) 40%,var(--border)); color:var(--warning); }
-.qq-toast.xato  { border-color:color-mix(in oklab,var(--critical) 40%,var(--border)); color:var(--critical); }
 .qq-fade-enter-active, .qq-fade-leave-active { transition:opacity .25s, transform .25s; }
 .qq-fade-enter-from, .qq-fade-leave-to { opacity:0; transform:translateY(10px); }
 

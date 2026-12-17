@@ -24,9 +24,7 @@
     </div>
 
     <!-- ── Loading ─────────────────────────────────────────────────────── -->
-    <div class="od-loading" v-if="loading">
-      <div class="od-spinner"/>
-    </div>
+    <Skelet v-if="loading" :qator="8"/>
 
     <template v-else>
 
@@ -392,7 +390,7 @@ const navCards = [
 .od-right-col { display: flex; flex-direction: column; gap: 16px; }
 
 /* Box */
-.od-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; }
+.od-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow:var(--soya-1); }
 .od-box-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .od-box-head-left { display: flex; align-items: center; gap: 8px; }
 .od-box-title { font-size: 14px; font-weight: 700; color: #1e293b; }

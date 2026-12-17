@@ -52,7 +52,7 @@ const jami = computed(() => ({ dona: korinadi.value.reduce((s, d) => s + d.dona,
 <template>
   <div class="dom">
     <p v-if="xato" class="dom-xato">{{ xato }}</p>
-    <div v-else-if="yuklanmoqda && !rows.length" class="dom-bosh">Yuklanmoqda…</div>
+    <Skelet v-else-if="yuklanmoqda && !rows.length" :qator="4"/>
     <div v-else-if="!korinadi.length" class="dom-bosh">{{ qidiruv ? 'Qidiruv bo\'yicha topilmadi' : "Diller omborlari yo'q" }}</div>
     <template v-else>
       <p class="dom-jami">{{ korinadi.length }} ta diller · <b>{{ fmtDona(jami.dona) }}</b> dona · <b>{{ fmt(jami.summa) }}</b> so'm <span>(diller olgan narxida, kompaniya omboriga kirmaydi)</span></p>

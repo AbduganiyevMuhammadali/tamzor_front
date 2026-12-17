@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
 /* YUK DALOLATNOMASI IMZOSI (backend §32) — GET/PATCH /sozlama/yuk-imzo { yuk_imzo_majburiy }.
    Yoqilsa: omborchi yuk bergach agent ilovada dalolatnomani imzolamaguncha sota olmaydi. O'zgartirish — faqat Admin. */
 import { ref, computed, onMounted } from 'vue'
@@ -24,7 +25,7 @@ onMounted(async () => {
 async function almashtir() {
   if (band.value || !admin) return
   const yangi = !yoqilgan.value
-  if (yangi && !confirm("Imzo majburiy qilinsinmi?\n\nYoqishdan oldin agentlarda yangi ilova o'rnatilganiga ishonch hosil qiling — imzolamagan agent sota olmaydi.")) return
+  if (yangi && !await tasdiqla({ sarlavha: 'Imzo majburiy qilinsinmi?', matn: "Yoqishdan oldin agentlarda yangi ilova o'rnatilganiga ishonch hosil qiling — imzolamagan agent sota olmaydi.", ha: 'Yoqish', tur: 'ogoh' })) return
   band.value = true; xato.value = ''; xabar.value = ''
   try {
     const d = await api.patch('/sozlama/yuk-imzo', { yuk_imzo_majburiy: yangi })
@@ -63,7 +64,7 @@ async function almashtir() {
 .yi { max-width:720px; color:var(--title, var(--ink, #111827)); }
 .yi h2 { margin:0 0 4px; font-size:19px; }
 .yi-sub { margin:0 0 18px; color:var(--muted, #6b7280); font-size:13.5px; }
-.yi-karta { display:flex; align-items:center; gap:14px; padding:16px 18px; border:1px solid var(--card-border, #e5e7eb); border-radius:14px; background:var(--card-bg, #fff); cursor:pointer; }
+.yi-karta { display:flex; align-items:center; gap:14px; padding:16px 18px; border:1px solid var(--card-border, #e5e7eb); border-radius:14px; background:var(--card-bg, #fff); cursor:pointer; box-shadow:var(--soya-1); }
 .yi-karta.on { border-color:#c4b5fd; box-shadow:0 0 0 3px rgba(124,58,237,.08); }
 .yi-karta.yopiq { cursor:default; opacity:.8; }
 .yi-karta input { position:absolute; opacity:0; pointer-events:none; }

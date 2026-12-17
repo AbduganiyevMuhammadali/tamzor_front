@@ -69,9 +69,7 @@ onMounted(load)
       </div>
     </div>
 
-    <div v-if="loading" class="kr-loading">
-      <span class="kr-spin"/> Yuklanmoqda...
-    </div>
+    <Skelet v-if="loading"/>
 
     <template v-else>
       <div class="kr-card">
@@ -124,7 +122,7 @@ onMounted(load)
 .kr-spin--sm { width:14px; height:14px; border-width:1.5px; }
 @keyframes kr-rot { to { transform:rotate(360deg); } }
 
-.kr-card { background:var(--card-bg,#fff); border:1.5px solid var(--card-border,#e5e7eb); border-radius:16px; overflow:hidden; }
+.kr-card { background:var(--card-bg,#fff); border:1.5px solid var(--card-border,#e5e7eb); border-radius:16px; overflow:hidden; box-shadow:var(--soya-1); }
 
 .kr-current { padding:22px 24px; background:linear-gradient(135deg, rgba(245,158,11,.06), transparent); border-bottom:1.5px solid var(--card-border,#e5e7eb); display:flex; flex-direction:column; gap:6px; }
 .kr-current-lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted,#9ca3af); }

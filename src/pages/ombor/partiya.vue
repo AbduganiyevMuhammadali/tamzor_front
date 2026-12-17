@@ -148,10 +148,7 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
 
       <div class="pt-tbl-wrap">
         <div v-if="yuklashXato" class="pt-loading">{{ yuklashXato }}</div>
-        <div v-else-if="loading && !rows.length" class="pt-loading">
-          <span class="pt-spin"/>
-          Yuklanmoqda...
-        </div>
+        <Skelet v-else-if="loading && !rows.length"/>
         <table v-else class="pt-tbl">
           <thead>
             <tr>
@@ -264,7 +261,7 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
 .pt-kpi-lbl { font-size:11px; font-weight:600; color:var(--muted,#9ca3af); margin-top:2px; }
 
 /* Card */
-.pt-card { background:var(--card-bg,#fff); border:1.5px solid var(--card-border,#e5e7eb); border-radius:16px; overflow:hidden; }
+.pt-card { background:var(--card-bg,#fff); border:1.5px solid var(--card-border,#e5e7eb); border-radius:16px; overflow:hidden; box-shadow:var(--soya-1); }
 .pt-card-head { display:flex; align-items:center; gap:8px; padding:14px 18px 12px; font-size:11px; font-weight:700; color:var(--muted,#9ca3af); text-transform:uppercase; letter-spacing:.05em; border-bottom:1.5px solid var(--card-border,#e5e7eb); }
 .pt-card-head svg { width:14px; height:14px; }
 .pt-count-chip { margin-left:auto; padding:2px 9px; border-radius:99px; background:rgba(139,92,246,.08); border:1px solid rgba(139,92,246,.15); color:#8b5cf6; font-size:11px; font-weight:700; }

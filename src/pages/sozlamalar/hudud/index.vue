@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, computed, reactive, onMounted } from 'vue'
 import { api } from '@/api/api'
 import { useToast } from '@/composables/useToast'
@@ -60,7 +61,7 @@ async function save() {
 }
 
 async function remove(row: Hudud) {
-  if (!confirm(`"${row.nomi}" hududni o'chirishni tasdiqlaysizmi?`)) return
+  if (!await tasdiqla(`"${row.nomi}" hududni o'chirishni tasdiqlaysizmi?`)) return
   try {
     await api.delete(`/mijozlar/territoriya/${row.id}`)
     toast.success("O'chirildi", `"${row.nomi}" o'chirildi`)
@@ -262,7 +263,7 @@ onMounted(load)
 
 /* Grid + Cards */
 .hz-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
-.hz-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; overflow:hidden; transition:.18s; }
+.hz-card { background:#fff; border:1.5px solid #e8ecf8; border-radius:16px; overflow:hidden; transition:.18s; box-shadow:var(--soya-1); }
 .hz-card:hover { border-color:#a7f3d0; box-shadow:0 6px 22px rgba(16,185,129,.1); transform:translateY(-2px); }
 
 .hz-card-top { display:flex; align-items:flex-start; gap:12px; padding:16px 16px 12px; }

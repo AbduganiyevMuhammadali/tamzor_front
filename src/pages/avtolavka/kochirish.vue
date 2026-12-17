@@ -214,7 +214,7 @@ onMounted(async () => {
         <tfoot v-if="rows.length"><tr><td colspan="5">Jami: {{ jami.soni }} ta hujjat <span class="pl-mut" style="font-weight:400">(dona va summa — faqat faol hujjatlar)</span></td><td class="r m">{{ miq(jami.jami_dona) }}</td><td class="r m">{{ fmt(jami.jami_summa) }}</td><td colspan="3"></td></tr></tfoot>
       </table>
       <div v-if="!rows.length && !yuklanmoqda && !xato" class="pl-bosh"><b>Bu davrda ko'chirish yo'q</b>{{ yozadi ? '"Yangi ko\'chirish" tugmasi bilan bir agentdagi tovarni boshqasiga o\'tkazing.' : '' }}</div>
-      <div v-if="yuklanmoqda && !rows.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !rows.length"/>
     </div>
     <div v-if="sahifalar > 1" class="pl-sah">
       <button class="pl-btn sm" :disabled="f.page <= 1" @click="f.page--; yukla()">‹ Oldingi</button><span>{{ f.page }} / {{ sahifalar }}</span><button class="pl-btn sm" :disabled="f.page >= sahifalar" @click="f.page++; yukla()">Keyingi ›</button>
@@ -233,7 +233,7 @@ onMounted(async () => {
             <template v-if="t.d.izoh"><dt>Izoh</dt><dd>{{ t.d.izoh }}</dd></template>
             <template v-if="t.d.sabab"><dt>Sabab</dt><dd>{{ t.d.sabab }}</dd></template>
           </dl>
-          <div v-if="t.yuklanmoqda && !t.d.qatorlar" class="pl-bosh">Yuklanmoqda…</div>
+          <Skelet v-if="t.yuklanmoqda && !t.d.qatorlar"/>
           <div v-else-if="t.d.qatorlar" class="pl-card">
             <table class="pl-tbl" :class="{ 'ko-bekor': t.d.holat === 'bekor' }">
               <thead><tr><th>Tovar</th><th class="r">Dona</th><th class="r">Tannarx</th><th class="r">Summa</th></tr></thead>

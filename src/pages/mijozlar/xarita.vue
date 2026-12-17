@@ -160,6 +160,7 @@
 </template>
 
 <script setup>
+import { ikonSvg } from '@/utils/ikonlar'
 import AgentOptlar from '@/components/AgentOptlar.vue'
 import { ref, reactive, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 // @ts-ignore
@@ -302,7 +303,7 @@ async function chiz() {
           ${m.sinf ? 'Sinf: ' + m.sinf + '<br>' : ''}
           ${m.telefon ? m.telefon + '<br>' : ''}
           <span style="color:${rang};font-weight:700">
-            ${m.qamralgan ? '✓ Qamralgan' : '✗ Qamralmagan'}</span>
+            ${m.qamralgan ? ikonSvg('belgi', 12) + ' Qamralgan' : ikonSvg('yop', 12) + ' Qamralmagan'}</span>
           ${m.rasm ? '<div class="xm-dokon" style="width:170px;height:110px;margin-top:6px;border-radius:8px;overflow:hidden;background:#f5f3ff"></div>' : ''}
         </div>`)
     if (m.rasm) mk.on('popupopen', (e) => dokonRasmi(e.popup.getElement()?.querySelector('.xm-dokon'), m))

@@ -1,4 +1,5 @@
 <script setup>
+import { tasdiqla } from '@/composables/useTasdiq'
 import AgentOptlar from '@/components/AgentOptlar.vue'
 /* BUYUMLAR — sotilmaydigan jihozlar hisobi: muzlatgich, vitrina, stend, banner… (backend §23).
    Faqat soni yuritiladi (narx, seriya raqami yo'q). Uch joyda turadi: kompaniyada, agentda, mijozda (do'konda).
@@ -103,11 +104,11 @@ async function faolBos(b) {
   try { await buyumApi.tahrir(b.id, { faol: !b.faol }); await katalogYukla() } catch (e) { toast.error("O'zgartirilmadi", xatoMatn(e)) }
 }
 async function ochir(b) {
-  if (!confirm(`"${b.nomi}" o'chirilsinmi?`)) return
+  if (!await tasdiqla(`"${b.nomi}" o'chirilsinmi?`)) return
   try { await buyumApi.ochir(b.id); toast.success("Buyum o'chirildi", b.nomi); await katalogYukla() }
   catch (e) {
     // Harakati bor buyum o'chirilmaydi — faolsizlantirish taklif qilinadi
-    if (e?.status === 400 && b.faol && confirm(`${e.message}\n\n"${b.nomi}" faolsiz qilinsinmi? U yangi harakatlarda tanlanmaydi (faqat kompaniyaga qaytarish mumkin), tarixi saqlanadi.`)) return faolBos(b)
+    if (e?.status === 400 && b.faol && await tasdiqla(`${e.message}\n\n"${b.nomi}" faolsiz qilinsinmi? U yangi harakatlarda tanlanmaydi (faqat kompaniyaga qaytarish mumkin), tarixi saqlanadi.`)) return faolBos(b)
     toast.error("O'chirilmadi", xatoMatn(e))
   }
 }
@@ -248,7 +249,7 @@ onMounted(() => {
         <tfoot v-if="katalog.length"><tr><td colspan="2">Jami: {{ katalog.length }} xil</td><td class="r m">{{ jamiK.k }}</td><td class="r m">{{ jamiK.a }}</td><td class="r m">{{ jamiK.m }}</td><td class="r m">{{ jamiK.j }}</td><td colspan="2"></td></tr></tfoot>
       </table>
       <div v-if="!katalog.length && !yuklanmoqda && !xato" class="pl-bosh"><b>Hali buyum yo'q</b>Avval buyum qo'shing (masalan, "Muzlatgich"), keyin "Harakat qilish" → Kirim bilan sonini kiriting.</div>
-      <div v-if="yuklanmoqda && !katalog.length" class="pl-bosh">Yuklanmoqda…</div>
+      <Skelet v-if="yuklanmoqda && !katalog.length"/>
     </div>
 
     <!-- ══ 2. Tarix ══ -->
@@ -278,7 +279,7 @@ onMounted(() => {
           </tbody>
         </table>
         <div v-if="!harakatlar.length && !yuklanmoqda && !xato" class="pl-bosh"><b>Bu davrda harakat yo'q</b></div>
-        <div v-if="yuklanmoqda && !harakatlar.length" class="pl-bosh">Yuklanmoqda…</div>
+        <Skelet v-if="yuklanmoqda && !harakatlar.length"/>
       </div>
       <div v-if="harakatJami > LIMIT" class="pl-sah">
         <button class="pl-btn sm" :disabled="hf.page <= 1" @click="hf.page--; yukla()">‹ Oldingi</button><span>{{ hf.page }} / {{ Math.ceil(harakatJami / LIMIT) }}</span><button class="pl-btn sm" :disabled="hf.page * LIMIT >= harakatJami" @click="hf.page++; yukla()">Keyingi ›</button>
@@ -380,7 +381,7 @@ onMounted(() => {
             </label>
           </div>
           <div v-if="!kerakDan || hm.dan" class="pl-f"><span>Buyumlar <i>*</i></span>
-            <div v-if="hm.yuklanmoqda" class="pl-mut" style="font-size:12.5px">Yuklanmoqda…</div>
+            <Skelet v-if="hm.yuklanmoqda"/>
             <div v-else-if="!manba.length && !hm.qatorlar.length" class="pl-bosh" style="padding:16px"><b>{{ hm.tur === 'kirim' ? "Faol buyum yo'q — avval buyum qo'shing" : hm.tur === 'agentga' ? "Kompaniyada buyum yo'q — avval kirim qiling" : "Bu agentda buyum yo'q" }}</b></div>
             <div v-if="hm.qatorlar.length" class="pl-card">
               <table class="pl-tbl">

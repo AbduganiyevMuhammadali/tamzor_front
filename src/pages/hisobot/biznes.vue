@@ -210,7 +210,7 @@ const korsatkichQiymat = (k: any) => k.qiymat === null || k.qiymat === undefined
 </template>
 
 <style scoped>
-.bz-xulosa { display:flex; align-items:center; gap:22px; padding:18px 22px; border-radius:14px; background:var(--surface); border:1px solid var(--line); flex-wrap:wrap; }
+.bz-xulosa { display:flex; align-items:center; gap:22px; padding:18px 22px; border-radius:14px; background:var(--surface); border:1px solid var(--line); flex-wrap:wrap; box-shadow:var(--soya-1); }
 .bz-xulosa--yaxshi { border-color:color-mix(in srgb, #059669 35%, var(--line)); background:linear-gradient(110deg, color-mix(in srgb, #059669 7%, var(--surface)), var(--surface) 60%); }
 .bz-xulosa--orta { border-color:color-mix(in srgb, #d97706 35%, var(--line)); background:linear-gradient(110deg, color-mix(in srgb, #d97706 8%, var(--surface)), var(--surface) 60%); }
 .bz-xulosa--xavf { border-color:color-mix(in srgb, #dc2626 35%, var(--line)); background:linear-gradient(110deg, color-mix(in srgb, #dc2626 7%, var(--surface)), var(--surface) 60%); }

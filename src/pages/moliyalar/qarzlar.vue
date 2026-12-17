@@ -48,7 +48,7 @@
         <div class="qz-tabs">
           <button v-for="t in TABLAR" :key="t.k" :class="{ on: holat === t.k }" @click="holatTanla(t.k)">{{ t.t }}</button>
         </div>
-        <div v-if="yuklanmoqda && !rows.length" class="qz-empty">Yuklanmoqda…</div>
+        <Skelet v-if="yuklanmoqda && !rows.length"/>
         <div v-else-if="!royxat.length" class="qz-empty">
           <template v-if="!jami.shaxslar">Hali hech kim yo'q.<br/><button class="qz-link" @click="shaxsOch()">Birinchi shaxsni qo'shing</button></template>
           <template v-else>Bu filtrda shaxs yo'q</template>
@@ -209,6 +209,8 @@
 </template>
 
 <script setup>
+import { xabarBer } from '@/composables/useToast'
+import { tasdiqla } from '@/composables/useTasdiq'
 import { ref, reactive, computed, onMounted, nextTick, watch } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -322,9 +324,9 @@ async function amalSaqla() {
   finally { band.value = false }
 }
 async function harakatOchir(h) {
-  if (!confirm(`"${h.nom}" — ${fmt(h.summa)} so'm yozuvini o'chirasizmi?${h.kassa ? '\nKassadagi yozuvi ham o\'chadi.' : ''}`)) return
+  if (!await tasdiqla(`"${h.nom}" — ${fmt(h.summa)} so'm yozuvini o'chirasizmi?${h.kassa ? '\nKassadagi yozuvi ham o\'chadi.' : ''}`)) return
   try { await api.delete(`/uchinchi-shaxslar/harakat/${h.id}`); await Promise.all([yukla(), tafsilot()]) }
-  catch (e) { alert(e.message || "O'chirilmadi") }
+  catch (e) { xabarBer(e.message || "O'chirilmadi", 'xato') }
 }
 
 function shaxsOch(s = null) {
@@ -354,7 +356,7 @@ async function shaxsSaqla() {
   finally { band.value = false }
 }
 async function shaxsOchir() {
-  if (!confirm(`${sh.ism} o'chirilsinmi?`)) return
+  if (!await tasdiqla(`${sh.ism} o'chirilsinmi?`)) return
   try {
     await api.delete(`/uchinchi-shaxslar/${sh.id}`)
     sh.ochiq = false; tanlangan.value = null; d.value = null
@@ -384,7 +386,7 @@ onMounted(async () => { await yukla(); if (tanlangan.value) tafsilot() })
 .qz-btn--del { color:#dc2626; border-color:rgba(239,68,68,.35); }
 
 .qz-kpi { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; }
-.qz-k { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:15px; border:1.5px solid var(--line); background:var(--surface); text-align:left; cursor:pointer; color:inherit; font:inherit; }
+.qz-k { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:15px; border:1.5px solid var(--line); background:var(--surface); text-align:left; cursor:pointer; color:inherit; font:inherit; box-shadow:var(--soya-1); }
 .qz-k.on { border-color:var(--acc); box-shadow:0 0 0 3px var(--acc-soft); }
 .qz-k--sof { cursor:default; }
 .qz-k-ic { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -400,7 +402,7 @@ onMounted(async () => { await yukla(); if (tanlangan.value) tafsilot() })
 .plus { color:#059669; } .minus { color:#dc2626; } .teng { color:var(--sub); }
 
 .qz-body { display:grid; grid-template-columns:340px 1fr; gap:14px; align-items:start; }
-.qz-list, .qz-det { background:var(--surface); border:1px solid var(--line); border-radius:16px; }
+.qz-list, .qz-det { background:var(--surface); border:1px solid var(--line); border-radius:16px; box-shadow:var(--soya-1); }
 .qz-list { padding:12px; display:flex; flex-direction:column; gap:4px; max-height:calc(100vh - 290px); overflow:auto; }
 .qz-srch { display:flex; align-items:center; gap:8px; padding:0 10px; height:38px; border:1.5px solid var(--line); border-radius:10px; margin-bottom:6px; }
 .qz-srch svg { width:16px; height:16px; color:var(--sub); flex-shrink:0; }
