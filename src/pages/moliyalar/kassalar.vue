@@ -245,10 +245,10 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
         <div class="pl-seg">
           <button v-for="h in [['kutilmoqda', 'Kutilmoqda'], ['tasdiqlangan', 'Tasdiqlangan'], ['rad_etildi', 'Rad etilgan'], ['', 'Hammasi']]" :key="h[0]" :class="{ on: pf.holat === h[0] }" @click="pf.holat = h[0]; filtr(pf)">{{ h[1] }}</button>
         </div>
-        <select v-model="pf.tur" @change="filtr(pf)"><option value="">Barcha turlar</option><option value="qarz_tolov">Qarz to'lovi</option><option value="sotuv">Sotuv</option></select>
-        <select v-model="pf.agent_id" @change="filtr(pf)"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
-        <select v-model="pf.territoriya_id" @change="filtr(pf)"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
-        <select v-model="pf.kassa_id" @change="filtr(pf)"><option value="">Barcha kassalar</option><option v-for="k in kassalar.filter(x => x.tur === 'plastik')" :key="k.id" :value="k.id">{{ k.nomi }}</option></select>
+        <Tanlov ikon="hujjat" v-model="pf.tur" @change="filtr(pf)"><option value="">Barcha turlar</option><option value="qarz_tolov">Qarz to'lovi</option><option value="sotuv">Sotuv</option></Tanlov>
+        <Tanlov ikon="agent" v-model="pf.agent_id" @change="filtr(pf)"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
+        <Tanlov ikon="hudud" v-model="pf.territoriya_id" @change="filtr(pf)"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></Tanlov>
+        <Tanlov ikon="kassa" v-model="pf.kassa_id" @change="filtr(pf)"><option value="">Barcha kassalar</option><option v-for="k in kassalar.filter(x => x.tur === 'plastik')" :key="k.id" :value="k.id">{{ k.nomi }}</option></Tanlov>
         <input v-model="pf.dan" type="date" :max="pf.gacha || undefined" @change="filtr(pf)"/><span class="pl-mut">—</span><input v-model="pf.gacha" type="date" :min="pf.dan || undefined" @change="filtr(pf)"/>
       </div>
       <div class="pl-card">
@@ -299,8 +299,8 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
         <div class="pl-seg">
           <button v-for="u in [['', 'Hammasi'], ['naqd', 'Naqd'], ['karta', 'Karta']]" :key="u[0]" :class="{ on: tf.usul === u[0] }" @click="tf.usul = u[0]; filtr(tf)">{{ u[1] }}</button>
         </div>
-        <select v-model="tf.agent_id" @change="filtr(tf)"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
-        <select v-model="tf.territoriya_id" @change="filtr(tf)"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
+        <Tanlov ikon="agent" v-model="tf.agent_id" @change="filtr(tf)"><option value="">Barcha agentlar</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
+        <Tanlov ikon="hudud" v-model="tf.territoriya_id" @change="filtr(tf)"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></Tanlov>
         <input v-model="tf.dan" type="date" :max="tf.gacha || undefined" @change="filtr(tf)"/><span class="pl-mut">—</span><input v-model="tf.gacha" type="date" :min="tf.dan || undefined" @change="filtr(tf)"/>
       </div>
       <div class="pl-card">
@@ -394,7 +394,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
           <template v-if="am.amal === 'tasdiqla'">
             <p v-if="am.nav === 'plastik'" class="pl-mut" style="margin:0;font-size:12.5px">Tasdiqlansa: mijoz qarzi shu summaga kamayadi, pul "{{ am.r.kassa_nomi }}" kassasiga tushadi. Chekdagi summa va kartani solishtiring.</p>
             <label v-if="naqdTopshiruv" class="pl-f"><span>Pul qaysi naqd kassaga tushadi <i>*</i></span>
-              <select v-model="am.kassa_id"><option value="">— Naqd kassani tanlang —</option><option v-for="k in naqdKassalar" :key="k.id" :value="k.id">{{ k.nomi }} · {{ fmt(k.balans) }} so'm</option></select>
+              <Tanlov ikon="kassa" v-model="am.kassa_id"><option value="">Naqd kassani tanlang</option><option v-for="k in naqdKassalar" :key="k.id" :value="k.id">{{ k.nomi }} · {{ fmt(k.balans) }} so'm</option></Tanlov>
               <small v-if="!naqdKassalar.length" class="pl-neg">Faol naqd kassa yo'q — avval Kassalar yorlig'ida qo'shing</small>
             </label>
             <p v-else-if="am.nav === 'topshiruv'" class="pl-mut" style="margin:0;font-size:12.5px">Karta topshiruvi: pul agent tanlagan "{{ am.r.kassa_nomi }}" kassasiga tushadi. Chekni tekshiring.</p>
@@ -404,7 +404,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
           <template v-if="am.amal === 'tahrir'">
             <label class="pl-f"><span>Summa</span><input v-model.number="am.summa" type="number" min="1" step="1"/></label>
             <label class="pl-f"><span>Plastik kassa</span>
-              <select v-model="am.kassa_id"><option v-for="k in plastikKassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option></select>
+              <Tanlov ikon="kassa" v-model="am.kassa_id"><option v-for="k in plastikKassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option></Tanlov>
             </label>
           </template>
 

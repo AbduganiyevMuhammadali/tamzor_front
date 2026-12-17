@@ -29,15 +29,15 @@
 
     <!-- Filtrlar -->
     <div class="hp-filters">
-      <select v-model="fTur" class="hp-select" @change="load">
+      <Tanlov ikon="hujjat" v-model="fTur" class="hp-select" @change="load">
         <option value="">Barcha turlar</option>
         <option value="qaytarma">Qaytarma</option>
         <option value="brak">Brak</option>
-      </select>
-      <select v-model="fDostavchi" class="hp-select" @change="load">
+      </Tanlov>
+      <Tanlov ikon="dostavchi" v-model="fDostavchi" class="hp-select" @change="load">
         <option value="">Barcha dostavchilar</option>
         <option v-for="d in dostavchilar" :key="d.id" :value="d.id">{{ d.ism }}</option>
-      </select>
+      </Tanlov>
       <input v-model="fFrom" type="date" class="hp-date" @change="load"/>
       <input v-model="fTo" type="date" class="hp-date" @change="load"/>
     </div>

@@ -65,8 +65,8 @@ onMounted(() => {
 
     <div class="pl-fil">
       <input v-model="f.dan" type="date" :max="f.gacha || undefined" @change="filtr"/><span class="pl-mut">—</span><input v-model="f.gacha" type="date" :min="f.dan || undefined" @change="filtr"/>
-      <select v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></select>
-      <select v-model="f.viloyat_id" @change="filtr"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
+      <Tanlov ikon="agent" v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></Tanlov>
+      <Tanlov ikon="hudud" v-model="f.viloyat_id" @change="filtr"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></Tanlov>
       <button v-if="f.mijoz_id" class="pl-btn sm" @click="f.mijoz_id = ''; filtr()">Mijoz filtri × </button>
     </div>
 

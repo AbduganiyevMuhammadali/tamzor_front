@@ -26,10 +26,10 @@ defineExpose({ yukla })
 
 <template>
   <template v-if="kassalar.length">
-    <select :value="modelValue" :class="cssClass" :disabled="disabled" @change="ozgardi">
-      <option value="">— Kassasiz (avvalgidek) —</option>
+    <Tanlov ikon="kassa" :model-value="modelValue ?? ''" :class="cssClass" :disabled="disabled" @change="ozgardi">
+      <option value="">Kassasiz (avvalgidek)</option>
       <option v-for="k in kassalar" :key="k.id" :value="k.id">{{ k.nomi }} · {{ k.tur === 'plastik' ? 'plastik' : 'naqd' }} · {{ fmt(k.balans) }}</option>
-    </select>
+    </Tanlov>
     <small v-if="yetmaydi" style="display:block;margin-top:4px;color:#b91c1c;font-size:11.5px">Kassada yetarli mablag' yo'q (balans {{ fmt(tanlangan.balans) }})</small>
     <small v-else-if="tanlangan" style="display:block;margin-top:4px;color:#64748b;font-size:11.5px">To'lov usuli kassa turidan: {{ tanlangan.tur === 'plastik' ? 'karta' : 'naqd' }}</small>
   </template>

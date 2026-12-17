@@ -14,10 +14,10 @@
         </p>
       </div>
       <div class="am-head-right">
-        <select v-model="f.agent_id" class="am-sel" @change="load">
+        <Tanlov ikon="agent" v-model="f.agent_id" class="am-sel" @change="load">
           <option value="">Barcha agentlar</option>
           <option v-for="a in d.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option>
-        </select>
+        </Tanlov>
         <div class="am-period">
           <button v-for="p in PERIODS" :key="p.key" class="am-pbtn"
             :class="{ on: period === p.key }" @click="setPeriod(p.key)">{{ p.label }}</button>
@@ -176,12 +176,12 @@
       <div v-else-if="tab === 'jurnal'" class="am-card">
         <div class="am-toolbar">
           <input v-model="qidiruv" class="am-search" placeholder="Agent yoki mijoz qidirish...">
-          <select v-model="natijaF" class="am-sel am-sel--sm">
+          <Tanlov ikon="holat" v-model="natijaF" class="am-sel am-sel--sm">
             <option value="">Barcha natija</option>
             <option value="savdo">Savdo</option>
             <option value="sotmaslik">Sotmaslik</option>
             <option value="ochiq">Ochiq</option>
-          </select>
+          </Tanlov>
           <span class="am-cnt">{{ jurnalF.length }} ta</span>
         </div>
 

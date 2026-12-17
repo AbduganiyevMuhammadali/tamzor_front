@@ -414,13 +414,13 @@
                 </div>
                 <div class="dm-field">
                   <label>Transport</label>
-                  <select v-model="form.transport" class="dm-in">
-                    <option value="">—</option>
+                  <Tanlov ikon="transport" v-model="form.transport" class="dm-in">
+                    <option value="">Tanlanmagan</option>
                     <option value="Avto">Avtomobil</option>
                     <option value="Moto">Mototsikl</option>
                     <option value="Velosiped">Velosiped</option>
                     <option value="Piyoda">Piyoda</option>
-                  </select>
+                  </Tanlov>
                 </div>
               </div>
               <div class="dm-field">

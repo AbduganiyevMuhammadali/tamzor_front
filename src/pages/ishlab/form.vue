@@ -304,7 +304,7 @@ const IKON = {
                   <template v-if="x.kassa_id"><span class="hs-belgi hs-belgi--ok">kassaga yozildi</span></template>
                   <template v-else-if="chiqishTahrir">
                     <label class="ic-chk"><input v-model="x.kassadan" type="checkbox" /> ha</label>
-                    <select v-if="x.kassadan" v-model="x.tolov_usul" class="hs-sel ic-sel"><option value="naqt">naqd</option><option value="karta">karta</option><option value="bank">bank</option></select>
+                    <Tanlov ikon="usul" v-if="x.kassadan" v-model="x.tolov_usul" class="hs-sel ic-sel"><option value="naqt">naqd</option><option value="karta">karta</option><option value="bank">bank</option></Tanlov>
                   </template>
                   <span v-else class="ic-mut">{{ x.kassadan ? 'ha' : "yo'q" }}</span>
                 </div>

@@ -349,10 +349,10 @@ onMounted(load)
                 <div class="tk-warn">Bu turkumda <b>{{ ochirish.tovar_soni }} ta tovar</b> bor. O'chirishdan oldin ular boshqa turkumga o'tkaziladi:</div>
                 <div class="tk-field">
                   <label class="tk-lbl">Tovarlar qaysi turkumga o'tadi</label>
-                  <select v-model="kochirId" class="tk-input">
-                    <option value="">— tanlang —</option>
+                  <Tanlov ikon="turkum" v-model="kochirId" class="tk-input">
+                    <option value="">Tanlang</option>
                     <option v-for="r in rows.filter(x => x.id !== ochirish!.id)" :key="r.id" :value="r.id">{{ r.nomi }}{{ r.faol ? '' : ' (yashirin)' }}</option>
-                  </select>
+                  </Tanlov>
                   <div class="tk-hint">Tovarlarni saqlab qolib, faqat formada ko'rinmasin desangiz — o'chirish o'rniga "Yashirish" ni bosing.</div>
                 </div>
               </template>

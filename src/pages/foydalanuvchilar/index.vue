@@ -471,8 +471,8 @@ function getInitials(name) {
             <svg viewBox="0 0 20 20" fill="currentColor" v-html="SVG.search"/>
             <input v-model="searchQ" placeholder="Ism yoki email..." class="srch-in"/>
           </label>
-          <select v-model="filterRole"   class="flt"><option value="">Barcha rollar</option><option v-for="r in BACKEND_ROLES" :key="r.value" :value="r.value">{{ r.label }}</option></select>
-          <select v-model="filterActive" class="flt"><option value="">Hammasi</option><option value="active">Faol</option><option value="inactive">Nofaol</option></select>
+          <Tanlov ikon="rol" v-model="filterRole"   class="flt"><option value="">Barcha rollar</option><option v-for="r in BACKEND_ROLES" :key="r.value" :value="r.value">{{ r.label }}</option></Tanlov>
+          <Tanlov ikon="holat" v-model="filterActive" class="flt"><option value="">Hammasi</option><option value="active">Faol</option><option value="inactive">Nofaol</option></Tanlov>
         </div>
         <button class="add-btn" @click="openAddUser">
           <svg viewBox="0 0 20 20" fill="currentColor" v-html="SVG.users_add"/>
@@ -797,7 +797,7 @@ function getInitials(name) {
               </div>
               <div class="f" v-if="modalMode==='add-role'">
                 <label class="fl">Shablondan nusxa</label>
-                <select v-model="copyFromRole" class="fsel"><option value="">— Noldan —</option><option v-for="r in roles" :key="r.id" :value="r.id">{{ r.name }}</option></select>
+                <Tanlov ikon="rol" v-model="copyFromRole" class="fsel"><option value="">Noldan</option><option v-for="r in roles" :key="r.id" :value="r.id">{{ r.name }}</option></Tanlov>
               </div>
             </div>
 

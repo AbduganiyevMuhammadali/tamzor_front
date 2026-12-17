@@ -128,7 +128,7 @@ defineExpose({ ozgargan })
     </div>
 
     <div class="pl-fil">
-      <select v-model="viloyatId" aria-label="Viloyat" @change="viloyatAlmash"><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ viloyatNomi(v) }}</option></select>
+      <Tanlov ikon="hudud" v-model="viloyatId" aria-label="Viloyat" @change="viloyatAlmash"><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ viloyatNomi(v) }}</option></Tanlov>
       <input v-model="qidiruv" maxlength="100" placeholder="Tovar qidirish…" :disabled="!!ozgargan.length" :title="ozgargan.length ? 'Avval o\'zgarishlarni saqlang yoki bekor qiling' : ''" style="min-width:220px" @keydown.enter="qd.darhol()"/>
       <label class="vnp-chk"><input v-model="faqatYoq" type="checkbox" @change="yoqFiltr"/> Narxi yo'qlar</label>
       <span class="pl-mut" style="font-size:12.5px">{{ jami }} ta tovar<template v-if="ustunlar.length"> · {{ ustunlar.length }} ta agent</template><template v-if="narxsiz"> · <b class="pl-neg">{{ narxsiz }} tasida narx yo'q</b></template></span>

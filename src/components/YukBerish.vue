@@ -93,10 +93,10 @@ watch(agent, agentdaYukla)
       <div class="pl-m-bd">
         <div class="yb-top">
           <label class="pl-f yb-agent"><span>Kimga <i>*</i></span>
-            <select v-model="agent"><option value="">— Agentni tanlang —</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}{{ a.territoriya?.nomi ? ' · ' + a.territoriya.nomi : '' }}</option></select>
+            <Tanlov ikon="agent" v-model="agent"><option value="">Agentni tanlang</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}{{ a.territoriya?.nomi ? ' · ' + a.territoriya.nomi : '' }}</option></Tanlov>
           </label>
           <label class="pl-f yb-qidir"><span>Tovar qidirish</span><input ref="qidiruvInp" v-model="qidiruv" maxlength="100" placeholder="Nomini yozing…"/></label>
-          <label v-if="turkumlar.length > 1" class="pl-f"><span>Turkum</span><select v-model="turkum"><option value="">Hammasi</option><option v-for="t in turkumlar" :key="t" :value="t">{{ t }}</option></select></label>
+          <label v-if="turkumlar.length > 1" class="pl-f"><span>Turkum</span><Tanlov ikon="turkum" v-model="turkum"><option value="">Hammasi</option><option v-for="t in turkumlar" :key="t" :value="t">{{ t }}</option></Tanlov></label>
         </div>
 
         <p v-if="xato" class="pl-err">{{ xato }}</p>

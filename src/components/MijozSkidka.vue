@@ -128,7 +128,7 @@ async function ochir(r: any) {
         </label>
         <label class="ms-in ms-in--tur">
           <span>Tur</span>
-          <select v-model="q.tur"><option value="foiz">Foiz (%)</option><option value="summa">So'm</option></select>
+          <Tanlov ikon="narx" v-model="q.tur"><option value="foiz">Foiz (%)</option><option value="summa">So'm</option></Tanlov>
         </label>
         <label class="ms-in ms-in--q">
           <span>{{ q.tur === 'foiz' ? 'Foiz' : "So'm (donasidan)" }}</span>

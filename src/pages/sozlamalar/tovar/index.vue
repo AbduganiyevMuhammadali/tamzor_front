@@ -449,25 +449,25 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
     <!-- Filters -->
     <div class="tv-filters">
       <!-- 2026-12-15 ishlab chiqarish olib tashlandi: xom ashyo turi kerak emas, yangi tovar doim savdo tovari
-      <select class="flt-sel" v-model="filterTuri" aria-label="Turi">
+      <Tanlov ikon="tovar" class="flt-sel" v-model="filterTuri" aria-label="Turi">
         <option value="">Barcha turlar</option>
         <option value="tovar">Savdo tovarlari</option>
         <option value="xom_ashyo">Xom ashyo</option>
-      </select>
+      </Tanlov>
       -->
-      <select class="flt-sel" v-model="filterFaol">
-        <option value="all">Faol, Faol emas</option>
+      <Tanlov ikon="holat" class="flt-sel" v-model="filterFaol">
+        <option value="all">Barcha holat</option>
         <option value="true">Faol</option>
         <option value="false">Faol emas</option>
-      </select>
-      <select class="flt-sel" v-model="filterTurkum">
+      </Tanlov>
+      <Tanlov ikon="turkum" class="flt-sel" v-model="filterTurkum">
         <option value="">Turkum</option>
         <option v-for="t in TURKUMLAR" :key="t" :value="t">{{ t }}</option>
-      </select>
-      <select class="flt-sel"><option value="">Podkategoriya</option></select>
-      <select class="flt-sel"><option value="">Guruh</option></select>
-      <select class="flt-sel"><option value="">Savdo yo'nalishi</option></select>
-      <select class="flt-sel"><option value="">Brend</option></select>
+      </Tanlov>
+      <Tanlov ikon="turkum" class="flt-sel" model-value=""><option value="">Podkategoriya</option></Tanlov>
+      <Tanlov ikon="turkum" class="flt-sel" model-value=""><option value="">Guruh</option></Tanlov>
+      <Tanlov ikon="mijoz" class="flt-sel" model-value=""><option value="">Savdo yo'nalishi</option></Tanlov>
+      <Tanlov ikon="turkum" class="flt-sel" model-value=""><option value="">Brend</option></Tanlov>
     </div>
 
     <!-- Toolbar -->
@@ -673,9 +673,9 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
                 </div>
 
                 <div class="bulk-td bw-olchov">
-                  <select v-model="row.olchovBirligi" class="bulk-sel">
+                  <Tanlov ikon="olchov" v-model="row.olchovBirligi" class="bulk-sel">
                     <option v-for="o in OLCHOVLAR" :key="o" :value="o">{{ o }}</option>
-                  </select>
+                  </Tanlov>
                 </div>
 
                 <div class="bulk-td bw-soni">
@@ -816,24 +816,11 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
 
                 <div class="fg-field">
                   <label class="fg-lbl">Turkum <span class="req">*</span></label>
-                  <div class="csel" :class="openSelId==='turkum' && 'csel--open'">
-                    <button type="button" class="csel-btn" :disabled="readonly" @click="toggleSel('turkum')">
-                      <span :class="form.turkum ? 'csel-val' : 'csel-ph'">{{ form.turkum || 'Tanlang...' }}</span>
-                      <svg class="csel-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    </button>
-                    <Transition name="csel-drop">
-                      <div v-if="openSelId==='turkum'" class="csel-drop">
-                        <button type="button" class="csel-opt" :class="form.turkum==='' && 'csel-opt--sel'" @click="pickSel('turkum','')">
-                          <span>Tanlang...</span>
-                          <svg v-if="form.turkum===''" class="csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </button>
-                        <button v-for="t in TURKUMLAR" :key="t" type="button" class="csel-opt" :class="form.turkum===t && 'csel-opt--sel'" @click="pickSel('turkum', t)">
-                          <span>{{ t }}</span>
-                          <svg v-if="form.turkum===t" class="csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </button>
-                      </div>
-                    </Transition>
-                  </div>
+                  <Tanlov ikon="turkum" v-model="form.turkum" class="fg-sel" :disabled="readonly">
+                    <option value="">Tanlang</option>
+                    <option v-if="form.turkum && !TURKUMLAR.includes(form.turkum)" :value="form.turkum">{{ form.turkum }}</option>
+                    <option v-for="x in TURKUMLAR" :key="x" :value="x">{{ x }}</option>
+                  </Tanlov>
                 </div>
 
                 <div class="fg-field">
@@ -887,20 +874,10 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
 
                 <div class="fg-field">
                   <label class="fg-lbl">O'lchov birligi</label>
-                  <div class="csel" :class="openSelId==='olchov' && 'csel--open'">
-                    <button type="button" class="csel-btn" :disabled="readonly" @click="toggleSel('olchov')">
-                      <span class="csel-val">{{ form.olchovBirligi }}</span>
-                      <svg class="csel-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    </button>
-                    <Transition name="csel-drop">
-                      <div v-if="openSelId==='olchov'" class="csel-drop">
-                        <button v-for="o in OLCHOVLAR" :key="o" type="button" class="csel-opt" :class="form.olchovBirligi===o && 'csel-opt--sel'" @click="pickSel('olchovBirligi', o)">
-                          <span>{{ o }}</span>
-                          <svg v-if="form.olchovBirligi===o" class="csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </button>
-                      </div>
-                    </Transition>
-                  </div>
+                  <Tanlov ikon="olchov" v-model="form.olchovBirligi" class="fg-sel" :disabled="readonly">
+                    <option v-if="form.olchovBirligi && !OLCHOVLAR.includes(form.olchovBirligi)" :value="form.olchovBirligi">{{ form.olchovBirligi }}</option>
+                    <option v-for="x in OLCHOVLAR" :key="x" :value="x">{{ x }}</option>
+                  </Tanlov>
                 </div>
 
                 <!-- Divider label -->
@@ -1067,75 +1044,35 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
               <div v-else-if="formTab==='audit'" class="fm-grid">
                 <div class="fg-field">
                   <label class="fg-lbl">Brend</label>
-                  <div class="csel" :class="openSelId==='brend' && 'csel--open'">
-                    <button type="button" class="csel-btn" :disabled="readonly" @click="toggleSel('brend')">
-                      <span :class="form.brend ? 'csel-val' : 'csel-ph'">{{ form.brend || 'Tanlang...' }}</span>
-                      <svg class="csel-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    </button>
-                    <Transition name="csel-drop">
-                      <div v-if="openSelId==='brend'" class="csel-drop">
-                        <button type="button" class="csel-opt" :class="form.brend==='' && 'csel-opt--sel'" @click="pickSel('brend','')"><span>Tanlang...</span></button>
-                        <button v-for="b in BRENDLAR" :key="b" type="button" class="csel-opt" :class="form.brend===b && 'csel-opt--sel'" @click="pickSel('brend', b)">
-                          <span>{{ b }}</span>
-                          <svg v-if="form.brend===b" class="csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </button>
-                      </div>
-                    </Transition>
-                  </div>
+                  <Tanlov ikon="turkum" v-model="form.brend" class="fg-sel" :disabled="readonly">
+                    <option value="">Tanlang</option>
+                    <option v-if="form.brend && !BRENDLAR.includes(form.brend)" :value="form.brend">{{ form.brend }}</option>
+                    <option v-for="x in BRENDLAR" :key="x" :value="x">{{ x }}</option>
+                  </Tanlov>
                 </div>
                 <div class="fg-field">
                   <label class="fg-lbl">Guruh</label>
-                  <div class="csel" :class="openSelId==='guruh' && 'csel--open'">
-                    <button type="button" class="csel-btn" :disabled="readonly" @click="toggleSel('guruh')">
-                      <span :class="form.guruh ? 'csel-val' : 'csel-ph'">{{ form.guruh || 'Tanlang...' }}</span>
-                      <svg class="csel-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    </button>
-                    <Transition name="csel-drop">
-                      <div v-if="openSelId==='guruh'" class="csel-drop">
-                        <button type="button" class="csel-opt" :class="form.guruh==='' && 'csel-opt--sel'" @click="pickSel('guruh','')"><span>Tanlang...</span></button>
-                        <button v-for="g in GURUHLAR" :key="g" type="button" class="csel-opt" :class="form.guruh===g && 'csel-opt--sel'" @click="pickSel('guruh', g)">
-                          <span>{{ g }}</span>
-                          <svg v-if="form.guruh===g" class="csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </button>
-                      </div>
-                    </Transition>
-                  </div>
+                  <Tanlov ikon="turkum" v-model="form.guruh" class="fg-sel" :disabled="readonly">
+                    <option value="">Tanlang</option>
+                    <option v-if="form.guruh && !GURUHLAR.includes(form.guruh)" :value="form.guruh">{{ form.guruh }}</option>
+                    <option v-for="x in GURUHLAR" :key="x" :value="x">{{ x }}</option>
+                  </Tanlov>
                 </div>
                 <div class="fg-field">
                   <label class="fg-lbl">Segment</label>
-                  <div class="csel" :class="openSelId==='segment' && 'csel--open'">
-                    <button type="button" class="csel-btn" :disabled="readonly" @click="toggleSel('segment')">
-                      <span :class="form.segment ? 'csel-val' : 'csel-ph'">{{ form.segment || 'Tanlang...' }}</span>
-                      <svg class="csel-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    </button>
-                    <Transition name="csel-drop">
-                      <div v-if="openSelId==='segment'" class="csel-drop">
-                        <button type="button" class="csel-opt" :class="form.segment==='' && 'csel-opt--sel'" @click="pickSel('segment','')"><span>Tanlang...</span></button>
-                        <button v-for="s in SEGMENTLAR" :key="s" type="button" class="csel-opt" :class="form.segment===s && 'csel-opt--sel'" @click="pickSel('segment', s)">
-                          <span>{{ s }}</span>
-                          <svg v-if="form.segment===s" class="csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </button>
-                      </div>
-                    </Transition>
-                  </div>
+                  <Tanlov ikon="turkum" v-model="form.segment" class="fg-sel" :disabled="readonly">
+                    <option value="">Tanlang</option>
+                    <option v-if="form.segment && !SEGMENTLAR.includes(form.segment)" :value="form.segment">{{ form.segment }}</option>
+                    <option v-for="x in SEGMENTLAR" :key="x" :value="x">{{ x }}</option>
+                  </Tanlov>
                 </div>
                 <div class="fg-field">
                   <label class="fg-lbl">Ishlab chiqaruvchi</label>
-                  <div class="csel" :class="openSelId==='ishlab' && 'csel--open'">
-                    <button type="button" class="csel-btn" :disabled="readonly" @click="toggleSel('ishlab')">
-                      <span :class="form.ishlabChiqaruvchi ? 'csel-val' : 'csel-ph'">{{ form.ishlabChiqaruvchi || 'Tanlang...' }}</span>
-                      <svg class="csel-ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    </button>
-                    <Transition name="csel-drop">
-                      <div v-if="openSelId==='ishlab'" class="csel-drop">
-                        <button type="button" class="csel-opt" :class="form.ishlabChiqaruvchi==='' && 'csel-opt--sel'" @click="pickSel('ishlabChiqaruvchi','')"><span>Tanlang...</span></button>
-                        <button v-for="i in ISHLABLAR" :key="i" type="button" class="csel-opt" :class="form.ishlabChiqaruvchi===i && 'csel-opt--sel'" @click="pickSel('ishlabChiqaruvchi', i)">
-                          <span>{{ i }}</span>
-                          <svg v-if="form.ishlabChiqaruvchi===i" class="csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                        </button>
-                      </div>
-                    </Transition>
-                  </div>
+                  <Tanlov ikon="turkum" v-model="form.ishlabChiqaruvchi" class="fg-sel" :disabled="readonly">
+                    <option value="">Tanlang</option>
+                    <option v-if="form.ishlabChiqaruvchi && !ISHLABLAR.includes(form.ishlabChiqaruvchi)" :value="form.ishlabChiqaruvchi">{{ form.ishlabChiqaruvchi }}</option>
+                    <option v-for="x in ISHLABLAR" :key="x" :value="x">{{ x }}</option>
+                  </Tanlov>
                 </div>
               </div>
 

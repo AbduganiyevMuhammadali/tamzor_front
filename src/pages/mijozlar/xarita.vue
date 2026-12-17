@@ -19,43 +19,43 @@
 
     <!-- ═══ FILTRLAR ═══ -->
     <div class="xm-filters">
-      <select v-model="f.kun" class="xm-sel">
+      <Tanlov ikon="kun" v-model="f.kun" class="xm-sel">
         <option value="">Hafta kunlari</option>
         <option v-for="k in KUNLAR" :key="k" :value="k">{{ k }}</option>
-      </select>
+      </Tanlov>
 
-      <select v-model="f.agent_id" class="xm-sel">
+      <Tanlov ikon="agent" v-model="f.agent_id" class="xm-sel">
         <option value="">Agentlar</option>
         <!-- 2026-12-15 diller ajratildi: <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option> -->
         <AgentOptlar :royxat="sprav.agentlar" :diller-ids="dillerIds"/>
-      </select>
+      </Tanlov>
 
-      <select v-model="f.territoriya_id" class="xm-sel">
+      <Tanlov ikon="hudud" v-model="f.territoriya_id" class="xm-sel">
         <option value="">Hudud</option>
         <option v-for="t in sprav.territoriyalar" :key="t.id" :value="t.id">{{ t.nomi }}</option>
-      </select>
+      </Tanlov>
 
-      <select v-model="f.kategoriya_id" class="xm-sel">
+      <Tanlov ikon="turkum" v-model="f.kategoriya_id" class="xm-sel">
         <option value="">Mijoz kategoriyasi</option>
         <option v-for="k in sprav.kategoriyalar" :key="k.id" :value="k.id">{{ k.nomi }}</option>
-      </select>
+      </Tanlov>
 
-      <select v-model="f.sinf" class="xm-sel">
+      <Tanlov ikon="sinf" v-model="f.sinf" class="xm-sel">
         <option value="">Mijoz turi</option>
         <option v-for="s in ['A','B','C','D']" :key="s" :value="s">{{ s }} sinf</option>
-      </select>
+      </Tanlov>
 
-      <select v-model="f.faol" class="xm-sel">
+      <Tanlov ikon="holat" v-model="f.faol" class="xm-sel">
         <option value="">Mijozlar faolligi</option>
         <option value="true">Faol</option>
         <option value="false">Nofaol</option>
-      </select>
+      </Tanlov>
 
-      <select v-model="f.tashrif" class="xm-sel">
+      <Tanlov ikon="holat" v-model="f.tashrif" class="xm-sel">
         <option value="bari">Tashrif turi</option>
         <option value="qamralgan">Qamralgan</option>
         <option value="qamralmagan">Qamralmagan</option>
-      </select>
+      </Tanlov>
 
       <button class="xm-btn-filter" @click="load">
         <span v-if="loading" class="xm-spin xm-spin--sm"/>

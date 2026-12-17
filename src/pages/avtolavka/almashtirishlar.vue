@@ -131,7 +131,7 @@ onMounted(() => {
 
     <div class="pl-fil">
       <input v-model="f.dan" type="date" :max="f.gacha || undefined" @change="filtr"/><span class="pl-mut">—</span><input v-model="f.gacha" type="date" :min="f.dan || undefined" @change="filtr"/>
-      <select v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></select>
+      <Tanlov ikon="agent" v-model="f.agent_id" @change="filtr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></Tanlov>
       <input v-model="search" class="al-q" maxlength="100" placeholder="Mijoz, agent yoki raqam" title="Yuklangan ro'yxat ichida qidiradi"/>
       <button v-if="f.mijoz_id" class="pl-btn sm" @click="f.mijoz_id = ''; filtr()">Mijoz filtri × </button>
     </div>

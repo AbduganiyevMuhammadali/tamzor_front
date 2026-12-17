@@ -76,53 +76,47 @@
         </button>
       </div>
       <div class="mj-fsel-wrap" :class="{ on: fTerritoriya }">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <select class="mj-fsel" v-model="fTerritoriya" @change="page=1; load()">
+        <Tanlov ikon="hudud" class="mj-fsel" v-model="fTerritoriya" @change="page=1; load()">
           <option value="">Hudud</option>
           <option v-for="t in sprav.territoriyalar" :key="t.id" :value="t.id">{{ t.nomi }}</option>
-        </select>
+        </Tanlov>
       </div>
       <div class="mj-fsel-wrap" :class="{ on: fKategoriya }">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-        <select class="mj-fsel" v-model="fKategoriya" @change="page=1; load()">
+        <Tanlov ikon="turkum" class="mj-fsel" v-model="fKategoriya" @change="page=1; load()">
           <option value="">Kategoriya</option>
           <option v-for="k in sprav.kategoriyalar" :key="k.id" :value="k.id">{{ k.nomi }}</option>
-        </select>
+        </Tanlov>
       </div>
       <div class="mj-fsel-wrap" :class="{ on: fAgent }">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <select class="mj-fsel" v-model="fAgent" @change="page=1; load()">
+        <Tanlov ikon="agent" class="mj-fsel" v-model="fAgent" @change="page=1; load()">
           <option value="">Agent</option>
           <!-- 2026-12-15 diller ajratildi: <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option> -->
           <AgentOptlar :royxat="sprav.agentlar" :diller-ids="dillerIds"/>
-        </select>
+        </Tanlov>
       </div>
       <div class="mj-fsel-wrap" :class="{ on: fSinf }">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-        <select class="mj-fsel" v-model="fSinf" @change="page=1; load()">
+        <Tanlov ikon="sinf" class="mj-fsel" v-model="fSinf" @change="page=1; load()">
           <option value="">Sinf</option>
           <option value="A">A sinf</option>
           <option value="B">B sinf</option>
           <option value="C">C sinf</option>
           <option value="D">D sinf</option>
-        </select>
+        </Tanlov>
       </div>
       <div class="mj-fsel-wrap" :class="{ on: fFaol }">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
-        <select class="mj-fsel" v-model="fFaol" @change="page=1; load()">
+        <Tanlov ikon="holat" class="mj-fsel" v-model="fFaol" @change="page=1; load()">
           <option value="">Holat</option>
           <option value="true">Faol</option>
           <option value="false">Nofaol</option>
-        </select>
+        </Tanlov>
       </div>
       <div v-if="tgQollab" class="mj-fsel-wrap" :class="{ on: fTg }" title="Shu sahifadagi mijozlar ichida filtrlaydi">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
-        <select class="mj-fsel" v-model="fTg">
+        <Tanlov ikon="telegram" class="mj-fsel" v-model="fTg">
           <option value="">Telegram</option>
           <option value="yoq">Ulanmaganlar</option>
           <option value="faol">Ulanganlar</option>
           <option value="bloklangan">Bloklaganlar</option>
-        </select>
+        </Tanlov>
       </div>
       <button class="mj-clear-btn" v-if="hasFilter || fTg" @click="clearFilters(); fTg = ''">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -255,10 +249,10 @@
         <div class="mj-map-sidebar">
           <div class="mj-map-sb-head">
             <span>{{ mapRows.length }} ta (lokatsiyali)</span>
-            <select class="mj-fsel mj-fsel--sm" v-model="fTerritoriya" @change="loadAll">
+            <Tanlov ikon="hudud" class="mj-fsel mj-fsel--sm" v-model="fTerritoriya" @change="loadAll">
               <option value="">Barcha hududlar</option>
               <option v-for="t in sprav.territoriyalar" :key="t.id" :value="t.id">{{ t.nomi }}</option>
-            </select>
+            </Tanlov>
           </div>
           <div class="mj-map-list">
             <div
@@ -450,12 +444,10 @@
                 <div class="mj-fg">
                   <label>Hudud (Territoriya)</label>
                   <div class="mj-sel-wrap">
-                    <svg class="mj-sel-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                    <select v-model="form.territoriya_id" class="mj-inp mj-inp--sel">
-                      <option :value="null">— Hudud tanlang —</option>
+                    <Tanlov ikon="hudud" v-model="form.territoriya_id" class="mj-inp mj-inp--sel">
+                      <option :value="null">Hudud tanlang</option>
                       <option v-for="t in sprav.territoriyalar" :key="t.id" :value="t.id">{{ t.nomi }}</option>
-                    </select>
-                    <svg class="mj-sel-arr" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </Tanlov>
                   </div>
                   <span v-if="form.territoriya_id" class="mj-sel-chip mj-sel-chip--geo">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -465,12 +457,10 @@
                 <div class="mj-fg">
                   <label>Kategoriya</label>
                   <div class="mj-sel-wrap">
-                    <svg class="mj-sel-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                    <select v-model="form.kategoriya_id" class="mj-inp mj-inp--sel">
-                      <option :value="null">— Kategoriya tanlang —</option>
+                    <Tanlov ikon="turkum" v-model="form.kategoriya_id" class="mj-inp mj-inp--sel">
+                      <option :value="null">Kategoriya tanlang</option>
                       <option v-for="k in sprav.kategoriyalar" :key="k.id" :value="k.id">{{ k.nomi }}</option>
-                    </select>
-                    <svg class="mj-sel-arr" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </Tanlov>
                   </div>
                   <span v-if="form.kategoriya_id" class="mj-sel-chip mj-sel-chip--kat">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
@@ -480,13 +470,11 @@
                 <div class="mj-fg">
                   <label>Agent</label>
                   <div class="mj-sel-wrap">
-                    <svg class="mj-sel-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    <select v-model="form.agent_id" class="mj-inp mj-inp--sel">
-                      <option :value="null">— Agent tanlang —</option>
+                    <Tanlov ikon="agent" v-model="form.agent_id" class="mj-inp mj-inp--sel">
+                      <option :value="null">Agent tanlang</option>
                       <!-- 2026-12-15 diller ajratildi: <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option> -->
           <AgentOptlar :royxat="sprav.agentlar" :diller-ids="dillerIds"/>
-                    </select>
-                    <svg class="mj-sel-arr" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </Tanlov>
                   </div>
                   <span v-if="form.agent_id" class="mj-sel-chip mj-sel-chip--agent">
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -597,12 +585,12 @@
                     </div>
                     <div class="mj-fg" style="width:180px;flex-shrink:0">
                       <label>Chastota</label>
-                      <select v-model="form.tashrif_chastota" class="mj-inp">
-                        <option value="">— Tanlang —</option>
+                      <Tanlov ikon="kun" v-model="form.tashrif_chastota" class="mj-inp">
+                        <option value="">Tanlang</option>
                         <option>Har hafta</option>
                         <option>Har 2 haftada</option>
                         <option>Har oyda</option>
-                      </select>
+                      </Tanlov>
                     </div>
                   </div>
                 </div>

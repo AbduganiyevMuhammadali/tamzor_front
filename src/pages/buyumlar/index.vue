@@ -255,9 +255,9 @@ onMounted(() => {
     <template v-if="tab === 'harakatlar'">
       <div class="pl-fil">
         <input v-model="hf.dan" type="date" :max="hf.gacha || undefined" @change="tarixFiltr"/><span class="pl-mut">—</span><input v-model="hf.gacha" type="date" :min="hf.dan || undefined" @change="tarixFiltr"/>
-        <select v-model="hf.tur" @change="tarixFiltr"><option value="">Barcha turlar</option><option v-for="(v, k) in TUR" :key="k" :value="k">{{ v[0] }}</option></select>
-        <select v-model="hf.agent_id" @change="tarixFiltr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></select>
-        <select v-model="hf.buyum_id" @change="tarixFiltr"><option value="">Barcha buyumlar</option><option v-for="b in katalog" :key="b.id" :value="b.id">{{ b.nomi }}</option></select>
+        <Tanlov ikon="hujjat" v-model="hf.tur" @change="tarixFiltr"><option value="">Barcha turlar</option><option v-for="(v, k) in TUR" :key="k" :value="k">{{ v[0] }}</option></Tanlov>
+        <Tanlov ikon="agent" v-model="hf.agent_id" @change="tarixFiltr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></Tanlov>
+        <Tanlov ikon="tovar" v-model="hf.buyum_id" @change="tarixFiltr"><option value="">Barcha buyumlar</option><option v-for="b in katalog" :key="b.id" :value="b.id">{{ b.nomi }}</option></Tanlov>
         <button v-if="hf.mijoz_id" class="pl-btn sm" @click="tarixTozala">Mijoz filtri ×</button>
       </div>
       <div class="pl-card">
@@ -291,12 +291,12 @@ onMounted(() => {
         <div class="pl-seg">
           <button v-for="x in [['agentlar', 'Agentlar bo\'yicha'], ['mijozlar', 'Mijozlar bo\'yicha'], ['buyumlar', 'Buyum bo\'yicha jami']]" :key="x[0]" :class="{ on: hs.tur === x[0] }" @click="hs.tur = x[0]; hisobotFiltr()">{{ x[1] }}</button>
         </div>
-        <template v-if="hs.tur !== 'buyumlar'"><select v-model="hs.agent_id" @change="hisobotFiltr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></select></template>
+        <template v-if="hs.tur !== 'buyumlar'"><Tanlov ikon="agent" v-model="hs.agent_id" @change="hisobotFiltr"><option value="">Barcha agentlar</option><AgentOptlar :royxat="agentlar"/></Tanlov></template>
         <template v-if="hs.tur === 'agentlar'">
-          <select v-model="hs.territoriya_id" @change="hisobotFiltr"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
+          <Tanlov ikon="hudud" v-model="hs.territoriya_id" @change="hisobotFiltr"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></Tanlov>
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input v-model="hs.faqatBor" type="checkbox"/> Faqat buyumi borlar</label>
         </template>
-        <select v-if="hs.tur === 'mijozlar'" v-model="hs.buyum_id" @change="hisobotFiltr"><option value="">Barcha buyumlar</option><option v-for="b in katalog" :key="b.id" :value="b.id">{{ b.nomi }}</option></select>
+        <Tanlov ikon="tovar" v-if="hs.tur === 'mijozlar'" v-model="hs.buyum_id" @change="hisobotFiltr"><option value="">Barcha buyumlar</option><option v-for="b in katalog" :key="b.id" :value="b.id">{{ b.nomi }}</option></Tanlov>
       </div>
 
       <div v-if="hs.tur === 'agentlar'" class="pl-card">
@@ -373,10 +373,10 @@ onMounted(() => {
           </div>
           <div v-if="kerakDan || kerakGa" class="by-ikki">
             <label v-if="kerakDan" class="pl-f"><span>Kimdan <i>*</i></span>
-              <select v-model="hm.dan" @change="danOzgardi"><option value="">— Agentni tanlang —</option><AgentOptlar :royxat="agentlar" faolsiz/></select>
+              <Tanlov ikon="agent" v-model="hm.dan" @change="danOzgardi"><option value="">Agentni tanlang</option><AgentOptlar :royxat="agentlar" faolsiz/></Tanlov>
             </label>
             <label v-if="kerakGa" class="pl-f"><span>Kimga <i>*</i></span>
-              <select v-model="hm.ga"><option value="">— Agentni tanlang —</option><option v-for="a in gaTanlov" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
+              <Tanlov ikon="agent" v-model="hm.ga"><option value="">Agentni tanlang</option><option v-for="a in gaTanlov" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
             </label>
           </div>
           <div v-if="!kerakDan || hm.dan" class="pl-f"><span>Buyumlar <i>*</i></span>
@@ -396,7 +396,7 @@ onMounted(() => {
               </table>
             </div>
             <div v-if="qoshiladigan.length" class="pl-fil">
-              <select v-model="hm.qosh" style="min-width:260px" @change="buyumQosh"><option value="">+ Buyum qo'shish…</option><option v-for="b in qoshiladigan" :key="b.id" :value="b.id">{{ b.nomi }}{{ b.bor != null ? ` — ${b.bor} bor` : '' }}</option></select>
+              <Tanlov ikon="tovar" v-model="hm.qosh" style="min-width:260px" @change="buyumQosh"><option value="">Buyum qo'shish</option><option v-for="b in qoshiladigan" :key="b.id" :value="b.id">{{ b.nomi }}{{ b.bor != null ? ` — ${b.bor} bor` : '' }}</option></Tanlov>
             </div>
           </div>
           <label class="pl-f"><span>Izoh</span><input v-model="hm.izoh" maxlength="500" placeholder="Ixtiyoriy"/></label>

@@ -100,7 +100,7 @@ function eksport() {
           <span class="hs-karta-ic"><svg viewBox="0 0 24 24" v-html="IKON.quti"/></span>
           <div class="hs-kt"><h2>Tovarlar ro'yxati</h2><p>{{ rows.length }} ta · ustun nomini bosib saralang</p></div>
           <div class="hs-kr">
-            <select v-model="turkum" class="hs-sel"><option value="">Barcha turkumlar</option><option v-for="t in turkumlar" :key="t">{{ t }}</option></select>
+            <Tanlov ikon="turkum" v-model="turkum" class="hs-sel"><option value="">Barcha turkumlar</option><option v-for="t in turkumlar" :key="t">{{ t }}</option></Tanlov>
             <input v-model="qidir" class="hs-inp" placeholder="Tovar nomi…"/>
           </div>
         </div>

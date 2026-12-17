@@ -47,21 +47,21 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input v-model="searchQ" class="sv-search-in" placeholder="Agent qidirish..."/>
       </div>
-      <select class="sv-fsel" v-model="filterHudud">
+      <Tanlov ikon="hudud" class="sv-fsel" v-model="filterHudud">
         <option value="">Barcha hududlar</option>
         <option v-for="t in sprav.territoriyalar" :key="t.id" :value="t.id">{{ t.nomi }}</option>
-      </select>
+      </Tanlov>
       <!-- 2026-12-15 diller ajratildi: bu sahifada faqat agentlar
-      <select v-if="dillerQollab" class="sv-fsel" v-model="filterDiller">
+      <Tanlov ikon="odamlar" v-if="dillerQollab" class="sv-fsel" v-model="filterDiller">
         <option value="">Agent va dillerlar</option>
         <option value="yoq">Faqat agentlar</option>
         <option value="ha">Faqat dillerlar</option>
-      </select>
+      </Tanlov>
       -->
-      <select v-if="superAgentlar.length" class="sv-fsel" v-model="filterSuper">
+      <Tanlov ikon="agent" v-if="superAgentlar.length" class="sv-fsel" v-model="filterSuper">
         <option value="">Barcha super agentlar</option>
         <option v-for="s in superAgentlar" :key="s.id" :value="s.id">{{ s.fullname }} ({{ boysunuvchilar(s.id).length }})</option>
-      </select>
+      </Tanlov>
       <div class="sv-sort-group">
         <button v-for="s in SORTS" :key="s.key" :class="['sv-sort-btn',sortBy===s.key&&'sv-sort-btn--on']" @click="sortBy=s.key">{{ s.label }}</button>
       </div>
@@ -367,15 +367,15 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input v-model="mijozSearch" class="sv-tab-srch-in" placeholder="Mijoz qidirish..."/>
             </div>
-            <select class="sv-fsel" v-model="mijozSinf">
+            <Tanlov ikon="sinf" class="sv-fsel" v-model="mijozSinf">
               <option value="">Barcha sinflar</option>
               <option v-for="s in ['A','B','C','D']" :key="s" :value="s">{{ s }}-sinf</option>
-            </select>
-            <select class="sv-fsel" v-model="mijozStatus">
+            </Tanlov>
+            <Tanlov ikon="holat" class="sv-fsel" v-model="mijozStatus">
               <option value="">Barcha holat</option>
               <option value="faol">Faol</option>
               <option value="nofaol">Nofaol</option>
-            </select>
+            </Tanlov>
             <span class="sv-tab-cnt">{{ filteredMijozlar.length }} ta</span>
           </div>
           <div class="sv-table-wrap">
@@ -836,10 +836,10 @@
                 <template v-if="superQollab && !form.diller">
                   <div class="fm-field">
                     <label class="fm-label">Kimga bo'ysunadi (super agent)</label>
-                    <select v-model="form.super_agent_id" class="fm-input fm-input--sel">
-                      <option value="">— Super agent yo'q —</option>
+                    <Tanlov ikon="agent" v-model="form.super_agent_id" class="fm-input fm-input--sel">
+                      <option value="">Super agent yo'q</option>
                       <option v-for="s in superTanlov" :key="s.id" :value="s.id">{{ s.fullname }}{{ s.hudud ? ' · ' + s.hudud : '' }}</option>
-                    </select>
+                    </Tanlov>
                     <small v-if="!superTanlov.length" class="fm-hint">Hali super agent yo'q — avval biror agentga "Super agent" belgisini qo'ying</small>
                   </div>
                   <div class="fm-field">

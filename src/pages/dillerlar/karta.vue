@@ -309,7 +309,7 @@ onMounted(yukla)
               </table>
             </div>
             <div class="pl-fil">
-              <select v-model="bm.qosh" style="min-width:300px" @change="bTovarQosh"><option value="">+ Tovar qo'shish…</option><option v-for="x in bQoshiladigan" :key="x.id" :value="x.id">{{ x.nomi }} — omborda {{ miq(mavjud(x)) }}{{ dillerNarx.get(x.id) ? ' · ' + fmt(dillerNarx.get(x.id)) : '' }}</option></select>
+              <Tanlov ikon="tovar" v-model="bm.qosh" style="min-width:300px" @change="bTovarQosh"><option value="">Tovar qo'shish</option><option v-for="x in bQoshiladigan" :key="x.id" :value="x.id">{{ x.nomi }} — omborda {{ miq(mavjud(x)) }}{{ dillerNarx.get(x.id) ? ' · ' + fmt(dillerNarx.get(x.id)) : '' }}</option></Tanlov>
             </div>
             <div class="pl-f"><span>To'lov</span>
               <div class="pl-seg" style="align-self:flex-start">
@@ -321,7 +321,7 @@ onMounted(yukla)
             <div class="dk-ikki">
               <label v-if="bm.tolov === 'qisman'" class="pl-f"><span>Hozir to'landi (so'm) <i>*</i></span><NumberInput v-model="bm.tolangan" :bosh="null" css-class="dk-full" placeholder="0"/></label>
               <label v-if="bm.tolov !== 'qarz'" class="pl-f"><span>Pul tushadigan kassa <i>*</i></span>
-                <select v-model="bm.kassa_id"><option value="">— Kassani tanlang —</option><option v-for="k in kassalar" :key="k.id" :value="k.id">{{ k.nomi }} · {{ k.tur === 'plastik' ? 'plastik' : 'naqd' }}</option></select>
+                <Tanlov ikon="kassa" v-model="bm.kassa_id"><option value="">Kassani tanlang</option><option v-for="k in kassalar" :key="k.id" :value="k.id">{{ k.nomi }} · {{ k.tur === 'plastik' ? 'plastik' : 'naqd' }}</option></Tanlov>
                 <small v-if="!kassalar.length" class="pl-neg">Faol kassa yo'q — Moliya → Kassalar bo'limida qo'shing</small>
               </label>
             </div>
@@ -351,7 +351,7 @@ onMounted(yukla)
           <dl class="pl-kv"><dt>Hozirgi qarzi</dt><dd class="pl-neg">{{ fmt(d?.qarz) }} so'm</dd><template v-if="Number(tm.summa) > 0"><dt>To'lovdan keyin</dt><dd>{{ fmt(Math.max(0, (d?.qarz || 0) - Number(tm.summa))) }} so'm</dd></template></dl>
           <label class="pl-f"><span>Summa (so'm) <i>*</i></span><NumberInput v-model="tm.summa" :bosh="null" css-class="dk-full" placeholder="0"/><button type="button" class="pl-link" style="align-self:flex-start" @click="tm.summa = d?.qarz || 0">Butun qarzni kiritish</button></label>
           <label class="pl-f"><span>Kassa <i>*</i></span>
-            <select v-model="tm.kassa_id"><option value="">— Kassani tanlang —</option><option v-for="k in kassalar" :key="k.id" :value="k.id">{{ k.nomi }} · {{ k.tur === 'plastik' ? 'plastik' : 'naqd' }} · {{ fmt(k.balans) }}</option></select>
+            <Tanlov ikon="kassa" v-model="tm.kassa_id"><option value="">Kassani tanlang</option><option v-for="k in kassalar" :key="k.id" :value="k.id">{{ k.nomi }} · {{ k.tur === 'plastik' ? 'plastik' : 'naqd' }} · {{ fmt(k.balans) }}</option></Tanlov>
             <small v-if="!kassalar.length" class="pl-neg">Faol kassa yo'q — Moliya → Kassalar bo'limida qo'shing</small>
           </label>
           <label class="pl-f"><span>Izoh</span><input v-model="tm.izoh" maxlength="500" placeholder="Ixtiyoriy"/></label>
@@ -386,7 +386,7 @@ onMounted(yukla)
             </table>
           </div>
           <div v-if="qQoshiladigan.length" class="pl-fil">
-            <select v-model="qm.qosh" style="min-width:300px" @change="qTovarQosh"><option value="">+ Tovar qo'shish…</option><option v-for="x in qQoshiladigan" :key="x.kalit" :value="x.kalit">{{ x.nomi }}{{ x.brak ? ' (brak)' : '' }} — {{ miq(x.bor) }} bor</option></select>
+            <Tanlov ikon="tovar" v-model="qm.qosh" style="min-width:300px" @change="qTovarQosh"><option value="">Tovar qo'shish</option><option v-for="x in qQoshiladigan" :key="x.kalit" :value="x.kalit">{{ x.nomi }}{{ x.brak ? ' (brak)' : '' }} — {{ miq(x.bor) }} bor</option></Tanlov>
           </div>
           <dl class="pl-kv">
             <dt>Qaytariladigan summa</dt><dd :class="{ 'pl-neg': qJami > (d?.qarz || 0) }">{{ fmt(qJami) }} so'm</dd>

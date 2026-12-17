@@ -533,7 +533,7 @@ const IKON = {
               <template v-if="plastik">
                 <label class="ws-f">
                   <span>Plastik kassa</span>
-                  <select class="ws-in" v-model="plKassa"><option value="">— Kassani tanlang —</option><option v-for="k in plastikKassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option></select>
+                  <Tanlov ikon="kassa" class="ws-in" v-model="plKassa"><option value="">Kassani tanlang</option><option v-for="k in plastikKassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option></Tanlov>
                 </label>
                 <div class="ws-f">
                   <span>Chek (rasm yoki PDF) — majburiy</span>
@@ -551,7 +551,7 @@ const IKON = {
               <template v-if="naqdKassaKerak">
                 <label v-if="naqdKassalar.length" class="ws-f">
                   <span>Naqd kassa</span>
-                  <select class="ws-in" v-model="nqKassa"><option value="">— Kassani tanlang —</option><option v-for="k in naqdKassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option></select>
+                  <Tanlov ikon="kassa" class="ws-in" v-model="nqKassa"><option value="">Kassani tanlang</option><option v-for="k in naqdKassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option></Tanlov>
                 </label>
                 <p v-else class="ws-muammo">{{ NAQD_KASSA_YOQ }}. Qarzga sotish mumkin.</p>
               </template>

@@ -18,10 +18,10 @@
     <!-- ══ REJA BELGILASH ══ -->
     <div v-if="tab==='reja'" class="hp-panel">
       <div class="rj-toolbar">
-        <select v-model="rAgent" class="hp-select" @change="loadReja">
+        <Tanlov ikon="agent" v-model="rAgent" class="hp-select" @change="loadReja">
           <option value="">Agentni tanlang</option>
           <option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option>
-        </select>
+        </Tanlov>
         <input v-model="rSana" type="date" class="hp-date" @change="loadReja"/>
         <button class="rj-btn rj-btn--ghost" @click="genModalOpen = true" :disabled="!rAgent">
           🔁 Haftalik avto-generatsiya

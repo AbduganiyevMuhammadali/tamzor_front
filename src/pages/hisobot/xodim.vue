@@ -93,9 +93,9 @@ function eksport() {
       <button class="hs-btn hs-btn--s" :disabled="!d" @click="chopEt"><svg viewBox="0 0 24 24" v-html="IKON.chek"/>Chop etish</button>
     </template>
     <template #filtr>
-      <select v-model="tanlov" class="hs-sel xh-sel">
+      <Tanlov ikon="agent" v-model="tanlov" class="hs-sel xh-sel">
         <option v-for="a in d?.agentlar_royxat || []" :key="a.id" :value="a.id">{{ a.nomi }}{{ a.avtolavka ? ' · Van Sell' : '' }}</option>
-      </select>
+      </Tanlov>
     </template>
 
     <div v-if="!d" class="hs-grid hs-grid--kpi"><div v-for="i in 6" :key="i" class="hs-skelet" style="height:104px"/></div>

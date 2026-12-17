@@ -225,15 +225,15 @@ const sparkPoints = computed(() => {
         </button>
       </div>
       <template v-if="tab !== 'diller'">
-      <select v-model="filter.ombor" class="qd-sel">
+      <Tanlov ikon="ombor" v-model="filter.ombor" class="qd-sel">
         <option value="">{{ tab === 'agent' ? 'Barcha agent omborlari' : 'Barcha kompaniya omborlari' }}</option>
         <option v-for="o in omborlar" :key="o" :value="o">{{ o }}</option>
-      </select>
-      <select v-model="filter.turkum" class="qd-sel">
+      </Tanlov>
+      <Tanlov ikon="turkum" v-model="filter.turkum" class="qd-sel">
         <option value="">Barcha turkumlar</option>
         <option v-for="t in turkumlar" :key="t">{{ t }}</option>
-      </select>
-      <select v-model="filter.brak" class="qd-sel"><option value="">Yaroqli va brak</option><option value="yoq">Faqat yaroqli</option><option value="ha">Faqat brak</option></select>
+      </Tanlov>
+      <Tanlov ikon="holat" v-model="filter.brak" class="qd-sel"><option value="">Yaroqli va brak</option><option value="yoq">Faqat yaroqli</option><option value="ha">Faqat brak</option></Tanlov>
       </template>
       <button class="qd-refresh" @click="tab === 'diller' ? dillerRef?.yukla() : load()" :class="{ 'qd-refresh--spin': loading }" title="Yangilash">
         <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>

@@ -164,17 +164,17 @@
 
               <div class="km-field">
                 <label>Kategoriya</label>
-                <select v-model="addForm.kategoriya" v-maydon:kategoriya="af" class="km-in">
+                <Tanlov ikon="turkum" v-model="addForm.kategoriya" v-maydon:kategoriya="af" class="km-in">
                   <option v-for="k in katOptions" :key="k.key" :value="k.key">{{ k.label }}</option>
-                </select>
+                </Tanlov>
               </div>
 
               <div class="km-field" v-if="addForm.kategoriya === 'mijoz_tolov'">
                 <label>Mijoz</label>
-                <select v-model="addForm.mijoz_id" class="km-in">
-                  <option value="">Tanlang...</option>
+                <Tanlov ikon="mijoz" v-model="addForm.mijoz_id" class="km-in">
+                  <option value="">Tanlang</option>
                   <option v-for="m in mijozlar" :key="m.id" :value="m.id">{{ m.nomi }} ({{ fmtShort(m.balans) }})</option>
-                </select>
+                </Tanlov>
                 <!-- Mijoz to'lovi qarzidan oshmaydi (backend §26) -->
                 <div v-if="tolovMijoz" class="km-qarz" :class="{ yoq: mijozQarz <= 0 }">
                   <span v-if="mijozQarz > 0">Qarz: <b>{{ fmtSum(mijozQarz) }} so'm</b></span>
@@ -192,20 +192,20 @@
                 </div>
                 <div class="km-field">
                   <label>To'lov usuli</label>
-                  <select v-model="addForm.tolov_usul" class="km-in">
+                  <Tanlov ikon="usul" v-model="addForm.tolov_usul" class="km-in">
                     <option value="naqt">Naqd</option>
                     <option value="karta">Karta</option>
                     <option value="bank">Bank</option>
-                  </select>
+                  </Tanlov>
                 </div>
               </div>
 
               <div v-if="kassalar.length" class="km-field">
                 <label>Kassa</label>
-                <select v-model="addForm.kassa_id" class="km-in" @change="kassaTanlandi">
-                  <option value="">— Kassasiz (umumiy) —</option>
+                <Tanlov ikon="kassa" v-model="addForm.kassa_id" class="km-in" @change="kassaTanlandi">
+                  <option value="">Kassasiz (umumiy)</option>
                   <option v-for="k in kassalar.filter(x => x.faol)" :key="k.id" :value="k.id">{{ k.nomi }} · {{ k.tur === 'plastik' ? 'plastik' : 'naqd' }}{{ k.balans != null ? ' · ' + fmtSum(k.balans) : '' }}</option>
-                </select>
+                </Tanlov>
                 <small v-if="addForm.tur === 'chiqim' && addForm.kassa_id && Number(addForm.summa) > Number(kassalar.find(k => k.id === addForm.kassa_id)?.balans ?? Infinity)" style="color:#b91c1c;font-size:11.5px">Kassada yetarli mablag' yo'q — chiqim saqlanmaydi</small>
               </div>
 

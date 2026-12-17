@@ -46,10 +46,10 @@ function och(r: any) { if (r.hujjat?.yol) router.push(r.hujjat.yol) }
   <HisobotSahifa :ikon="IKON.kitob" nom="Ombor jurnali" savol="Har bir tovar harakati: qayerdan kirdi, qayerga chiqdi va qaysi hujjat bilan"
     :izohlar="IZOH" :yuklanmoqda="yuklanmoqda">
     <template #filtr>
-      <select v-model="ombor" class="hs-sel">
+      <Tanlov ikon="ombor" v-model="ombor" class="hs-sel">
         <option value="">Barcha omborlar</option>
         <option v-for="o in d?.omborlar || []" :key="o" :value="o">{{ o }}</option>
-      </select>
+      </Tanlov>
       <input v-model="qidir" class="hs-inp" placeholder="Tovar nomi…"/>
     </template>
 

@@ -273,11 +273,11 @@ onMounted(yukla)
         <input v-model="forma.nomi" v-maydon:nomi="ff" class="np-in" placeholder="Masalan: Supermarket VIP"/>
         <!-- 2026-12-15 optom yashirildi: mavjud optom ro'yxatini tahrirlashda tur maydoni chiqmaydi — qiymati o'zgarmay qaytib ketadi -->
         <label v-if="forma.tur !== 'optom'" class="np-lbl">Tur</label>
-        <select v-if="forma.tur !== 'optom'" v-model="forma.tur" class="np-in">
+        <Tanlov ikon="narx" v-if="forma.tur !== 'optom'" v-model="forma.tur" class="np-in">
           <option value="chakana">Chakana</option>
           <!-- 2026-12-15 optom yashirildi: <option value="optom">Optom</option> -->
           <option value="maxsus">Maxsus</option>
-        </select>
+        </Tanlov>
         <label class="np-lbl">Izoh</label>
         <input v-model="forma.izoh" v-maydon:izoh="ff" class="np-in" placeholder="ixtiyoriy"/>
         <label class="np-chk"><input type="checkbox" v-model="forma.standart"/> Shu turdagi mijozlar uchun standart ro'yxat</label>

@@ -23,10 +23,10 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input v-model="search" maxlength="100" @keydown.enter="qd.darhol()" placeholder="Mijoz yoki raqam..." class="pg-si"/>
       </div>
-      <select class="pg-sel" v-model="fAgent" @change="load">
+      <Tanlov ikon="agent" class="pg-sel" v-model="fAgent" @change="load">
         <option value="">Barcha agentlar</option>
         <option v-for="a in sprav.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option>
-      </select>
+      </Tanlov>
       <!-- Buyurtma yo'li — bosqichlar tartibida, har biri filtr -->
       <div class="pg-chips">
         <button class="pg-chip" :class="{ on: fHolat==='' }" @click="setTab('')">
@@ -432,12 +432,12 @@
                   <div class="m-det-grid">
                     <div class="m-det-f">
                       <label>To'lov turi</label>
-                      <select v-model="form.tolov_turi" class="m-det-in">
-                        <option value="">—</option>
+                      <Tanlov ikon="usul" v-model="form.tolov_turi" class="m-det-in">
+                        <option value="">Tanlanmagan</option>
                         <option value="naqt">Naqd</option>
                         <option value="naqtsiz">Naqd pulsiz</option>
                         <option value="muddatli">Muddatli</option>
-                      </select>
+                      </Tanlov>
                     </div>
                     <div class="m-det-f">
                       <label>Ekspeditor</label>
@@ -445,9 +445,9 @@
                     </div>
                     <div class="m-det-f">
                       <label>Ombor</label>
-                      <select v-model="form.ombor" class="m-det-in">
+                      <Tanlov ikon="ombor" v-model="form.ombor" class="m-det-in">
                         <option v-for="o in sprav.omborlar" :key="o" :value="o">{{ o }}</option>
-                      </select>
+                      </Tanlov>
                     </div>
                     <div class="m-det-f">
                       <label>Izoh</label>

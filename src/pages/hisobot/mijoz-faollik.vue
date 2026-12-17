@@ -84,11 +84,11 @@ onMounted(() => {
       <label class="mf-min" title="Shu oyda kamida shuncha zakaz bergan mijoz faol hisoblanadi">Kamida
         <input v-model="f.min" type="number" min="1" max="1000" step="1" @change="f.min = minSon; filtr()"/> ta zakaz
       </label>
-      <select v-model="f.agent_id" @change="filtr">
+      <Tanlov ikon="agent" v-model="f.agent_id" @change="filtr">
         <option value="">Barcha agentlar</option>
         <!-- 2026-12-15 diller ajratildi: <option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.nomi }}{{ a.diller ? ' (diller)' : '' }}</option> -->
         <AgentOptlar :royxat="agentlar"/>
-      </select>
+      </Tanlov>
       <input v-model="search" class="mf-q" maxlength="100" placeholder="Mijoz nomi yoki telefon" @input="f.page = 1" @keydown.enter="qd.darhol()"/>
     </div>
 

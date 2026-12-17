@@ -82,11 +82,11 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
         </div>
         <div class="pt-fg">
           <label class="pt-flbl">Ombor</label>
-          <select v-model="filter.ombor" @change="loadData" class="pt-fin pt-fsel">
+          <Tanlov ikon="ombor" v-model="filter.ombor" @change="loadData" class="pt-fin pt-fsel">
             <option value="">Barcha omborlar</option>
             <option>Основной склад</option>
             <option>Запасной склад</option>
-          </select>
+          </Tanlov>
         </div>
         <div class="pt-fg">
           <label class="pt-flbl">Turkum</label>

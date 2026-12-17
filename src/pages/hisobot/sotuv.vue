@@ -61,10 +61,10 @@ function eksport() {
       <button class="hs-btn hs-btn--s" :disabled="!d" @click="eksport"><svg viewBox="0 0 24 24" v-html="IKON.yuklab"/>Excel</button>
     </template>
     <template #filtr>
-      <select v-model="agent" class="hs-sel">
+      <Tanlov ikon="agent" v-model="agent" class="hs-sel">
         <option value="">Barcha agentlar</option>
         <option v-for="a in d?.agentlar_royxat || []" :key="a.id" :value="a.id">{{ a.nomi }}</option>
-      </select>
+      </Tanlov>
     </template>
 
     <div v-if="!d" class="hs-grid hs-grid--kpi"><div v-for="i in 5" :key="i" class="hs-skelet" style="height:104px"/></div>

@@ -84,11 +84,11 @@ const hisoblashLabels = { foiz: 'Foiz (%)', summa: 'Summa (UZS)', mahsulot: 'Mah
         <div class="fm-row">
           <div class="fm-field">
             <label class="fm-lbl">Hisoblash usuli</label>
-            <select v-model="form.hisoblash" class="fm-sel">
+            <Tanlov ikon="narx" v-model="form.hisoblash" class="fm-sel">
               <option value="foiz">Foiz (%)</option>
               <option value="summa">Summa (UZS)</option>
               <option value="mahsulot">Mahsulot (kg)</option>
-            </select>
+            </Tanlov>
           </div>
           <div class="fm-field">
             <label class="fm-lbl">Qiymat</label>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* <select> ichidagi agentlar ro'yxati: dillerlar agentlar orasida emas, alohida "Dillerlar" guruhida.
+/* <Tanlov> ichidagi agentlar ro'yxati: dillerlar agentlar orasida emas, alohida "Dillerlar" guruhida.
    Ro'yxatda `diller` maydoni bo'lmasa (ba'zi API'lar bermaydi) — dillerlar id'lari `dillerIds` orqali beriladi. */
 import { computed } from 'vue'
 const props = defineProps<{ royxat: any[]; dillerIds?: Set<number> | null; faolsiz?: boolean }>()

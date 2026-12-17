@@ -145,7 +145,7 @@
               <label class="qz-f"><span>Summa (so'm) *</span><NumberInput v-model="amal.summa" v-maydon:summa="hf" placeholder="0" ref="summaInp"/></label>
               <label class="qz-f"><span>Sana</span><input type="date" v-model="amal.sana" v-maydon:sana="hf"/></label>
               <label class="qz-f"><span>To'lov usuli</span>
-                <select v-model="amal.tolov_usul" :disabled="!!amal.kassa_id" :title="amal.kassa_id ? 'To\'lov usuli kassa turidan olinadi' : ''"><option value="naqt">Naqd</option><option value="karta">Karta</option><option value="bank">Bank</option></select>
+                <Tanlov ikon="usul" v-model="amal.tolov_usul" :disabled="!!amal.kassa_id" :title="amal.kassa_id ? 'To\'lov usuli kassa turidan olinadi' : ''"><option value="naqt">Naqd</option><option value="karta">Karta</option><option value="bank">Bank</option></Tanlov>
               </label>
               <div class="qz-f"><span>Kassa (ixtiyoriy)</span><KassaTanlov v-model="amal.kassa_id" :summa="amal.summa" :chiqim="kassaChiqim" @kassa="kassaTanlandi"/></div>
               <label v-if="amal.tur === 'qarz_berdik' || amal.tur === 'qarz_oldik'" class="qz-f"><span>Qaytarish muddati</span><input type="date" v-model="amal.muddat" v-maydon:muddat="hf"/></label>
@@ -178,7 +178,7 @@
               <label class="qz-f full"><span>Ism / tashkilot *</span><input v-model="sh.ism" v-maydon:ism="shf" maxlength="150" placeholder="Masalan: Akmal aka (qo'shni do'kon)"/></label>
               <label class="qz-f"><span>Telefon</span><input v-model="sh.telefon" v-maydon:telefon="shf" maxlength="30" placeholder="+998"/></label>
               <label v-if="sh.id" class="qz-f"><span>Holati</span>
-                <select v-model="sh.faol"><option :value="true">Faol</option><option :value="false">Nofaol</option></select>
+                <Tanlov ikon="holat" v-model="sh.faol"><option :value="true">Faol</option><option :value="false">Nofaol</option></Tanlov>
               </label>
               <label class="qz-f full"><span>Izoh</span><input v-model="sh.izoh" v-maydon:izoh="shf" placeholder="Kim, qanday kelishuv"/></label>
             </div>

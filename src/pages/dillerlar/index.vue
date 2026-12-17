@@ -68,7 +68,7 @@ onMounted(() => { agentApi.spravochnik().then(d => { viloyatlar.value = d?.terri
 
     <div class="pl-fil">
       <input v-model="qidiruv" maxlength="100" placeholder="Diller qidirish…" style="min-width:220px" @keydown.enter="qd.darhol()"/>
-      <select v-model="f.territoriya_id" @change="qd.filtr()"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
+      <Tanlov ikon="hudud" v-model="f.territoriya_id" @change="qd.filtr()"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></Tanlov>
     </div>
     <p v-if="xato" class="pl-err">{{ xato }}</p>
 

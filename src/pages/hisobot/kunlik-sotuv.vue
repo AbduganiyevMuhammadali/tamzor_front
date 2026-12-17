@@ -118,7 +118,7 @@ function excel() {
       <input v-model="dan" type="date" :max="gacha || B" aria-label="Boshlanish sanasi"/><span class="pl-mut">—</span><input v-model="gacha" type="date" :min="dan" :max="B" aria-label="Tugash sanasi"/>
       <button class="pl-btn pl-btn--p" :disabled="yuklanmoqda" @click="yukla">Ko'rsatish</button>
       <div class="pl-seg"><button v-for="d in DAVRLAR" :key="d.nom" :class="{ on: olingan.dan === d.dan && olingan.gacha === d.gacha }" @click="davr(d)">{{ d.nom }}</button></div>
-      <select v-model="viloyat" aria-label="Viloyat"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></select>
+      <Tanlov ikon="hudud" v-model="viloyat" aria-label="Viloyat"><option value="">Barcha viloyatlar</option><option v-for="v in viloyatlar" :key="v.id" :value="v.id">{{ v.nomi }}</option></Tanlov>
       <div class="pl-seg"><button v-for="x in ([['ikkala', 'Hajm va summa'], ['hajm', 'Hajm'], ['summa', 'Summa']] as const)" :key="x[0]" :class="{ on: korinish === x[0] }" @click="korinish = x[0]">{{ x[1] }}</button></div>
       <label class="ks-ch"><input v-model="boshlar" type="checkbox"/> Sotuvi yo'q agentlar ham</label>
       <label class="ks-ch"><input v-model="sklad" type="checkbox" @change="yukla"/> Skladdan sotuvni qo'shish</label>

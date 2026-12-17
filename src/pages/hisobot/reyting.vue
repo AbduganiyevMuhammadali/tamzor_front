@@ -70,10 +70,10 @@ function eksport() {
   <HisobotSahifa :ikon="IKON.agent" nom="Mijozlar reytingi" savol="Kim ishonchli, kim xavfli, nega rad etishadi va kim to'lovni surib yuribdi"
     :izohlar="IZOH" :yuklanmoqda="yuklanmoqda">
     <template #amal>
-      <select v-model="agent" class="hs-sel">
+      <Tanlov ikon="agent" v-model="agent" class="hs-sel">
         <option value="">Barcha agentlar</option>
         <option v-for="a in d?.agentlar_royxat || []" :key="a.id" :value="a.id">{{ a.nomi }}</option>
-      </select>
+      </Tanlov>
       <button class="hs-btn hs-btn--s" :disabled="!d" @click="eksport"><svg viewBox="0 0 24 24" v-html="IKON.yuklab"/>Excel</button>
     </template>
 

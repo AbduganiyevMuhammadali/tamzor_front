@@ -11,10 +11,10 @@
 
     <!-- Filtrlar -->
     <div class="hp-filters">
-      <select v-model="fDostavchi" class="hp-select" @change="load">
+      <Tanlov ikon="dostavchi" v-model="fDostavchi" class="hp-select" @change="load">
         <option value="">Barcha dostavchilar</option>
         <option v-for="d in dostavchilar" :key="d.id" :value="d.id">{{ d.ism }}</option>
-      </select>
+      </Tanlov>
       <input v-model="fSana" type="date" class="hp-date" @change="load"/>
     </div>
 
@@ -58,12 +58,12 @@
 
           <!-- Hujjat qo'shish -->
           <div class="ts-add-block">
-            <select v-model="addArizaId" class="hp-select" style="width:100%">
-              <option value="">Tayinlanmagan hujjat qo'shish...</option>
+            <Tanlov ikon="hujjat" v-model="addArizaId" class="hp-select" style="width:100%">
+              <option value="">Tayinlanmagan hujjat qo'shish</option>
               <option v-for="a in tayinlanmagan" :key="a.id" :value="a.id">
                 {{ a.raqam }} — {{ a.mijoz_nomi || a.mijoz?.nomi }} ({{ fmtSum(a.jami_summa) }})
               </option>
-            </select>
+            </Tanlov>
             <button class="ts-btn ts-btn--sm" :disabled="!addArizaId" @click="addAriza">Qo'shish</button>
           </div>
         </div>
@@ -78,10 +78,10 @@
         <div class="ts-modal-title">Yangi trip sheet</div>
         <div class="ts-modal-row">
           <label>Dostavchik</label>
-          <select v-model="newDostavchi" class="hp-select">
+          <Tanlov ikon="dostavchi" v-model="newDostavchi" class="hp-select">
             <option value="">Tanlang</option>
             <option v-for="d in dostavchilar" :key="d.id" :value="d.id">{{ d.ism }}</option>
-          </select>
+          </Tanlov>
         </div>
         <div class="ts-modal-row">
           <label>Sana</label>

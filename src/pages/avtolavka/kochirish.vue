@@ -183,9 +183,9 @@ onMounted(async () => {
 
     <div class="pl-fil">
       <input v-model="f.dan" type="date" :max="f.gacha || undefined" @change="filtr"/><span class="pl-mut">—</span><input v-model="f.gacha" type="date" :min="f.dan || undefined" @change="filtr"/>
-      <select v-model="f.agent_id" title="Agent — ko'chirishning istalgan tomonida" @change="filtr"><option value="">Agent (har ikki tomon)</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
-      <select v-model="f.dan_agent_id" @change="filtr"><option value="">Kimdan — hammasi</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
-      <select v-model="f.ga_agent_id" @change="filtr"><option value="">Kimga — hammasi</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
+      <Tanlov ikon="agent" v-model="f.agent_id" title="Agent — ko'chirishning istalgan tomonida" @change="filtr"><option value="">Agent (har ikki tomon)</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
+      <Tanlov ikon="agent" v-model="f.dan_agent_id" @change="filtr"><option value="">Kimdan — hammasi</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
+      <Tanlov ikon="agent" v-model="f.ga_agent_id" @change="filtr"><option value="">Kimga — hammasi</option><option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
       <div class="pl-seg">
         <button v-for="h in [['', 'Hammasi'], ['faol', 'Faol'], ['bekor', 'Bekor qilingan']]" :key="h[0]" :class="{ on: f.holat === h[0] }" @click="f.holat = h[0]; filtr()">{{ h[1] }}</button>
       </div>
@@ -269,11 +269,11 @@ onMounted(async () => {
           <div class="ko-ikki">
             <label class="pl-f"><span>Kimdan <i>*</i></span>
               <input v-if="m.id" :value="m.danNomi" disabled/>
-              <select v-else v-model="m.dan" @change="danOzgardi"><option value="">— Agentni tanlang —</option><option v-for="a in tanlov" :key="a.id" :value="a.id">{{ a.fullname }}{{ a.faol === false ? ' (faolsiz)' : '' }}</option></select>
+              <Tanlov ikon="agent" v-else v-model="m.dan" @change="danOzgardi"><option value="">Agentni tanlang</option><option v-for="a in tanlov" :key="a.id" :value="a.id">{{ a.fullname }}{{ a.faol === false ? ' (faolsiz)' : '' }}</option></Tanlov>
             </label>
             <label class="pl-f"><span>Kimga <i>*</i></span>
               <input v-if="m.id" :value="m.gaNomi" disabled/>
-              <select v-else v-model="m.ga" :disabled="!m.dan"><option value="">— Agentni tanlang —</option><option v-for="a in gaTanlov" :key="a.id" :value="a.id">{{ a.fullname }}</option></select>
+              <Tanlov ikon="agent" v-else v-model="m.ga" :disabled="!m.dan"><option value="">Agentni tanlang</option><option v-for="a in gaTanlov" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
             </label>
           </div>
 
@@ -299,7 +299,7 @@ onMounted(async () => {
               </table>
             </div>
             <div v-if="qoshiladigan.length" class="pl-fil">
-              <select v-model="m.qoshTovar" style="min-width:260px" @change="tovarQosh"><option value="">+ Tovar qo'shish…</option><option v-for="q in qoshiladigan" :key="q.tovar_id" :value="q.tovar_id">{{ q.nomi }} — {{ miqdorMatn(q.dona, q) }} bor</option></select>
+              <Tanlov ikon="tovar" v-model="m.qoshTovar" style="min-width:260px" @change="tovarQosh"><option value="">Tovar qo'shish</option><option v-for="q in qoshiladigan" :key="q.tovar_id" :value="q.tovar_id">{{ q.nomi }} — {{ miqdorMatn(q.dona, q) }} bor</option></Tanlov>
               <button v-if="!m.id" type="button" class="pl-btn sm" title="Agentdagi hamma tovarni to'liq ko'chirish (omborini bo'shatish)" @click="hammasiniQosh">Hammasini qo'shish</button>
             </div>
           </div>

@@ -7,10 +7,10 @@
         <p class="hp-sub">Agentlarning maydondagi faoliyati — audit, sotmaslik, savdo va marshrut</p>
       </div>
       <div class="hp-filters">
-        <select v-model="fAgent" class="hp-select" @change="reload">
+        <Tanlov ikon="agent" v-model="fAgent" class="hp-select" @change="reload">
           <option value="">Barcha agentlar</option>
           <option v-for="a in agentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option>
-        </select>
+        </Tanlov>
         <input v-model="dateFrom" type="date" class="hp-date" @change="reload"/>
         <input v-model="dateTo" type="date" class="hp-date" @change="reload"/>
       </div>

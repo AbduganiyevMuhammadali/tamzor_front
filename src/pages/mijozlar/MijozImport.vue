@@ -72,10 +72,10 @@
                 <div class="im-map">
                   <div v-for="m in o.maydonlar" :key="m.k" class="im-map-r" :class="{ req: m.majburiy && xarita[m.k] === null }">
                     <div class="im-map-f">{{ m.nom }}<span v-if="m.majburiy" class="im-req">*</span></div>
-                    <select v-model="xarita[m.k]" class="im-sel">
-                      <option :value="null">— tanlanmagan —</option>
+                    <Tanlov ikon="hujjat" v-model="xarita[m.k]" class="im-sel">
+                      <option :value="null">Tanlanmagan</option>
                       <option v-for="u in o.ustunlar" :key="u.i" :value="u.i">{{ u.nom }} <template v-if="u.toldirilgan">({{ u.toldirilgan }})</template></option>
-                    </select>
+                    </Tanlov>
                     <div class="im-map-n" :title="namuna(m.k)">{{ namuna(m.k) }}</div>
                   </div>
                 </div>
@@ -87,12 +87,12 @@
                   <p class="im-sec-p">Fayldagi mas'ul shaxs kim bo'lib biriktiriladi. Yangi agent yaratilsa, login-parolni keyin Agentlar bo'limida berasiz.</p>
                   <div v-for="ms in o.masullar" :key="ms.nom" class="im-ag">
                     <div class="im-ag-n"><b>{{ ms.nom }}</b><span>{{ ms.soni }} mijoz</span></div>
-                    <select v-model="agentXarita[ms.nom]" class="im-sel">
+                    <Tanlov ikon="agent" v-model="agentXarita[ms.nom]" class="im-sel">
                       <!-- 2026-12-15 diller ajratildi: <option v-for="a in o.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}<template v-if="a.avtolavka"> · Van Sell</template></option> -->
                       <AgentOptlar :royxat="o.agentlar" :diller-ids="dillerIds"/>
                       <option value="yangi">＋ Yangi agent yaratish</option>
                       <option :value="null">Biriktirmaslik</option>
-                    </select>
+                    </Tanlov>
                   </div>
                 </section>
 

@@ -83,7 +83,7 @@
         <div class="xr-card-hd">
           <b>Xarajatlar</b>
           <span v-if="filtr" class="xr-filtr">{{ toifaNomi(filtr) }} <button @click="filtr = ''; yukla()">×</button></span>
-          <select v-if="kassalar.length" v-model="fKassa" class="xr-kassa-f" title="Kassa bo'yicha filtr"><option value="">Barcha kassalar</option><option v-for="k in kassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option><option value="0">Kassasiz (eski)</option></select>
+          <Tanlov ikon="kassa" v-if="kassalar.length" v-model="fKassa" class="xr-kassa-f" title="Kassa bo'yicha filtr"><option value="">Barcha kassalar</option><option v-for="k in kassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option><option value="0">Kassasiz (eski)</option></Tanlov>
           <div class="xr-srch">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input v-model="qidiruv" placeholder="Izoh bo'yicha qidirish…"/>
@@ -182,10 +182,10 @@
             </label>
             <label class="xr-f">
               <span>Kassa {{ m.id && !m.eskiKassa ? '' : '*' }}</span>
-              <select v-model="m.kassa_id" class="xr-kassa">
-                <option value="">{{ m.id && !m.eskiKassa ? '— Kassaga bog\'lanmagan (eski yozuv) —' : '— Kassani tanlang —' }}</option>
+              <Tanlov ikon="kassa" v-model="m.kassa_id" class="xr-kassa">
+                <option value="">{{ m.id && !m.eskiKassa ? 'Kassaga bog\'lanmagan (eski yozuv)' : 'Kassani tanlang' }}</option>
                 <option v-for="k in kassalar" :key="k.id" :value="k.id">{{ k.nomi }} · {{ k.tur === 'plastik' ? 'plastik' : 'naqd' }} · {{ fmt(k.balans) }}</option>
-              </select>
+              </Tanlov>
               <small v-if="!kassalar.length" class="xr-kassa-yoq">Faol kassa yo'q — avval Moliya → Kassalar bo'limida kassa qo'shing</small>
               <small v-else-if="kassa" class="xr-kassa-usul">To'lov usuli: {{ USUL_UZUN[kassa.tolov_usul] || (kassa.tur === 'plastik' ? 'Karta' : 'Naqd') }} (kassa turidan)</small>
             </label>

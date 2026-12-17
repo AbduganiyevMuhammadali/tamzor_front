@@ -238,10 +238,10 @@ onMounted(load)
 
               <div class="mk-field">
                 <label class="mk-lbl">Narx ro'yxati</label>
-                <select v-model="form.narx_ruyxat_id" class="mk-input" style="padding-left:12px">
+                <Tanlov ikon="narx" v-model="form.narx_ruyxat_id" class="mk-input" style="padding-left:12px">
                   <option value="">Standart — mijoz narx turi bo'yicha</option>
                   <option v-for="r in narxRuyxatlar" :key="r.id" :value="r.id">{{ r.nomi }}{{ r.standart ? ' (standart)' : '' }}</option>
-                </select>
+                </Tanlov>
                 <div class="mk-hint">Bu toifadagi mijozlar uchun tovar narxlari shu ro'yxatdan olinadi. Ro'yxatda yo'q tovar — standart narx.</div>
               </div>
 

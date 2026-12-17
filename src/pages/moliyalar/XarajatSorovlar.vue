@@ -76,8 +76,8 @@ defineExpose({ yukla })
       <div class="pl-seg">
         <button v-for="h in [['kutilmoqda', 'Kutilmoqda'], ['tasdiqlangan', 'Tasdiqlangan'], ['rad_etildi', 'Rad etilgan'], ['bekor', 'Bekor qilingan'], ['', 'Hammasi']]" :key="h[0]" :class="{ on: f.holat === h[0] }" @click="f.holat = h[0]; filtr()">{{ h[1] }}</button>
       </div>
-      <select v-if="tasdiqlaydi && egalar.size" v-model="f.user_id" @change="filtr"><option value="">Barcha foydalanuvchilar</option><option v-for="[id, nomi] in egalar" :key="id" :value="id">{{ nomi }}</option></select>
-      <select v-model="f.kassa_id" @change="filtr"><option value="">Barcha kassalar</option><option v-for="k in props.kassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option></select>
+      <Tanlov ikon="agent" v-if="tasdiqlaydi && egalar.size" v-model="f.user_id" @change="filtr"><option value="">Barcha foydalanuvchilar</option><option v-for="[id, nomi] in egalar" :key="id" :value="id">{{ nomi }}</option></Tanlov>
+      <Tanlov ikon="kassa" v-model="f.kassa_id" @change="filtr"><option value="">Barcha kassalar</option><option v-for="k in props.kassalar" :key="k.id" :value="k.id">{{ k.nomi }}</option></Tanlov>
       <input v-model="f.dan" type="date" :max="f.gacha || undefined" @change="filtr"/><span class="pl-mut">—</span><input v-model="f.gacha" type="date" :min="f.dan || undefined" @change="filtr"/>
     </div>
     <p v-if="xato" class="pl-err">{{ xato }}</p>

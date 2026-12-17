@@ -95,10 +95,10 @@ function save() {
         <div class="fm-row">
           <div class="fm-field">
             <label class="fm-lbl">Turi</label>
-            <select v-model="form.tur" class="fm-sel">
+            <Tanlov ikon="hujjat" v-model="form.tur" class="fm-sel">
               <option value="buyurtma">Buyurtma rad etish</option>
               <option value="qaytarish">Qaytarish sababi</option>
-            </select>
+            </Tanlov>
           </div>
           <div class="fm-field" style="justify-content:flex-end">
             <label class="fm-lbl">Holat</label>

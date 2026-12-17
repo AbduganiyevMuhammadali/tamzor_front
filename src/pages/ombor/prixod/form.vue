@@ -61,19 +61,10 @@ const head = reactive({
 
 // ─── Yetkazuvchilar ───────────────────────────────────────────────────────────
 const yetkazuvchilar   = ref([])
-const yetkazuvchiSearch = ref('')
-const yetkazuvchiOpen  = ref(false)
-
-const filteredYetkazuvchilar = computed(() => {
-  const q = yetkazuvchiSearch.value.toLowerCase()
-  return q ? yetkazuvchilar.value.filter(y => y.ism.toLowerCase().includes(q)) : yetkazuvchilar.value
-})
 
 function pickYetkazuvchi(y) {
   head.yetkazuvchi_id = y ? y.id   : null
   head.yetkazuvchi    = y ? y.ism  : ''
-  yetkazuvchiOpen.value   = false
-  yetkazuvchiSearch.value = ''
 }
 
 function clearYetkazuvchi() {
@@ -83,9 +74,15 @@ function clearYetkazuvchi() {
   head.tolangan_summa  = 0
 }
 
-const selectedYetkazuvchi = computed(() =>
-  head.yetkazuvchi_id ? yetkazuvchilar.value.find(y => y.id === head.yetkazuvchi_id) : null
-)
+function yetkazuvchiTanlandi(id) {
+  const y = yetkazuvchilar.value.find(x => x.id === id)
+  if (y) pickYetkazuvchi(y); else clearYetkazuvchi()
+}
+// Ro'yxatda nom yonida ko'rinadi (Tanlov komponenti " · " dan keyingisini o'ngga chiqaradi)
+function yetkazuvchiHolati(y) {
+  const b = Number(y.balans) || 0
+  return b < 0 ? 'qarz ' + Math.abs(b).toLocaleString('ru-RU') : b > 0 ? 'ortiqcha ' + b.toLocaleString('ru-RU') : 'qarz yo\'q'
+}
 
 // ─── Column visibility ────────────────────────────────────────────────────────
 const colVis = reactive({
@@ -121,22 +118,11 @@ const COL_LABELS = {
 }
 
 // ─── Custom select state ──────────────────────────────────────────────────────
-const openSel = ref(null)
 const SEL_OPTIONS = {
   ombor: [
-    { value: 'Основной склад', label: 'Основной склад', icon: '🏪' },
-    { value: 'Запасной склад', label: 'Запасной склад', icon: '🏬' },
+    { value: 'Основной склад', label: 'Основной склад' },
+    { value: 'Запасной склад', label: 'Запасной склад' },
   ],
-}
-function selLabel(group, val) {
-  return SEL_OPTIONS[group].find(o => o.value === val)?.label ?? '—'
-}
-function pickSel(_group, field, val) {
-  head[field] = val
-  openSel.value = null
-}
-function toggleSel(key) {
-  openSel.value = openSel.value === key ? null : key
 }
 
 // ─── Qatorlar ─────────────────────────────────────────────────────────────────
@@ -748,45 +734,10 @@ function avatarColor(name) {
             <!-- Yetkazuvchi custom dropdown -->
             <div class="pf-field">
               <label class="pf-lbl">Yetkazuvchi</label>
-              <div class="pf-csel-wrap" v-if="!readonly">
-                <button type="button" class="pf-csel" :class="{ 'pf-csel--open': yetkazuvchiOpen }" @click="yetkazuvchiOpen = !yetkazuvchiOpen">
-                  <span v-if="selectedYetkazuvchi" class="pf-csel-val pf-ytk-val">
-                    <span class="pf-ytk-dot" :class="Number(selectedYetkazuvchi.balans) < 0 ? 'pf-ytk-dot--red' : 'pf-ytk-dot--green'"/>
-                    {{ selectedYetkazuvchi.ism }}
-                  </span>
-                  <span v-else class="pf-csel-val pf-csel-placeholder">Yetkazuvchi tanlang...</span>
-                  <button v-if="selectedYetkazuvchi" type="button" class="pf-ytk-clear" @click.stop="clearYetkazuvchi">
-                    <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                  </button>
-                  <svg v-else class="pf-csel-arr" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                </button>
-                <Transition name="drop">
-                  <div v-if="yetkazuvchiOpen" class="pf-csel-drop pf-ytk-drop">
-                    <div class="pf-ytk-srch">
-                      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/></svg>
-                      <input v-model="yetkazuvchiSearch" class="pf-ytk-srch-in" placeholder="Qidirish..." @click.stop/>
-                    </div>
-                    <div class="pf-ytk-list">
-                      <div v-if="filteredYetkazuvchilar.length === 0" class="pf-ytk-empty">Topilmadi</div>
-                      <div
-                        v-for="y in filteredYetkazuvchilar" :key="y.id"
-                        class="pf-csel-opt pf-ytk-opt"
-                        :class="{ 'pf-csel-opt--on': head.yetkazuvchi_id === y.id }"
-                        @mousedown.prevent="pickYetkazuvchi(y)"
-                      >
-                        <span class="pf-ytk-dot" :class="Number(y.balans) < 0 ? 'pf-ytk-dot--red' : 'pf-ytk-dot--green'"/>
-                        <div class="pf-ytk-info">
-                          <span class="pf-ytk-ism">{{ y.ism }}</span>
-                          <span class="pf-ytk-balans" :class="Number(y.balans) < 0 ? 'pf-ytk-balans--red' : 'pf-ytk-balans--green'">
-                            {{ Number(y.balans) < 0 ? 'Qarzdor: ' + Math.abs(Number(y.balans)).toLocaleString('uz-UZ') : Number(y.balans) > 0 ? 'Ortiqcha: ' + Number(y.balans).toLocaleString('uz-UZ') : 'Hisob-kitob toza' }}
-                          </span>
-                        </div>
-                        <svg v-if="head.yetkazuvchi_id === y.id" class="pf-csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                      </div>
-                    </div>
-                  </div>
-                </Transition>
-              </div>
+              <Tanlov ikon="agent" v-if="!readonly" :model-value="head.yetkazuvchi_id ?? ''" class="pf-in" @update:model-value="yetkazuvchiTanlandi">
+                <option value="">Yetkazuvchi tanlang</option>
+                <option v-for="y in yetkazuvchilar" :key="y.id" :value="y.id">{{ y.ism }} · {{ yetkazuvchiHolati(y) }}</option>
+              </Tanlov>
               <!-- readonly holatda oddiy matn -->
               <div v-else class="pf-in pf-in--readonly">{{ head.yetkazuvchi || '—' }}</div>
             </div>
@@ -826,21 +777,9 @@ function avatarColor(name) {
             </div>
             <div class="pf-field">
               <label class="pf-lbl">Ombor</label>
-              <div class="pf-csel-wrap">
-                <button type="button" class="pf-csel" :class="{ 'pf-csel--open': openSel==='ombor', 'pf-csel--disabled': readonly }" @click="!readonly && toggleSel('ombor')">
-                  <span class="pf-csel-val">{{ selLabel('ombor', head.ombor) }}</span>
-                  <svg class="pf-csel-arr" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                </button>
-                <Transition name="drop">
-                  <div v-if="openSel==='ombor'" class="pf-csel-drop">
-                    <div v-for="o in SEL_OPTIONS.ombor" :key="o.value" class="pf-csel-opt" :class="{ 'pf-csel-opt--on': head.ombor===o.value }" @mousedown.prevent="pickSel('ombor','ombor',o.value)">
-                      <span v-if="o.icon" class="pf-csel-ico">{{ o.icon }}</span>
-                      <span>{{ o.label }}</span>
-                      <svg v-if="head.ombor===o.value" class="pf-csel-chk" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                    </div>
-                  </div>
-                </Transition>
-              </div>
+              <Tanlov ikon="ombor" v-model="head.ombor" class="pf-in" :disabled="readonly">
+                <option v-for="o in SEL_OPTIONS.ombor" :key="o.value" :value="o.value">{{ o.label }}</option>
+              </Tanlov>
               <span v-if="xomSoni" class="pf-ombor-hint">{{ xomSoni }} ta xom ashyo qatori Xom ashyo omboriga tushadi</span>
             </div>
             <div class="pf-field pf-field--xarajat">
@@ -1262,8 +1201,6 @@ function avatarColor(name) {
 
     <!-- overlays -->
     <div v-if="colVisOpen" class="pf-overlay" @click="colVisOpen = false"/>
-    <div v-if="openSel" class="pf-overlay" @click="openSel = null"/>
-    <div v-if="yetkazuvchiOpen" class="pf-overlay" @click="yetkazuvchiOpen = false"/>
 
   </div>
 </template>
