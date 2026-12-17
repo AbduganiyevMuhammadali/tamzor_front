@@ -6,7 +6,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { avtolavkaApi, agentApi } from '@/api/api'
 import { useToast } from '@/composables/useToast'
-import { miqdorMatn, kgIshora } from '@/utils/birlik'
+import { miqdorMatn } from '@/utils/birlik'
 
 const props = defineProps({ ochiq: { type: Boolean, default: false }, agentId: { type: [Number, String], default: null } })
 const emit = defineEmits(['yop', 'berildi'])
@@ -72,7 +72,7 @@ async function ber() {
     const qatorlar = tanlangan.value.map(t => ({ tovar_id: t.id, dona: son(miqdor[t.id]), narx: Number(t.chakana_narx) || 0 }))
     const h = await avtolavkaApi.yuklashCreate({ agent_id: Number(agent.value), sana: bugun(), tasdiqla: true, izoh: izoh.value.trim() || 'Yuk berildi', qatorlar })
     const ism = agentlar.value.find(a => a.id === Number(agent.value))?.fullname || ''
-    toast.success(`${h?.raqam || 'Yuk'} — ${ism}ga berildi`, `${qatorlar.length} xil tovar · ${miq(jami.value.dona)} dona · agent darhol sota oladi`)
+    toast.success(`${h?.raqam || 'Yuk'} — ${ism}ga berildi`, `${qatorlar.length} xil tovar · ${miq(jami.value.dona)} · agent darhol sota oladi`)
     emit('berildi', h); emit('yop')
   } catch (e) { xato.value = xatoMatn(e); och0() } finally { band.value = false }
 }
@@ -116,7 +116,6 @@ watch(agent, agentdaYukla)
                     <button type="button" :disabled="!mavjud(t) || son(miqdor[t.id]) >= mavjud(t)" :title="Number(t.blokdagi_soni) > 1 ? `+ ${t.blokdagi_soni} (bir blok)` : '+ 1'" @click="blok(t, 1)">+</button>
                   </span>
                   <small v-if="ortiq(t)" class="pl-neg">omborda {{ miqdorMatn(mavjud(t), t.id) }}</small>
-                  <small v-else-if="kgIshora(son(miqdor[t.id]), t.id)">{{ kgIshora(son(miqdor[t.id]), t.id) }}</small>
                 </td>
                 <td class="r m">{{ son(miqdor[t.id]) ? fmt(son(miqdor[t.id]) * (Number(t.chakana_narx) || 0)) : '—' }}</td>
               </tr>
@@ -128,7 +127,7 @@ watch(agent, agentdaYukla)
       </div>
       <div class="pl-m-ft">
         <label class="yb-chk"><input v-model="faqatTanlangan" type="checkbox"/> Faqat tanlanganlar</label>
-        <span class="yb-jami"><b>{{ tanlangan.length }}</b> xil · <b>{{ miq(jami.dona) }}</b> dona · <b>{{ fmt(jami.summa) }}</b> so'm</span>
+        <span class="yb-jami"><b>{{ tanlangan.length }}</b> xil · <b>{{ miq(jami.dona) }}</b> · <b>{{ fmt(jami.summa) }}</b> so'm</span>
         <button class="pl-btn" @click="emit('yop')">Bekor qilish</button>
         <button class="pl-btn pl-btn--p" :disabled="band || !!muammo" :title="muammo" @click="ber">{{ band ? 'Berilmoqda…' : 'Yuk berish' }}</button>
       </div>

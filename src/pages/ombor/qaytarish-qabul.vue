@@ -74,7 +74,6 @@
                     <input type="number" class="qq-in" min="0" :max="q.jami_dona" step="0.001"
                       v-model.number="kirit[q.id]"
                       @input="tuzat(q)">
-                    <small v-if="kgIshora(kirit[q.id], q)" class="qq-tk">{{ kgIshora(kirit[q.id], q) }}</small>
                   </td>
                   <td class="r">
                     <span v-if="farq(q) > 0" class="qq-farq">−{{ miqdorMatn(farq(q), q) }}</span>
@@ -98,7 +97,7 @@
 
           <div v-if="jamiFarq(a) > 0" class="qq-warn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
-            {{ fmtDona(jamiFarq(a)) }} dona yetishmayapti — agent omborida qoladi
+            {{ fmtDona(jamiFarq(a)) }} kg yetishmayapti — agent omborida qoladi
           </div>
 
           <div class="qq-card-ft">
@@ -128,7 +127,7 @@
           </div>
           <div class="qq-s qq-s--warn">
             <div class="qq-s-v">{{ fmtDona(qoldiq.jami.dona) }}</div>
-            <div class="qq-s-l">Tushuntirilmagan dona</div>
+            <div class="qq-s-l">Tushuntirilmagan kg</div>
           </div>
           <div class="qq-s qq-s--warn">
             <div class="qq-s-v">{{ fmtSum(qoldiq.jami.summa) }}</div>
@@ -146,7 +145,7 @@
                 <div class="qq-card-t">{{ o.agent || o.ombor }}</div>
                 <div class="qq-card-s">{{ o.tovarlar.length }} xil tovar</div>
               </div>
-              <span class="qq-kun eski">{{ fmtDona(o.jami_dona) }} dona · {{ fmtSum(o.jami_summa) }}</span>
+              <span class="qq-kun eski">{{ fmtDona(o.jami_dona) }} kg · {{ fmtSum(o.jami_summa) }}</span>
             </div>
 
             <div class="qq-tbl-wrap">
@@ -180,7 +179,7 @@
 import { ref, reactive, onMounted } from 'vue'
 // @ts-ignore
 import { api } from '@/api/api'
-import { miqdorMatn, kgIshora } from '@/utils/birlik'
+import { miqdorMatn } from '@/utils/birlik'
 
 interface Qator {
   id: number; tovar_id: number; tovar_nomi: string; turkum: string | null
@@ -271,7 +270,7 @@ async function qabulQil(a: Ariza) {
     })
     const f = r?._qabul?.jami_farq || 0
     korsat(f > 0
-      ? `Qabul qilindi. ${fmtDona(f)} dona agent omborida qoldi.`
+      ? `Qabul qilindi. ${fmtDona(f)} kg agent omborida qoldi.`
       : 'To\'liq qabul qilindi.', f > 0 ? 'ogoh' : 'ok')
     await yukla()
   } catch (e: any) {

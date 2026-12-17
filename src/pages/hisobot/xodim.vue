@@ -48,8 +48,8 @@ const masofa = (m: number) => m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Mat
 /* Kun yo'li: voqea matni va rangi (Avtolavka sahifasi bilan bir xil so'zlar) */
 function voqeaMatn(e: any) {
   switch (e.tur) {
-    case 'sorov': return `Yuklash so'radi ${e.raqam} · ${fmtMiqdor(e.dona)} dona${e.holat === 'qoralama' ? ' · omborchida' : e.holat === 'bekor' ? ' · bekor' : ''}`
-    case 'yuklash': return `Omborchi yukladi ${e.raqam} · ${fmtMiqdor(e.dona)} dona · ${qisqa(e.summa)} so'm`
+    case 'sorov': return `Yuklash so'radi ${e.raqam} · ${fmtMiqdor(e.dona)} kg${e.holat === 'qoralama' ? ' · omborchida' : e.holat === 'bekor' ? ' · bekor' : ''}`
+    case 'yuklash': return `Omborchi yukladi ${e.raqam} · ${fmtMiqdor(e.dona)} kg · ${qisqa(e.summa)} so'm`
     case 'agent_qabul': return `Yukni sanab qabul qildi ${e.raqam}`
     case 'sotuv': return `${e.mijoz} · ${e.naqd ? 'naqd' : 'qarzga'} ${fmt(e.summa)} so'm${e.uzoq ? ` · mijoz nuqtasidan ${masofa(e.masofa)} uzoqda` : ''}`
     case 'tolov': return `${e.mijoz} · qarzdan to'ladi ${fmt(e.summa)} so'm`

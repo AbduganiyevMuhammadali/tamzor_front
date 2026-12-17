@@ -228,7 +228,7 @@ const IKON = {
         <div class="as-k-b">
           <span class="as-k-l">Savdo · {{ sarlavhaDavr }}</span>
           <b class="as-k-v">{{ fmtMln(jami.summa) }}<small>{{ fmtMlnU(jami.summa) }}</small></b>
-          <span class="as-k-s">{{ jami.soni }} ta chek · {{ fmtDona(jami.dona) }} dona</span>
+          <span class="as-k-s">{{ jami.soni }} ta chek · {{ fmtDona(jami.dona) }} kg</span>
         </div>
       </div>
       <div class="as-k ok">
@@ -320,7 +320,7 @@ const IKON = {
               <td class="ag"><span v-if="r.kanal === 'sklad'" class="as-sklad">Sklad · xodimsiz</span><template v-else>{{ r.agent_nomi || '—' }}</template></td>
               <td class="tv">
                 <span class="tv-n">{{ r.tovarlar.join(', ') }}<template v-if="r.tovar_soni > r.tovarlar.length"> +{{ r.tovar_soni - r.tovarlar.length }}</template></span>
-                <small>{{ fmtDona(r.dona) }} dona</small>
+                <small>{{ fmtDona(r.dona) }} kg</small>
               </td>
               <td class="r sm">{{ fmtSum(r.summa) }}</td>
               <td class="r nq">
@@ -394,7 +394,7 @@ const IKON = {
             <div class="as-d-note-b">
               <b>Chek bekor qilindi — hammasi teskari yozildi</b>
               <ul>
-                <li v-for="t in bekorNatija.tovar" :key="t.ombor">{{ fmtDona(t.dona) }} dona tovar «{{ t.ombor }}» omboriga qaytdi</li>
+                <li v-for="t in bekorNatija.tovar" :key="t.ombor">{{ fmtDona(t.dona) }} kg tovar «{{ t.ombor }}» omboriga qaytdi</li>
                 <li v-if="bekorNatija.naqd > 0">{{ fmtSum(bekorNatija.naqd) }} so'm naqd kassadan olib tashlandi</li>
                 <li v-if="bekorNatija.qarz > 0">{{ fmtSum(bekorNatija.qarz) }} so'm qarz mijoz balansidan olib tashlandi<template v-if="bekorNatija.mijoz_balans !== null"> (hozirgi balans {{ fmtSum(bekorNatija.mijoz_balans) }})</template></li>
                 <li v-if="bekorNatija.bonus > 0">{{ fmtSum(bekorNatija.bonus) }} so'm agent bonusi olib tashlandi</li>
@@ -445,7 +445,7 @@ const IKON = {
             <h3><svg viewBox="0 0 24 24" v-html="IKON.ogoh"/>Sotuvni bekor qilish — admin amali</h3>
             <p>Chek #{{ tanlangan.raqam }} butunlay teskari yoziladi (qaytarish emas — bo'lmagan sotuv):</p>
             <ul>
-              <li><b>{{ fmtDona(tanlangan.dona) }} dona</b> tovar {{ qaytishJoyi(tanlangan) }} qaytadi</li>
+              <li><b>{{ fmtDona(tanlangan.dona) }} kg</b> tovar {{ qaytishJoyi(tanlangan) }} qaytadi</li>
               <li v-if="tanlangan.naqd > 0"><b>{{ fmtSum(tanlangan.naqd) }}</b> so'm naqd kassadan (xodim yig'gan puldan) olib tashlanadi</li>
               <li v-if="tanlangan.qarz > 0.5"><b>{{ fmtSum(tanlangan.qarz) }}</b> so'm qarz mijoz balansidan olib tashlanadi</li>
               <li v-if="tanlangan.agent_id">xodimning savdo rejasi va bonusidan chiqadi</li>

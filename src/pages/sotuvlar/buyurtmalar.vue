@@ -55,7 +55,7 @@
         </span>
         <span class="bw-yigma-t">
           <b>{{ yigmaSarlavha }}</b>
-          <small>{{ yigma.zakazlar }} zakaz · {{ yigma.tovarlar.length }} xil tovar · {{ fmtMiqdor(yigma.kg) }} dona</small>
+          <small>{{ yigma.zakazlar }} zakaz · {{ yigma.tovarlar.length }} xil tovar · {{ fmtMiqdor(yigma.kg) }} kg</small>
         </span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
@@ -143,7 +143,7 @@
           <div class="bw-kpi-sep"/>
           <div class="bw-kpi-i"><span class="bw-kpi-v">{{ yigma.mijozlar }}</span><span class="bw-kpi-l">Mijoz</span></div>
           <div class="bw-kpi-sep"/>
-          <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(yigma.kg) }}</span><span class="bw-kpi-l">dona jami</span></div>
+          <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(yigma.kg) }}</span><span class="bw-kpi-l">kg jami</span></div>
           <div class="bw-kpi-sep"/>
           <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtSum(yigma.summa) }}</span><span class="bw-kpi-l">Summa</span></div>
         </div>
@@ -213,7 +213,7 @@
           <div class="bw-kpi-sep"/>
           <div class="bw-kpi-i"><span class="bw-kpi-v">{{ selected.qatorlar?.length || 0 }} xil</span><span class="bw-kpi-l">Tovar</span></div>
           <div class="bw-kpi-sep"/>
-          <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(totalDona(selected)) }}</span><span class="bw-kpi-l">dona</span></div>
+          <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(totalDona(selected)) }}</span><span class="bw-kpi-l">kg</span></div>
           <div class="bw-kpi-sep"/>
           <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtDate(selected.jonatish_sana) }}</span><span class="bw-kpi-l">Yetkazish</span></div>
         </div>
@@ -392,7 +392,7 @@
               <div class="bw-kpi-sep"/>
               <div class="bw-kpi-i"><span class="bw-kpi-v">{{ yigmaModalData.tovarlar.length }} xil</span><span class="bw-kpi-l">Tovar</span></div>
               <div class="bw-kpi-sep"/>
-              <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(yigmaModalData.kg) }}</span><span class="bw-kpi-l">dona jami</span></div>
+              <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(yigmaModalData.kg) }}</span><span class="bw-kpi-l">kg jami</span></div>
               <div class="bw-kpi-sep"/>
               <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtSum(yigmaModalData.summa) }}</span><span class="bw-kpi-l">Summa</span></div>
             </div>
@@ -441,7 +441,7 @@
                   <tr>
                     <td>Jami · {{ yigmaModalData.tovarlar.length }} xil tovar</td>
                     <td class="r">{{ yigmaModalData.zakazlar }}</td>
-                    <td class="r"><b>{{ fmtMiqdor(yigmaModalData.kg) }} dona</b></td>
+                    <td class="r"><b>{{ fmtMiqdor(yigmaModalData.kg) }} kg</b></td>
                     <td class="r h">{{ yigmaJamiHolat.tasdiqlangan ? fmtMiqdor(yigmaJamiHolat.tasdiqlangan) : '—' }}</td>
                     <td class="r h">{{ yigmaJamiHolat.yigilmoqda ? fmtMiqdor(yigmaJamiHolat.yigilmoqda) : '—' }}</td>
                     <td class="r h">{{ yigmaJamiHolat.yolda ? fmtMiqdor(yigmaJamiHolat.yolda) : '—' }}</td>
@@ -667,10 +667,10 @@ function yigmaChop() {
   .imzo { margin-top: 26px; display: flex; gap: 40px; } .imzo span { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 11px; }
   </style></head><body>
   <h1>Yig'ma ro'yxat — ${esc(yigmaSarlavha.value)}</h1>
-  <p class="s">${esc(fmtDate(jonatishSana.value))} · ${holatMatn} · ${d.zakazlar} ta zakaz · ${d.mijozlar} ta mijoz · ${fmtMiqdor(d.kg)} dona · ${fmtSum(d.summa)} · chop etildi ${new Date().toLocaleString('ru-RU')}</p>
+  <p class="s">${esc(fmtDate(jonatishSana.value))} · ${holatMatn} · ${d.zakazlar} ta zakaz · ${d.mijozlar} ta mijoz · ${fmtMiqdor(d.kg)} kg · ${fmtSum(d.summa)} · chop etildi ${new Date().toLocaleString('ru-RU')}</p>
   <table><thead><tr><th>№</th><th>Tovar</th><th class="r">Zakaz</th><th class="r">Jami</th><th class="r">Tasdiq.</th><th class="r">Yig'il.</th><th class="r">Yo'lda</th><th class="r">Yetkaz.</th><th class="r">Summa</th><th></th></tr></thead>
   <tbody>${qatorlar}</tbody>
-  <tfoot><tr><td></td><td>Jami · ${d.tovarlar.length} xil</td><td class="r">${d.zakazlar}</td><td class="r">${fmtMiqdor(d.kg)} dona</td><td class="r">${kgYoki(yigmaJamiHolat.value.tasdiqlangan)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yigilmoqda)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yolda)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yetkazildi)}</td><td class="r">${fmtSum(d.summa)}</td><td></td></tr></tfoot></table>
+  <tfoot><tr><td></td><td>Jami · ${d.tovarlar.length} xil</td><td class="r">${d.zakazlar}</td><td class="r">${fmtMiqdor(d.kg)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.tasdiqlangan)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yigilmoqda)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yolda)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yetkazildi)}</td><td class="r">${fmtSum(d.summa)}</td><td></td></tr></tfoot></table>
   <div class="imzo"><span>Omborchi</span><span>Yig'di</span><span>Tekshirdi</span></div>
   </body></html>`
   htmlChop(html)

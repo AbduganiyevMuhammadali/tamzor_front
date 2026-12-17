@@ -88,7 +88,7 @@ const kunOch = (r: any, k: string) => { if (r.kun.get(k)) router.push({ path: '/
 function excel() {
   const u = uz.value, n = kunlar.value.length, R0 = 5, R1 = R0 + rows.value.length - 1
   const vNom = viloyat.value ? viloyatlar.value.find(v => v.id === viloyat.value)?.nomi : ''
-  const ust: { s: 'miqdor' | 'son'; k: 'dona' | 'summa'; nom: string }[] = [...(H.value ? [{ s: 'miqdor' as const, k: 'dona' as const, nom: 'Hajm, dona' }] : []), ...(S.value ? [{ s: 'son' as const, k: 'summa' as const, nom: "Summa, so'm" }] : [])]
+  const ust: { s: 'miqdor' | 'son'; k: 'dona' | 'summa'; nom: string }[] = [...(H.value ? [{ s: 'miqdor' as const, k: 'dona' as const, nom: 'Hajm, kg' }] : []), ...(S.value ? [{ s: 'son' as const, k: 'summa' as const, nom: "Summa, so'm" }] : [])]
   const b: string[] = ['A3:A4'], sar: Katak[] = [{ v: 'Agent', s: 'sarlavha' }], tag: Katak[] = [{ s: 'sarlavha' }]
   for (let i = 0; i <= n; i++) {
     const x = 1 + i * u

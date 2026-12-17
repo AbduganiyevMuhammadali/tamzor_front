@@ -4,7 +4,6 @@
    mahsulot rejimida avval savdo tovarlari (skladga kiradi), keyin yarim tayyor — xom ashyo turidagilar.
    Klaviatura: ↑ ↓ tanlash, Enter — olish, Esc — yopish. */
 import { ref, computed, nextTick, watch, onBeforeUnmount } from 'vue'
-import { miqdorMatn } from '@/utils/birlik'
 
 export interface Tovar { id: number; nomi: string; turkum: string; olchov: string; qoldiq: number; tannarx: number; optom_narx: number; chakana_narx: number; turi?: 'tovar' | 'xom_ashyo'; ombor?: string }
 
@@ -89,7 +88,7 @@ function tugma(e: KeyboardEvent) {
           <button type="button" class="tt-i" :class="{ on: i === faol }" @mouseenter="faol = i" @click="tanla(t)">
             <span class="tt-i-t"><b>{{ t.nomi }}</b><small>{{ t.turkum || '—' }}</small></span>
             <span v-if="rejim === 'xom'" class="tt-i-v" :class="{ yoq: t.qoldiq <= 0 }">
-              {{ t.qoldiq > 0 ? miqdorMatn(t.qoldiq, t.id) : "omborda yo'q" }}<small v-if="t.tannarx">{{ fmt(t.tannarx) }} so'm</small>
+              {{ t.qoldiq > 0 ? `${fmt(t.qoldiq)} ${t.olchov}` : "omborda yo'q" }}<small v-if="t.tannarx">{{ fmt(t.tannarx) }} so'm</small>
             </span>
             <span v-else class="tt-i-v">{{ t.olchov }}<small v-if="t.chakana_narx">sotuv {{ fmt(t.chakana_narx) }}</small></span>
           </button>

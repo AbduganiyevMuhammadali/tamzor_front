@@ -14,9 +14,9 @@ const { data: d, yuklanmoqda } = useYuklash(() => tahlilApi.tovarlar({ dan: davr
 const IZOH = [
   { nom: 'ABC tahlili', matn: "Tovarlar tushum bo'yicha kamayish tartibida saralanadi. Tushumning birinchi 80% ini beradiganlar — A, keyingi 15% — B, oxirgi 5% — C." },
   { nom: 'Nima qilish kerak', matn: "A — hech qachon tugatmang, B — me'yorida ushlang, C — zaxirasini kamaytiring yoki assortimentdan chiqarishni o'ylang." },
-  { nom: 'Yalpi foyda va marja', matn: "Tushum − sotilgan dona × o'rtacha kirim narxi. Qaytarilgan tovar ayiriladi." },
+  { nom: 'Yalpi foyda va marja', matn: "Tushum − sotilgan kg × o'rtacha kirim narxi. Qaytarilgan tovar ayiriladi." },
   { nom: 'Yetadi (kun)', matn: "Hozirgi qoldiq ÷ davrdagi o'rtacha kunlik sotuv. 7 kundan kam — buyurtma berish vaqti." },
-  { nom: 'Harakatsiz', matn: "Qoldig'i bor, lekin tanlangan davrda bir dona ham sotilmagan tovar — pul omborda yotibdi." },
+  { nom: 'Harakatsiz', matn: "Qoldig'i bor, lekin tanlangan davrda bir kg ham sotilmagan tovar — pul omborda yotibdi." },
   { nom: 'Qoldiq', matn: "Barcha omborlar va agentlardagi qoldiq (brak omboridan tashqari), tannarx bo'yicha qiymati bilan." },
 ]
 
@@ -53,9 +53,9 @@ const maxTushum = computed(() => Math.max(1, ...(d.value?.rows || []).map((r: an
 
 function eksport() {
   csvYukla('tovarlar_abc', [
-    { k: 'nomi', nom: 'Tovar' }, { k: 'turkum', nom: 'Turkum' }, { k: 'abc', nom: 'ABC' }, { k: 'dona', nom: 'Sotildi (dona)' },
+    { k: 'nomi', nom: 'Tovar' }, { k: 'turkum', nom: 'Turkum' }, { k: 'abc', nom: 'ABC' }, { k: 'dona', nom: 'Sotildi' },
     { k: 'tushum', nom: 'Tushum' }, { k: 'foyda', nom: 'Yalpi foyda' }, { k: 'marja', nom: 'Marja %' }, { k: 'ortacha_narx', nom: "O'rtacha sotuv narxi" },
-    { k: 'kirim_narx', nom: 'Tannarx (1 dona)' }, { k: 'qoldiq', nom: 'Qoldiq (dona)' }, { k: 'qoldiq_qiymat', nom: 'Qoldiq qiymati' }, { k: 'yetadi_kun', nom: 'Yetadi (kun)' },
+    { k: 'kirim_narx', nom: 'Tannarx (1 birlik)' }, { k: 'qoldiq', nom: 'Qoldiq' }, { k: 'qoldiq_qiymat', nom: 'Qoldiq qiymati' }, { k: 'yetadi_kun', nom: 'Yetadi (kun)' },
   ], rows.value)
 }
 </script>

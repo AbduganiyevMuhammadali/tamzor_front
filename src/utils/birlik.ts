@@ -1,8 +1,7 @@
-/* MAHSULOT BIRLIGI (foydalanuvchi qarori 2026-12): bazadagi miqdor doim DONA (qop, blok, dona).
-   Tovar `olchov_birligi` = 'kg' va `ogirlik` (1 donaning kg i) > 0 bo'lsa: "166 dona (498 kg)"; qolganlari: "166 dona".
-   Tovarlar (id → olchov_birligi, ogirlik) bir marta /tovar dan yuklanadi va keshlanadi (nofaol tovarlar ham).
-   Qatorda olchov_birligi/ogirlik kelsa — o'shasi ishlatiladi. Shablon miqdorMatn ni chaqirsa ro'yxat o'zi yuklanadi
-   va kelgach sahifa qayta chiziladi (shallowRef). */
+/* MAHSULOT BIRLIGI (2026-12-17, foydalanuvchi aniqlashtirdi): miqdor bazada tovarning O'Z birligida —
+   kg tovarda son kg ning o'zi. Ko'rinish: kg tovar "479 kg", dona tovar "479 dona", litr — "5 litr" (bo'sh — "dona").
+   Og'irlikka ko'paytirilmaydi; kgQavs/kgIshora endi bo'sh qaytaradi (eski chaqiruvlar uchun qoldirilgan).
+   Tovarlar (id → olchov_birligi) bir marta /tovar dan yuklanadi va keshlanadi; qatorda olchov_birligi/olchov kelsa — o'shasi. */
 import { shallowRef } from 'vue'
 // @ts-ignore — api.js tiplanmagan
 import { api } from '@/api/api'
@@ -34,33 +33,28 @@ export function birliklarYukla(majburiy = false): Promise<void> {
 const son = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n : 0 }
 export const miqFmt = (v: unknown) => son(v).toLocaleString('ru-RU', { maximumFractionDigits: 3 })
 
-/** 1 donaning kg i (faqat kg li tovar uchun), aks holda 0 */
-export function donaKg(t: TovarRef): number {
+/** Tovar birligi: qatordagi olchov_birligi/olchov yoki tovar_id/id bo'yicha keshdan; topilmasa "dona" */
+export function birlikOl(t: TovarRef): string {
   const m = xarita.value   // reaktiv bog'lanish — yuklangach qayta chiziladi
   if (!vaqt || Date.now() - vaqt >= MUDDAT) birliklarYukla()
-  let b: Birlik | undefined
+  let o: string | null | undefined
   if (t && typeof t === 'object') {
-    if (t.ogirlik != null && t.ogirlik !== '') b = { olchov_birligi: t.olchov_birligi ?? t.olchov, ogirlik: t.ogirlik }
-    else if (t.tovar_id != null) b = m.get(Number(t.tovar_id))   // `id` ataylab olinmaydi: qatorda u tovar emas, qator id si bo'lishi mumkin
-  } else if (t != null && t !== '') b = m.get(Number(t))
-  if (!b || String(b.olchov_birligi || '').trim().toLowerCase() !== 'kg') return 0
-  return Math.max(0, son(b.ogirlik))
+    o = t.olchov_birligi ?? t.olchov
+    if (!o && t.tovar_id != null) o = m.get(Number(t.tovar_id))?.olchov_birligi   // `id` ataylab olinmaydi: qator id si bo'lishi mumkin
+  } else if (t != null && t !== '') o = m.get(Number(t))?.olchov_birligi
+  return String(o || '').trim() || 'dona'
 }
 
-/** "166 dona (498 kg)" yoki "166 dona" */
+/** Eski chaqiruvlar uchun: og'irlik endi ishlatilmaydi */
+export function donaKg(_t: TovarRef): number { return 0 }
+
+/** "479 kg" / "479 dona" */
 export function miqdorMatn(dona: unknown, t?: TovarRef): string {
-  const kg = donaKg(t)
-  return `${miqFmt(dona)} dona${kg > 0 ? ` (${miqFmt(son(dona) * kg)} kg)` : ''}`
+  return `${miqFmt(dona)} ${birlikOl(t)}`
 }
 
-/** Faqat kg qismi: "(498 kg)" / "" — miqdor va "dona" alohida chiziladigan joylar uchun */
-export function kgQavs(dona: unknown, t?: TovarRef): string {
-  const kg = donaKg(t)
-  return kg > 0 ? `(${miqFmt(son(dona) * kg)} kg)` : ''
-}
+/** Eski chaqiruvlar uchun — endi bo'sh */
+export function kgQavs(_dona: unknown, _t?: TovarRef): string { return '' }
 
-/** Kiritish maydoni ostidagi ishora: "≈ 498 kg" / "" (miqdor bo'sh yoki tovar kg emas) */
-export function kgIshora(dona: unknown, t?: TovarRef): string {
-  const kg = donaKg(t)
-  return kg > 0 && son(dona) > 0 ? `= ${miqFmt(son(dona) * kg)} kg` : ''
-}
+/** Eski chaqiruvlar uchun — endi bo'sh */
+export function kgIshora(_dona: unknown, _t?: TovarRef): string { return '' }

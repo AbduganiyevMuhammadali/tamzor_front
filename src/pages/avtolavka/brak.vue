@@ -9,7 +9,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 // @ts-ignore
 import { avtolavkaApi } from '@/api/api'
-import { miqdorMatn, kgIshora } from '@/utils/birlik'
+import { miqdorMatn } from '@/utils/birlik'
 
 const route = useRoute()
 const router = useRouter()
@@ -145,14 +145,14 @@ async function qabulQil() {
           </div>
           <p v-if="tXato" class="pl-err">{{ tXato }}</p>
           <table v-if="qatorlar.length" class="pl-tbl">
-            <thead><tr><th>Tovar</th><th class="r">Brakda</th><th class="r">Narx</th><th class="r">Summa</th><th class="r">Qabul qilinadigan, dona</th></tr></thead>
+            <thead><tr><th>Tovar</th><th class="r">Brakda</th><th class="r">Narx</th><th class="r">Summa</th><th class="r">Qabul qilinadigan miqdor</th></tr></thead>
             <tbody>
               <tr v-for="q in qatorlar" :key="q.tovar_id" :class="{ 'bq-ortiq': son(q.qabul) > q.dona + 0.0005 }">
                 <td><b>{{ q.nomi }}</b></td>
                 <td class="r">{{ miqdorMatn(q.dona, q) }}</td>
                 <td class="r">{{ q.narx ? fmt(q.narx) : '—' }}</td>
                 <td class="r m">{{ q.narx ? fmt((son(q.qabul) || 0) * q.narx) : '—' }}</td>
-                <td class="r"><input v-model="q.qabul" class="bq-in" inputmode="decimal" :aria-label="`${q.nomi} qabul qilinadigan miqdori`"/><small v-if="kgIshora(son(q.qabul), q)" style="display:block">{{ kgIshora(son(q.qabul), q) }}</small></td>
+                <td class="r"><input v-model="q.qabul" class="bq-in" inputmode="decimal" :aria-label="`${q.nomi} qabul qilinadigan miqdori`"/></td>
               </tr>
             </tbody>
             <tfoot><tr><td>Jami</td><td class="r">{{ fmtDona(jamiBrak) }}</td><td/><td class="r m">{{ fmt(jamiSumma) }}</td><td class="r m">{{ fmtDona(jamiQabul) }}</td></tr></tfoot>

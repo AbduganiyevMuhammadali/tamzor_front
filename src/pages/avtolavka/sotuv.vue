@@ -11,7 +11,7 @@ import { useRoute, useRouter } from 'vue-router'
 // @ts-ignore
 import { api, avtolavkaApi, kassalarApi, faylniOch } from '@/api/api'
 import { useSorovId } from '@/validation/useForma'
-import { miqdorMatn, kgIshora } from '@/utils/birlik'
+import { miqdorMatn } from '@/utils/birlik'
 import { qiymatXato } from '@/validation/qoidalar'
 import * as sx from '@/validation/sxemalar'
 
@@ -488,7 +488,6 @@ const IKON = {
                     <td class="r">
                       <input class="ws-in mq" :class="{ bad: ortiqmi(t) }" v-model="miqdor[t.tovar_id]" inputmode="decimal" :placeholder="sotilmaydi(t) ? '—' : '0'" :disabled="sotilmaydi(t)" :aria-label="`${t.tovar_nomi} miqdori`"/>
                       <small v-if="ortiqmi(t)" class="ws-asl bad">ko'pi bilan {{ miqdorMatn(t.qoldiq, t) }}</small>
-                      <small v-else-if="kgIshora(son(miqdor[t.tovar_id]), t)" class="ws-asl">{{ kgIshora(son(miqdor[t.tovar_id]), t) }}</small>
                     </td>
                     <td class="r sm">{{ son(miqdor[t.tovar_id]) > 0 ? fmtSum(qatorSumma(t)) : '—' }}</td>
                   </tr>

@@ -57,10 +57,10 @@ function och(r: any) { if (r.hujjat?.yol) router.push(r.hujjat.yol) }
 
     <template v-else>
       <div class="hs-grid hs-grid--kpi">
-        <KpiKarta nom="Xarid (kirdi)" :ikon="IKON.kirim" :qiymat="k.xarid?.summa" birlik="so'm" :izoh="`${fmtMiqdor(k.xarid?.dona)} dona · ${k.xarid?.son} yozuv`"/>
-        <KpiKarta nom="Sotuv (chiqdi)" :ikon="IKON.savat" :qiymat="k.sotuv?.summa" birlik="so'm" ton="ok" :izoh="`${fmtMiqdor(k.sotuv?.dona)} dona · sotuv narxida`"/>
-        <KpiKarta nom="Qaytarish" :ikon="IKON.tugaydi" :qiymat="k.qaytarish?.summa" birlik="so'm" ton="warn" :izoh="`${fmtMiqdor(k.qaytarish?.dona)} dona mijozdan qaytdi`"/>
-        <KpiKarta nom="Ichki ko'chirish" :ikon="IKON.mashina" :qiymat="`${fmtMiqdor(k.kochirish?.dona)} dona`" ton="neytral"
+        <KpiKarta nom="Xarid (kirdi)" :ikon="IKON.kirim" :qiymat="k.xarid?.summa" birlik="so'm" :izoh="`${fmtMiqdor(k.xarid?.dona)} kg · ${k.xarid?.son} yozuv`"/>
+        <KpiKarta nom="Sotuv (chiqdi)" :ikon="IKON.savat" :qiymat="k.sotuv?.summa" birlik="so'm" ton="ok" :izoh="`${fmtMiqdor(k.sotuv?.dona)} kg · sotuv narxida`"/>
+        <KpiKarta nom="Qaytarish" :ikon="IKON.tugaydi" :qiymat="k.qaytarish?.summa" birlik="so'm" ton="warn" :izoh="`${fmtMiqdor(k.qaytarish?.dona)} kg mijozdan qaytdi`"/>
+        <KpiKarta nom="Ichki ko'chirish" :ikon="IKON.mashina" :qiymat="`${fmtMiqdor(k.kochirish?.dona)} kg`" ton="neytral"
           :izoh="`${k.kochirish?.son} ta · Van Sell va omborlar orasida, zaxira o'zgarmaydi`"/>
       </div>
 

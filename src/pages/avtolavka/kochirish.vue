@@ -10,7 +10,7 @@ import { avtolavkaApi, agentApi } from '@/api/api'
 import { authStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
 import { useSorovId } from '@/validation/useForma'
-import { miqdorMatn, kgIshora } from '@/utils/birlik'
+import { miqdorMatn } from '@/utils/birlik'
 
 const route = useRoute(), router = useRouter(), toast = useToast()
 const yozadi = computed(() => authStore.hasPerm('avtolavka', 'create') || authStore.hasPerm('ombor', 'edit'))
@@ -290,7 +290,7 @@ onMounted(async () => {
                       <button type="button" class="pl-link" title="Hammasini ko'chirish" @click="r.dona = miq(maks(r.tovar_id))">{{ miqdorMatn(maks(r.tovar_id), r) }}</button>
                       <small v-if="m.id && asl.get(r.tovar_id)">shundan {{ miq(asl.get(r.tovar_id)) }} shu hujjatda</small>
                     </td>
-                    <td class="r"><input v-model="r.dona" class="ko-in" :class="{ 'fx-bad': r.dona !== '' && qatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qatorXato(r)" class="pl-neg">{{ qatorXato(r) }}</small><small v-else-if="kgIshora(son(r.dona), r)">{{ kgIshora(son(r.dona), r) }}</small></td>
+                    <td class="r"><input v-model="r.dona" class="ko-in" :class="{ 'fx-bad': r.dona !== '' && qatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qatorXato(r)" class="pl-neg">{{ qatorXato(r) }}</small></td>
                     <td class="r m">{{ fmt(son(r.dona) * (r.tannarx || 0)) }}</td>
                     <td class="r"><button type="button" class="pl-btn sm pl-btn--x" title="Qatorni olib tashlash" @click="m.qatorlar.splice(i, 1)">×</button></td>
                   </tr>

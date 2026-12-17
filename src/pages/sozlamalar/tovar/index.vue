@@ -289,7 +289,7 @@ async function saveForm(addAnother = false) {
     await loadTovarlar()
     // Turi o'zgargan bo'lsa server qoldiqni yangi turi omboriga ko'chirgan
     const k = javob?.kochirildi
-    if (k && k.dona > 0) showToast(`"${form.nomi}": ${k.dona} dona ${k.dan}dan ${k.ga}ga o'tkazildi`, 'success')
+    if (k && k.dona > 0) showToast(`"${form.nomi}": ${k.dona} ${form.olchovBirligi} ${k.dan}dan ${k.ga}ga o'tkazildi`, 'success')
     if (addAnother) {
       showToast(`"${form.nomi}" saqlandi`, 'success')
       Object.assign(form, emptyForm()); editId.value = null; formTab.value = 'asosiy'

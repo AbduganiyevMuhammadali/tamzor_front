@@ -18,7 +18,7 @@ const { data: d, yuklanmoqda } = useYuklash(() => tahlilApi.sotuv({ dan: davr.da
 const IZOH = [
   { nom: 'Tushum', matn: 'Yetkazib berilgan buyurtmalar summasi, yetkazilgan kuni bo\'yicha. Yangi, yo\'ldagi va bekor qilingan buyurtmalar kirmaydi.' },
   { nom: 'Sof tushum', matn: 'Tushumdan shu davrda qabul qilingan qaytarishlar ayiriladi.' },
-  { nom: 'Tannarx', matn: "Sotilgan dona × o'rtacha kirim narxi (so'nggi 90 kundagi xaridlar, miqdorga qarab og'irlikli)." },
+  { nom: 'Tannarx', matn: "Sotilgan kg × o'rtacha kirim narxi (so'nggi 90 kundagi xaridlar, miqdorga qarab og'irlikli)." },
   { nom: 'Yalpi foyda / marja', matn: 'Foyda = sof tushum − tannarx; marja = foyda ÷ sof tushum. Xarajatlar (ijara, ish haqi) bu yerda ayirilmaydi — ular Moliya bo\'limida.' },
   { nom: "O'rtacha chek", matn: 'Tushum ÷ buyurtmalar soni.' },
   { nom: 'Hafta kunlari', matn: "Har hafta kunining o'rtacha bir kunlik tushumi — qaysi kunlari savdo kuchli ekanini ko'rsatadi." },
@@ -78,7 +78,7 @@ function eksport() {
         <KpiKarta nom="Marja" :ikon="IKON.pirog" :qiymat="foizFmt(j.marja)" :izoh="`Oldingi davrda ${foizFmt(o.marja)}`"
           :ton="j.marja >= o.marja ? 'ok' : 'warn'"/>
         <KpiKarta nom="Buyurtmalar" :ikon="IKON.chek" :qiymat="j.buyurtma" toliq :delta="ozgarish(j.buyurtma, o.buyurtma)"
-          :izoh="`${fmtMiqdor(j.dona)} dona tovar`"/>
+          :izoh="`${fmtMiqdor(j.dona)} kg tovar`"/>
         <KpiKarta nom="O'rtacha chek" :ikon="IKON.hamyon" :qiymat="j.ortacha_chek" birlik="so'm" :delta="ozgarish(j.ortacha_chek, o.ortacha_chek)"
           :izoh="`${j.mijoz} ta mijoz xarid qildi`"/>
       </div>

@@ -348,9 +348,9 @@
                       <span class="m-td m-td--narx">{{ fmtShort(narxTovarUchun(t)) }}</span>
 
                       <!-- Mavjud -->
-                      <span class="m-td" :class="t.mavjud > 0 ? 'm-td--ok' : 'm-td--no'">{{ fmtMiqdor(t.mavjud) }}<small class="m-td-unit">dona</small><small v-if="kgQavs(t.mavjud, t)" class="m-td-unit">{{ kgQavs(t.mavjud, t) }}</small></span>
+                      <span class="m-td" :class="t.mavjud > 0 ? 'm-td--ok' : 'm-td--no'">{{ fmtMiqdor(t.mavjud) }}<small class="m-td-unit">{{ birlikOl(t) }}</small></span>
 
-                      <!-- Miqdor (dona, kasr bo'lishi mumkin; kg li tovarda ostida kg ishorasi) -->
+                      <!-- Miqdor (kg, kasr bo'lishi mumkin) -->
                       <div class="m-td m-td--input">
                         <template v-if="isInCart(t.tovar_id)">
                           <div class="m-inp-ctrl">
@@ -360,9 +360,8 @@
                               @change.stop="setCart(t.tovar_id, +($event.target as HTMLInputElement).value)"
                               min="0" @click.stop/>
                             <button @click.stop="adjCart(t.tovar_id, 1)">+</button>
-                            <span class="m-inp-unit">dona</span>
+                            <span class="m-inp-unit">{{ birlikOl(t) }}</span>
                           </div>
-                          <small v-if="kgIshora(getQ(t.tovar_id)?.jami_dona, t)" class="m-inp-kg">{{ kgIshora(getQ(t.tovar_id)?.jami_dona, t) }}</small>
                         </template>
                         <span class="m-td-empty" v-else @click="toggleTovar(t)">—</span>
                       </div>
@@ -464,7 +463,7 @@
             <div class="m-ft">
               <span class="m-ft-info">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Qator bosib tovar tanlang · miqdorni donada yozing (kasr mumkin: 1,25)
+                Qator bosib tovar tanlang · miqdorni tovar birligida yozing (kasr saqlanadi: 1,234)
               </span>
               <div class="m-ft-btns">
                 <button class="m-btn-cancel" @click="closeModal">Bekor qilish</button>
@@ -600,7 +599,7 @@ import * as sx from '@/validation/sxemalar'
 import { useToast } from '@/composables/useToast'
 // @ts-ignore
 import { arizaApi, api } from '@/api/api'
-import { miqdorMatn, kgQavs, kgIshora } from '@/utils/birlik'
+import { miqdorMatn, birlikOl } from '@/utils/birlik'
 
 const route = useRoute()
 
@@ -1436,7 +1435,6 @@ watch(() => route.query.doc, () => openDocFromQuery())
   border:1.5px solid #e2e8f0; border-radius:7px; overflow:hidden; background:#fff;
 }
 .m-inp-ctrl--dona { border-color:#bbf7d0; }
-.m-inp-kg { display:block; font-size:10.5px; color:#64748b; text-align:right; margin-top:2px; white-space:nowrap; }
 .m-tov-row.selected .m-inp-ctrl { border-color:#ddd6fe; }
 .m-tov-row.selected .m-inp-ctrl--dona { border-color:#86efac; }
 .m-inp-ctrl button {

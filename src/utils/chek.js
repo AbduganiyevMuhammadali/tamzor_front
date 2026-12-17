@@ -40,7 +40,7 @@ const HOLAT = { tasdiqlangan: 'Tasdiqlangan', yigilmoqda: "Yig'ilmoqda", yolda: 
 /* Bitta chek (bir ariza) */
 function bittaChek(a, firma) {
   const q = a.qatorlar || []
-  const jamiDona = q.reduce((s, x) => s + (Number(x.jami_dona) || 0), 0)
+  const jamiKg = q.reduce((s, x) => s + (Number(x.jami_dona) || 0), 0)
   const jami = Number(a.jami_summa) || 0
   const m = a.mijoz || {}
   const balans = Number(m.balans ?? 0)
@@ -87,7 +87,7 @@ function bittaChek(a, firma) {
   <div class="c-th"><span>Tovar</span><span>Miqdor × narx = summa</span></div>
   ${tovarBloklari(q)}
   <div class="c-line"></div>
-  <div class="c-row c-sub"><span>${q.length} xil · ${miq(jamiDona)} dona</span><span></span></div>
+  <div class="c-row c-sub"><span>${q.length} xil · ${miq(jamiKg)} kg</span><span></span></div>
   ${Number(a.chegirma_summa) > 0 ? `<div class="c-row"><span>Chegirma</span><span>−${pul(a.chegirma_summa)}</span></div>` : ''}
   <div class="c-jami"><span>JAMI</span><span>${pul(jami)} so'm</span></div>
   <div class="c-row"><span>To'lov</span><span>${esc(yetkazilgan && !qarzga ? 'Naqd — olindi' : (TOLOV[a.tolov_turi] || a.tolov_turi || '—'))}</span></div>${qarzBlok}

@@ -152,7 +152,7 @@ const totalPages = computed(() => Math.ceil(total.value / limit))
               <th class="pr-th">Sana</th>
               <th class="pr-th">Yetkazuvchi</th>
               <th class="pr-th pr-col-ombor">Ombor</th>
-              <th class="pr-th pr-th--right">Dona</th>
+              <th class="pr-th pr-th--right">Kg</th>
               <th class="pr-th pr-th--right">Summa</th>
               <th class="pr-th pr-col-izoh">Izoh</th>
               <th class="pr-th">Holat</th>
@@ -246,11 +246,11 @@ const totalPages = computed(() => Math.ceil(total.value / limit))
 
           <div class="pr-modal-body">
             <div class="pr-mkv"><span>Yetkazuvchi</span><b>{{ ochir.row.yetkazuvchi || '—' }}</b></div>
-            <div class="pr-mkv"><span>Tovar</span><b>{{ ochir.row.tovar_soni || 0 }} xil · {{ fmtKg(ochir.row.jami_donada) }} dona</b></div>
+            <div class="pr-mkv"><span>Tovar</span><b>{{ ochir.row.tovar_soni || 0 }} xil · {{ fmtKg(ochir.row.jami_donada) }} kg</b></div>
             <div class="pr-mkv"><span>Summa</span><b>{{ fmtSum(ochir.row.jami_summa) }}</b></div>
 
             <div v-if="ochir.row.holat === 'tasdiqlangan'" class="pr-mwarn">
-              <b>Bu hujjat omborga kirgan.</b> O'chirilsa: {{ fmtKg(ochir.row.jami_donada) }} dona ombordan chiqariladi,
+              <b>Bu hujjat omborga kirgan.</b> O'chirilsa: {{ fmtKg(ochir.row.jami_donada) }} kg ombordan chiqariladi,
               {{ ochir.row.yetkazuvchi ? 'yetkazuvchi qarzi ' + fmtSum(ochir.row.jami_summa) + ' ga kamayadi' : 'yetkazuvchi yozuvi yo\'q' }},
               shu hujjat bo'yicha to'lov bo'lsa kassa chiqimi ham bekor bo'ladi. Tovari allaqachon sotilgan bo'lsa tizim o'chirishga yo'l qo'ymaydi.
             </div>

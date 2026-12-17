@@ -115,7 +115,7 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
         </div>
         <div>
           <div class="pt-kpi-val">{{ fmtSum(totalKirim) }}</div>
-          <div class="pt-kpi-lbl">Jami kirim dona</div>
+          <div class="pt-kpi-lbl">Jami kirim kg</div>
         </div>
       </div>
       <div class="pt-kpi pt-kpi--violet">
@@ -124,7 +124,7 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
         </div>
         <div>
           <div class="pt-kpi-val">{{ fmtSum(totalQoldiq) }}</div>
-          <div class="pt-kpi-lbl">Jami qoldiq dona</div>
+          <div class="pt-kpi-lbl">Jami qoldiq kg</div>
         </div>
       </div>
       <div class="pt-kpi pt-kpi--green">

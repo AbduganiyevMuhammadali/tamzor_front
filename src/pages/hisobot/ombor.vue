@@ -39,7 +39,7 @@ const balans = computed(() => (h.value.kirim || 0) - (h.value.sotuv_tannarx || 0
 
 function eksport(tur: 'harakatsiz' | 'tugayapti') {
   csvYukla(`ombor_${tur}`, [
-    { k: 'nomi', nom: 'Tovar' }, { k: 'turkum', nom: 'Turkum' }, { k: 'dona', nom: 'Qoldiq (dona)' }, { k: 'qiymat', nom: 'Qiymati' },
+    { k: 'nomi', nom: 'Tovar' }, { k: 'turkum', nom: 'Turkum' }, { k: 'dona', nom: 'Qoldiq' }, { k: 'qiymat', nom: 'Qiymati' },
     { k: 'kunlik', nom: 'Kunlik sotuv' }, { k: 'yetadi_kun', nom: 'Yetadi (kun)' }, { k: 'sotilmagan_kun', nom: 'Oxirgi sotuvdan (kun)' },
   ], d.value?.[tur] || [])
 }
@@ -53,13 +53,13 @@ function eksport(tur: 'harakatsiz' | 'tugayapti') {
 
     <template v-else>
       <div class="hs-grid hs-grid--kpi">
-        <KpiKarta nom="Ombor qiymati (hozir)" :ikon="IKON.ombor" :qiymat="j.qiymat" birlik="so'm" :izoh="`${fmtMiqdor(j.dona)} dona · ${j.tovar_turi} xil tovar`"/>
-        <KpiKarta nom="Kompaniya omborlarida" :ikon="IKON.qutilar" :qiymat="bloklar[0]!.qiymat" birlik="so'm" :izoh="`${fmtMiqdor(bloklar[0]!.dona)} dona`"/>
+        <KpiKarta nom="Ombor qiymati (hozir)" :ikon="IKON.ombor" :qiymat="j.qiymat" birlik="so'm" :izoh="`${fmtMiqdor(j.dona)} kg · ${j.tovar_turi} xil tovar`"/>
+        <KpiKarta nom="Kompaniya omborlarida" :ikon="IKON.qutilar" :qiymat="bloklar[0]!.qiymat" birlik="so'm" :izoh="`${fmtMiqdor(bloklar[0]!.dona)} kg`"/>
         <KpiKarta nom="Zaxira yetadi" :ikon="IKON.soat" :qiymat="j.zaxira_kun ? `${j.zaxira_kun} kun` : '—'"
           :ton="!j.zaxira_kun ? 'neytral' : j.zaxira_kun < 14 ? 'warn' : j.zaxira_kun > 90 ? 'warn' : 'ok'"
           :izoh="!j.zaxira_kun ? 'Davrda sotuv yo\'q' : j.zaxira_kun > 90 ? 'Zaxira ko\'p — pul muzlab qolgan' : j.zaxira_kun < 14 ? 'Kam — xarid rejalashtiring' : 'Me\'yorida'"/>
-        <KpiKarta nom="Davrda kirdi (xarid)" :ikon="IKON.kirim" :qiymat="h.kirim" birlik="so'm" :izoh="`${fmtMiqdor(h.kirim_dona)} dona · kirim narxida`"/>
-        <KpiKarta nom="Davrda sotildi" :ikon="IKON.savat" :qiymat="h.sotuv_tannarx" birlik="so'm" :izoh="`${fmtMiqdor(h.sotuv_dona)} dona · tannarxda`"/>
+        <KpiKarta nom="Davrda kirdi (xarid)" :ikon="IKON.kirim" :qiymat="h.kirim" birlik="so'm" :izoh="`${fmtMiqdor(h.kirim_dona)} kg · kirim narxida`"/>
+        <KpiKarta nom="Davrda sotildi" :ikon="IKON.savat" :qiymat="h.sotuv_tannarx" birlik="so'm" :izoh="`${fmtMiqdor(h.sotuv_dona)} kg · tannarxda`"/>
         <KpiKarta nom="Agentlarda" :ikon="IKON.mashina" :qiymat="j.mashina_qiymat" birlik="so'm" izoh="Van Sell agentlari qo'lidagi tovar" ton="neytral"/>
       </div>
 
@@ -69,7 +69,7 @@ function eksport(tur: 'harakatsiz' | 'tugayapti') {
           Tanlangan davrda omborga <b>{{ qisqa(h.kirim) }}</b> so'mlik tovar kirdi, tannarxi <b>{{ qisqa(h.sotuv_tannarx) }}</b> bo'lgan tovar sotildi —
           zaxira <b :class="balans >= 0 ? 'hs-ok' : 'hs-warn'">{{ balans >= 0 ? qisqa(balans) + " ga ko'paydi" : qisqa(-balans) + ' ga kamaydi' }}</b>.
           <template v-if="h.qaytgan"> Mijozlardan {{ qisqa(h.qaytgan) }} lik tovar qaytdi.</template>
-          <template v-if="h.kochirish_son"> Van Sell uchun {{ fmtMiqdor(h.kochirish_dona) }} dona ichki ko'chirildi ({{ h.kochirish_son }} yozuv) — bu sotuv emas, hisobga kirmaydi.</template>
+          <template v-if="h.kochirish_son"> Van Sell uchun {{ fmtMiqdor(h.kochirish_dona) }} kg ichki ko'chirildi ({{ h.kochirish_son }} yozuv) — bu sotuv emas, hisobga kirmaydi.</template>
         </span>
       </div>
 
@@ -104,7 +104,7 @@ function eksport(tur: 'harakatsiz' | 'tugayapti') {
         </div>
         <div class="hs-karta-b hs-karta-b--0 hs-jw">
           <table class="hs-jadval">
-            <thead><tr><th>Ombor</th><th>Turi</th><th class="r">Tovar turi</th><th class="r">Dona</th><th class="r">Qiymati</th><th class="r">Ulush</th></tr></thead>
+            <thead><tr><th>Ombor</th><th>Turi</th><th class="r">Tovar turi</th><th class="r">Kg</th><th class="r">Qiymati</th><th class="r">Ulush</th></tr></thead>
             <tbody>
               <tr v-for="(o, i) in b.rows" :key="o.nomi">
                 <td><span class="om-dot" :style="{ background: omborRang(o.tur, Number(i)) }"/><b>{{ o.nomi }}</b></td>

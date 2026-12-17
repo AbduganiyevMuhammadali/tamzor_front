@@ -12,7 +12,7 @@ import { useSorovId } from '@/validation/useForma'
 import NumberInput from '@/components/NumberInput.vue'
 import BuyumKorish from '@/components/BuyumKorish.vue'
 import DillerForma from '@/components/DillerForma.vue'
-import { miqdorMatn, kgIshora } from '@/utils/birlik'
+import { miqdorMatn } from '@/utils/birlik'
 
 /* Tahrirlash (§39) — Dillerlar ro'yxatidagi bilan bitta forma */
 const forma = ref(false), viloyatlar = ref([])
@@ -299,7 +299,7 @@ onMounted(yukla)
                   <tr v-for="(r, i) in bm.qatorlar" :key="r.tovar_id">
                     <td><b>{{ r.nomi }}</b><small v-if="r.xato" class="pl-neg">{{ r.xato }}</small><small v-else-if="!r.asl" class="dk-ogoh">Diller narxi belgilanmagan — narxni kiriting</small></td>
                     <td class="r">{{ miqdorMatn(mavjud(asosiyBy.get(r.tovar_id) || {}), r) }}</td>
-                    <td class="r"><input v-model="r.dona" class="dk-in" :class="{ 'fx-bad': r.dona !== '' && son(r.dona) > mavjud(asosiyBy.get(r.tovar_id) || {}) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="kgIshora(son(r.dona), r)">{{ kgIshora(son(r.dona), r) }}</small></td>
+                    <td class="r"><input v-model="r.dona" class="dk-in" :class="{ 'fx-bad': r.dona !== '' && son(r.dona) > mavjud(asosiyBy.get(r.tovar_id) || {}) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/></td>
                     <td class="r"><NumberInput v-model="r.narx" :bosh="null" css-class="dk-in dk-in--n" placeholder="narx" :aria-label="`${r.nomi} narxi`"/><small v-if="r.asl && Number(r.narx) !== r.asl">diller narxi {{ fmt(r.asl) }}</small></td>
                     <td class="r m">{{ fmt(son(r.dona) * (Number(r.narx) || 0)) }}</td>
                     <td class="r"><button type="button" class="pl-btn sm pl-btn--x" @click="bm.qatorlar.splice(i, 1)">×</button></td>
@@ -377,7 +377,7 @@ onMounted(yukla)
                 <tr v-for="(r, i) in qm.qatorlar" :key="r.kalit">
                   <td><b>{{ r.nomi }}</b> <span v-if="r.brak" class="pl-bg pl-bg--rad" title="Dillerning brak omboridan — kompaniya brak omboriga tushadi">brak</span><small v-if="r.xato" class="pl-neg">{{ r.xato }}</small></td>
                   <td class="r"><button type="button" class="pl-link" title="Hammasini qaytarish" @click="r.dona = miq(r.bor)">{{ miqdorMatn(r.bor, r) }}</button></td>
-                  <td class="r"><input v-model="r.dona" class="dk-in" :class="{ 'fx-bad': r.dona !== '' && qQatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qQatorXato(r)" class="pl-neg">{{ qQatorXato(r) }}</small><small v-else-if="kgIshora(son(r.dona), r)">{{ kgIshora(son(r.dona), r) }}</small></td>
+                  <td class="r"><input v-model="r.dona" class="dk-in" :class="{ 'fx-bad': r.dona !== '' && qQatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qQatorXato(r)" class="pl-neg">{{ qQatorXato(r) }}</small></td>
                   <td class="r">{{ fmt(r.narx) }}</td>
                   <td class="r m">{{ fmt(son(r.dona) * r.narx) }}</td>
                   <td class="r"><button type="button" class="pl-btn sm pl-btn--x" @click="qm.qatorlar.splice(i, 1)">×</button></td>
