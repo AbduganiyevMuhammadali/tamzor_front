@@ -2,6 +2,7 @@
 import { ref, reactive, computed, toRef } from 'vue'
 import { api } from '../../api/api.js'
 import { useQidiruv } from '@/composables/useQidiruv'
+import { miqdorMatn } from '@/utils/birlik'
 
 const filter = reactive({
   search:  '',
@@ -114,7 +115,7 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
         </div>
         <div>
           <div class="pt-kpi-val">{{ fmtSum(totalKirim) }}</div>
-          <div class="pt-kpi-lbl">Jami kirim kg</div>
+          <div class="pt-kpi-lbl">Jami kirim dona</div>
         </div>
       </div>
       <div class="pt-kpi pt-kpi--violet">
@@ -123,7 +124,7 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
         </div>
         <div>
           <div class="pt-kpi-val">{{ fmtSum(totalQoldiq) }}</div>
-          <div class="pt-kpi-lbl">Jami qoldiq kg</div>
+          <div class="pt-kpi-lbl">Jami qoldiq dona</div>
         </div>
       </div>
       <div class="pt-kpi pt-kpi--green">
@@ -162,8 +163,8 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
               <th class="pt-th">Prixod #</th>
               <th class="pt-th">Yetkazuvchi</th>
               <th class="pt-th">Sana</th>
-              <th class="pt-th pt-th--r">Kirim kg</th>
-              <th class="pt-th pt-th--r">Qoldiq kg</th>
+              <th class="pt-th pt-th--r">Kirim</th>
+              <th class="pt-th pt-th--r">Qoldiq</th>
               <th class="pt-th pt-th--r">Kirim narx</th>
               <th class="pt-th pt-th--r pt-th--sum">Qoldiq summa</th>
             </tr>
@@ -192,10 +193,10 @@ function colorAt(i) { return COLORS[i % COLORS.length] }
               </td>
               <td class="pt-td pt-td--yetk">{{ r.yetkazuvchi }}</td>
               <td class="pt-td pt-td--date">{{ fmtDate(r.prixod_sana) }}</td>
-              <td class="pt-td pt-td--r pt-td--mono">{{ fmtSum(r.kirim_dona) }}</td>
+              <td class="pt-td pt-td--r pt-td--mono">{{ miqdorMatn(r.kirim_dona, r) }}</td>
               <td class="pt-td pt-td--r">
                 <span class="pt-qoldiq" :class="r.qoldiq_dona > 0 ? 'pt-qoldiq--ok' : 'pt-qoldiq--zero'">
-                  {{ fmtSum(r.qoldiq_dona) }}
+                  {{ miqdorMatn(r.qoldiq_dona, r) }}
                 </span>
               </td>
               <td class="pt-td pt-td--r pt-td--mono">{{ fmtSum(r.kirim_narx) }}</td>

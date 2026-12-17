@@ -57,8 +57,7 @@
             <div class="yg-tov-row" v-for="t in row.qatorlar" :key="t.id">
               <span class="yg-tov-name">{{ t.tovar_nomi }}</span>
               <span class="yg-tov-qty">
-                <span v-if="t.blok" class="yg-pill">{{ t.blok }} blok</span>
-                <span v-if="t.dona" class="yg-pill yg-pill--g">{{ t.dona }} kg</span>
+                <span class="yg-pill yg-pill--g">{{ miqdorMatn(t.jami_dona ?? (Number(t.blok || 0) * Number(t.blokdagi_soni || 1) + Number(t.dona || 0)), t) }}</span>
               </span>
             </div>
           </div>
@@ -121,6 +120,7 @@
 import { ref, computed, reactive, onMounted } from 'vue'
 // @ts-ignore
 import { arizaApi } from '@/api/api'
+import { miqdorMatn } from '@/utils/birlik'
 import { useQidiruv } from '@/composables/useQidiruv'
 import DostavchiTayinlashModal from '@/components/DostavchiTayinlashModal.vue'
 

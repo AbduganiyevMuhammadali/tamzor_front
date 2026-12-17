@@ -6,6 +6,7 @@ import { useToast } from '@/composables/useToast'
 import { useQidiruv } from '@/composables/useQidiruv'
 import DillerOmborlar from '@/components/DillerOmborlar.vue'
 import { omborTuri, brakmi, omborEgasi, OMBOR_TABLAR } from '@/utils/omborTuri'
+import { miqdorMatn } from '@/utils/birlik'
 
 const toast = useToast()
 const route = useRoute()
@@ -181,7 +182,7 @@ const sparkPoints = computed(() => {
         <div class="qd-kpi-ic qd-kpi-ic--violet"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 3a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1V4a1 1 0 00-1-1H4zM4 8a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1V9a1 1 0 00-1-1H4zM4 13a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1v-1a1 1 0 00-1-1H4zM9 3a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1V4a1 1 0 00-1-1H9zM9 8a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1V9a1 1 0 00-1-1H9zM9 13a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1v-1a1 1 0 00-1-1H9zM14 3a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1V4a1 1 0 00-1-1h-1zM14 8a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1V9a1 1 0 00-1-1h-1zM14 13a1 1 0 00-1 1v1a1 1 0 001 1h1a1 1 0 001-1v-1a1 1 0 00-1-1h-1z"/></svg></div>
         <div class="qd-kpi-body">
           <span class="qd-kpi-val">{{ fmtSum(jamiDona) }}</span>
-          <span class="qd-kpi-lbl">Jami kg</span>
+          <span class="qd-kpi-lbl">Jami dona</span>
         </div>
       </div>
       <div class="qd-kpi qd-kpi--accent" style="--d:120ms">
@@ -255,8 +256,8 @@ const sparkPoints = computed(() => {
               <th class="qd-th">Tovar nomi</th>
               <th class="qd-th">Turkum</th>
               <th class="qd-th">Ombor</th>
-              <th class="qd-th qd-th--r">Kirim</th>
-              <th class="qd-th qd-th--r">Chiqim</th>
+              <th class="qd-th qd-th--r">Kirim, dona</th>
+              <th class="qd-th qd-th--r">Chiqim, dona</th>
               <th class="qd-th qd-th--bar">Zaxira darajasi</th>
               <th class="qd-th qd-th--r qd-th--accent">Qoldiq</th>
               <th class="qd-th qd-th--r qd-th--sum">Qiymati</th>
@@ -271,7 +272,7 @@ const sparkPoints = computed(() => {
               </td>
             </tr>
             <template v-for="g in guruhlar" :key="g.nom">
-            <tr v-if="g.nom" class="qd-tr-g"><td colspan="10"><b>{{ g.nom }}</b><span>{{ fmtSum(g.dona) }} kg · {{ fmtSum(g.summa) }} so'm</span><em v-if="g.brak">brak {{ fmtSum(g.brak) }} kg</em></td></tr>
+            <tr v-if="g.nom" class="qd-tr-g"><td colspan="10"><b>{{ g.nom }}</b><span>{{ fmtSum(g.dona) }} dona · {{ fmtSum(g.summa) }} so'm</span><em v-if="g.brak">brak {{ fmtSum(g.brak) }} dona</em></td></tr>
             <tr v-for="(r, i) in g.rows" :key="`${r.tovar_id}_${r.ombor}`" class="qd-tr" :style="{ '--ri': i }" @click="openDetail(r)">
               <td class="qd-td qd-td--av">
                 <div class="qd-av" :style="{ background: avatarColor(r.tovar_nomi) + '22', color: avatarColor(r.tovar_nomi) }">
@@ -296,7 +297,7 @@ const sparkPoints = computed(() => {
                 </div>
               </td>
               <td class="qd-td qd-td--r qd-td--accent">
-                <span class="qd-qoldiq-val">{{ fmtSum(r.qoldiq_dona) }}</span>
+                <span class="qd-qoldiq-val">{{ miqdorMatn(r.qoldiq_dona, r) }}</span>
                 <span v-if="pachkaLabel(r)" class="qd-pachka-sub">{{ pachkaLabel(r) }}</span>
               </td>
               <td class="qd-td qd-td--r qd-td--sum">
@@ -317,7 +318,7 @@ const sparkPoints = computed(() => {
               <td class="qd-td-jami qd-td--r">{{ fmtSum(jamiKirim) }}</td>
               <td class="qd-td-jami qd-td--r">{{ fmtSum(jamiChiqim) }}</td>
               <td class="qd-td-jami"></td>
-              <td class="qd-td-jami qd-td--r qd-td--accent">{{ fmtSum(jamiDona) }}</td>
+              <td class="qd-td-jami qd-td--r qd-td--accent">{{ fmtSum(jamiDona) }} dona</td>
               <td class="qd-td-jami qd-td--r qd-td--sum">{{ fmtSum(jamiSumma) }}</td>
               <td class="qd-td-jami"></td>
             </tr>
@@ -347,7 +348,7 @@ const sparkPoints = computed(() => {
             <div class="qd-drawer-stats">
               <div class="qd-dstat">
                 <span class="qd-dstat-lbl">Joriy qoldiq</span>
-                <span class="qd-dstat-val">{{ fmtSum(activeRow.qoldiq_dona) }} kg</span>
+                <span class="qd-dstat-val">{{ miqdorMatn(activeRow.qoldiq_dona, activeRow) }}</span>
                 <span v-if="pachkaLabel(activeRow)" class="qd-dstat-sub">{{ pachkaLabel(activeRow) }}</span>
               </div>
               <div class="qd-dstat">
@@ -394,7 +395,7 @@ const sparkPoints = computed(() => {
                   </div>
                   <div class="qd-detail-r">
                     <div class="qd-detail-dona" :class="row.yonalish === 'kirim' ? 'qd-detail-dona--in' : 'qd-detail-dona--out'">
-                      {{ row.yonalish === 'kirim' ? '+' : '−' }}{{ fmtSum(row.dona) }}
+                      {{ row.yonalish === 'kirim' ? '+' : '−' }}{{ miqdorMatn(row.dona, activeRow) }}
                     </div>
                     <div class="qd-detail-summa">{{ fmtSum(row.summa) }} so'm</div>
                   </div>

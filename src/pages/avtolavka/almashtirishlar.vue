@@ -11,6 +11,7 @@ import { useRoute } from 'vue-router'
 // @ts-ignore
 import { avtolavkaApi, agentApi } from '@/api/api'
 import { useQidiruv } from '@/composables/useQidiruv'
+import { miqdorMatn } from '@/utils/birlik'
 
 const route = useRoute()
 const fmt = (v: unknown) => Math.round(Number(v) || 0).toLocaleString('ru-RU').replace(/,/g, ' ')
@@ -89,6 +90,7 @@ const chekYol = (r: any, raqam: string) => { const g = new Date(r.sana || Date.n
 /* ── Tafsilot ── */
 const t = reactive<{ ochiq: boolean; r: any; qaytgan: any[]; berilgan: any[]; yuklanmoqda: boolean; xato: string }>({ ochiq: false, r: null, qaytgan: [], berilgan: [], yuklanmoqda: false, xato: '' })
 const tovarMap = (q: any) => ({
+  tovar_id: ol(q, 'tovar_id', 'tovar.id') ?? null,
   nomi: String(ol(q, 'tovar_nomi', 'nomi', 'tovar.nomi') ?? '—'), dona: Number(ol(q, 'dona', 'jami_dona', 'miqdor')) || 0,
   narx: Number(ol(q, 'narx')) || 0, summa: Number(ol(q, 'summa')) || 0, yaroqsiz: q?.yaroqli === false || !!ol(q, 'yaroqsiz', 'brak') || Number(ol(q, 'yaroqsiz_dona', 'brak_dona')) > 0,
 })
@@ -186,13 +188,13 @@ onMounted(() => {
             <h4 class="al-h">Qaytgan tovarlar</h4>
             <table v-if="t.qaytgan.length" class="pl-tbl">
               <thead><tr><th>Tovar</th><th class="r">Miqdor</th><th class="r">Narx</th><th class="r">Summa</th></tr></thead>
-              <tbody><tr v-for="(q, i) in t.qaytgan" :key="i"><td>{{ q.nomi }}<span v-if="q.yaroqsiz" class="pl-bg pl-bg--rad al-y">yaroqsiz</span></td><td class="r">{{ miq(q.dona) }}</td><td class="r">{{ fmt(q.narx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
+              <tbody><tr v-for="(q, i) in t.qaytgan" :key="i"><td>{{ q.nomi }}<span v-if="q.yaroqsiz" class="pl-bg pl-bg--rad al-y">yaroqsiz</span></td><td class="r">{{ miqdorMatn(q.dona, q) }}</td><td class="r">{{ fmt(q.narx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
             </table>
             <p v-else class="pl-mut">Ro'yxat kelmadi</p>
             <h4 class="al-h">Berilgan tovarlar</h4>
             <table v-if="t.berilgan.length" class="pl-tbl">
               <thead><tr><th>Tovar</th><th class="r">Miqdor</th><th class="r">Narx</th><th class="r">Summa</th></tr></thead>
-              <tbody><tr v-for="(q, i) in t.berilgan" :key="i"><td>{{ q.nomi }}</td><td class="r">{{ miq(q.dona) }}</td><td class="r">{{ fmt(q.narx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
+              <tbody><tr v-for="(q, i) in t.berilgan" :key="i"><td>{{ q.nomi }}</td><td class="r">{{ miqdorMatn(q.dona, q) }}</td><td class="r">{{ fmt(q.narx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
             </table>
             <p v-else class="pl-mut">Ro'yxat kelmadi</p>
           </template>

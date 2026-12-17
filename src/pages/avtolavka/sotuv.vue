@@ -11,6 +11,7 @@ import { useRoute, useRouter } from 'vue-router'
 // @ts-ignore
 import { api, avtolavkaApi, kassalarApi, faylniOch } from '@/api/api'
 import { useSorovId } from '@/validation/useForma'
+import { miqdorMatn, kgIshora } from '@/utils/birlik'
 import { qiymatXato } from '@/validation/qoidalar'
 import * as sx from '@/validation/sxemalar'
 
@@ -222,7 +223,7 @@ const muammo = computed(() => {
   if (!mijoz.value) return 'Mijozni tanlang'
   if (!qatorlar.value.length) return 'Kamida bitta tovar miqdorini kiriting'
   const o = qatorlar.value.find(q => q.ortiq)
-  if (o) return `"${o.tovar_nomi}" ${sklad.value ? 'skladda' : 'agentda'} ${fmtDona(o.qoldiq)} ${o.olchov} bor`
+  if (o) return `"${o.tovar_nomi}" ${sklad.value ? 'skladda' : 'agentda'} ${miqdorMatn(o.qoldiq, o)} bor`
   const nx = qatorlar.value.find(q => q.narxsiz)
   if (nx) return `"${nx.tovar_nomi}" uchun narx kiriting`
   if (tolov.value === 'qisman' && (naqd.value <= 0 || naqd.value >= jami.value)) return `${plastik.value ? 'Plastik' : 'Naqd'} summa 0 dan katta va ${fmtSum(jami.value)} dan kichik bo'lsin`
@@ -277,7 +278,7 @@ async function sot() {
       ...(naqdKassaKerak.value && naqd.value > 0 ? { kassa_id: Number(nqKassa.value) } : {}),
       ...(plastik.value ? { tolov_usuli: 'plastik', kassa_id: Number(plKassa.value), chek_rasm: chek.value!.yol, ...(chekIzoh.value.trim() ? { chek_izoh: chekIzoh.value.trim().slice(0, 255) } : {}) } : {}),
     })
-    natija.value.qatorlar = qatorlar.value.map(q => ({ nomi: q.tovar_nomi, dona: q.dona, olchov: q.olchov, narx: q.narxi, summa: q.summa }))
+    natija.value.qatorlar = qatorlar.value.map(q => ({ tovar_id: q.tovar_id, nomi: q.tovar_nomi, dona: q.dona, olchov: q.olchov, narx: q.narxi, summa: q.summa }))
     tasdiq.value = false
     sorov.yangila()
     agentlarniYukla()
@@ -342,7 +343,7 @@ const IKON = {
       </div>
       <table class="ws-done-t">
         <tbody>
-          <tr v-for="(q, i) in natija.qatorlar" :key="i"><td>{{ q.nomi }}</td><td class="r">{{ fmtDona(q.dona) }} {{ q.olchov }} × {{ fmtSum(q.narx) }}</td><td class="r"><b>{{ fmtSum(q.summa) }}</b></td></tr>
+          <tr v-for="(q, i) in natija.qatorlar" :key="i"><td>{{ q.nomi }}</td><td class="r">{{ miqdorMatn(q.dona, q) }} × {{ fmtSum(q.narx) }}</td><td class="r"><b>{{ fmtSum(q.summa) }}</b></td></tr>
         </tbody>
       </table>
       <p class="ws-done-bal">Mijozning yangi balansi:
@@ -469,7 +470,7 @@ const IKON = {
                 <tbody>
                   <tr v-for="t in korinadi" :key="t.tovar_id" :class="{ on: son(miqdor[t.tovar_id]) > 0, bad: ortiqmi(t), 'ws-yoq': sotilmaydi(t) }" :title="sotilmaydi(t) ? `Bu tovarga ${tayyor.viloyat?.nomi || ''} viloyatida narx belgilanmagan — Sozlamalar → Viloyat narxlari` : ''">
                     <td class="nm"><b>{{ t.tovar_nomi }}</b><small v-if="t.turkum">{{ t.turkum }}</small></td>
-                    <td class="r qd"><button class="ws-qd" title="Hammasini qo'yish" @click="hammasi(t)">{{ fmtDona(t.qoldiq) }} <small>{{ t.olchov }}</small></button></td>
+                    <td class="r qd"><button class="ws-qd" title="Hammasini qo'yish" @click="hammasi(t)">{{ miqdorMatn(t.qoldiq, t) }}</button></td>
                     <td class="r">
                       <template v-if="viloyatQoida">
                         <b v-if="!sotilmaydi(t)" class="ws-nx-r">{{ fmtSum(t.narx) }}</b>
@@ -486,7 +487,8 @@ const IKON = {
                     </td>
                     <td class="r">
                       <input class="ws-in mq" :class="{ bad: ortiqmi(t) }" v-model="miqdor[t.tovar_id]" inputmode="decimal" :placeholder="sotilmaydi(t) ? '—' : '0'" :disabled="sotilmaydi(t)" :aria-label="`${t.tovar_nomi} miqdori`"/>
-                      <small v-if="ortiqmi(t)" class="ws-asl bad">ko'pi bilan {{ fmtDona(t.qoldiq) }}</small>
+                      <small v-if="ortiqmi(t)" class="ws-asl bad">ko'pi bilan {{ miqdorMatn(t.qoldiq, t) }}</small>
+                      <small v-else-if="kgIshora(son(miqdor[t.tovar_id]), t)" class="ws-asl">{{ kgIshora(son(miqdor[t.tovar_id]), t) }}</small>
                     </td>
                     <td class="r sm">{{ son(miqdor[t.tovar_id]) > 0 ? fmtSum(qatorSumma(t)) : '—' }}</td>
                   </tr>
@@ -508,7 +510,7 @@ const IKON = {
             <div v-if="!qatorlar.length" class="ws-chek-0">{{ sklad ? 'Skladdagi' : 'Agentdagi' }} tovarlardan miqdor kiriting</div>
             <ul v-else class="ws-chek-l">
               <li v-for="q in qatorlar" :key="q.tovar_id" :class="{ bad: q.ortiq || q.narxsiz }">
-                <span class="ws-chek-n"><b>{{ q.tovar_nomi }}</b><small>{{ fmtDona(q.dona) }} {{ q.olchov }} × {{ fmtSum(q.narxi) }}</small></span>
+                <span class="ws-chek-n"><b>{{ q.tovar_nomi }}</b><small>{{ miqdorMatn(q.dona, q) }} × {{ fmtSum(q.narxi) }}</small></span>
                 <b class="ws-chek-s">{{ fmtSum(q.summa) }}</b>
                 <button class="ws-x" :aria-label="`${q.tovar_nomi} — olib tashlash`" @click="olib(q)"><svg viewBox="0 0 24 24" v-html="IKON.yop"/></button>
               </li>

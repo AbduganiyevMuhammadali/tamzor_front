@@ -16,7 +16,7 @@ const { data: d, yuklanmoqda } = useYuklash(() => tahlilApi.umumiy({ dan: davr.d
 
 const IZOH = [
   { nom: 'Sotuv (tushum)', matn: "Yetkazib berilgan buyurtmalar summasi, yetkazilgan kuni bo'yicha. Qabul qilingan qaytarishlar ayiriladi — bu \"sof tushum\"." },
-  { nom: 'Tannarx', matn: "Sotilgan kg × tovarning o'rtacha kirim narxi (so'nggi 90 kundagi xaridlar bo'yicha, miqdorga qarab og'irlikli)." },
+  { nom: 'Tannarx', matn: "Sotilgan dona × tovarning o'rtacha kirim narxi (so'nggi 90 kundagi xaridlar bo'yicha, miqdorga qarab og'irlikli)." },
   { nom: 'Yalpi foyda va marja', matn: 'Foyda = sof tushum − tannarx. Marja = foyda ÷ tushum. Marja 18% — har 100 so\'m savdodan 18 so\'m foyda qoladi.' },
   { nom: 'Mijozlar qarzi', matn: "Mijoz balansi manfiy bo'lsa — qarz. Qarzning yoshi: to'lovlar eng eski savdolarni yopadi, qolgan qarz eng yangi savdolarga tegishli." },
   { nom: 'Ombor qiymati', matn: "Barcha omborlardagi (agentlardagi tovar ham) qoldiq × tannarx. Brak hisobga olinmaydi. Zaxira kuni = qiymat ÷ kunlik sotuv tannarxi." },
@@ -50,7 +50,7 @@ const qadamlar = computed(() => {
     { n: 1, ikon: IKON.kirim, nom: 'Xarid', qiymat: x.kirim.summa, izoh: `${x.kirim.hujjat} ta kirim hujjati · ${x.kirim.yetkazuvchi} yetkazuvchi`,
       tagi: `Yetkazuvchilarga qarzimiz: ${qisqa(x.yetkazuvchi.qarzimiz)}`, tagiTon: x.yetkazuvchi.qarzimiz > 0 ? 'warn' : '',
       tushuncha: 'Yetkazuvchidan tovar keladi va omborga kirim qilinadi', yol: '/hisobot/kirim' },
-    { n: 2, ikon: IKON.ombor, nom: 'Ombor', qiymat: x.ombor.qiymat, izoh: `${fmtMiqdor(x.ombor.dona)} kg · ${x.ombor.tovar_turi} xil tovar`,
+    { n: 2, ikon: IKON.ombor, nom: 'Ombor', qiymat: x.ombor.qiymat, izoh: `${fmtMiqdor(x.ombor.dona)} dona · ${x.ombor.tovar_turi} xil tovar`,
       tagi: x.ombor.zaxira_kun ? `~${x.ombor.zaxira_kun} kunga yetadi` : 'Sotuv yo\'q — zaxira kuni noma\'lum', tagiTon: '',
       tushuncha: `Tovar saqlanadi${x.ombor.mashinalar ? `; ${qisqa(x.ombor.mashinalar)} si agentlarda` : ''}${x.ombor.xom_ashyo ? `; ${qisqa(x.ombor.xom_ashyo)} si xom ashyo` : ''}`, yol: '/hisobot/ombor' },
     { n: 3, ikon: IKON.savat, nom: 'Sotuv', qiymat: x.sotuv.sof_tushum, izoh: `${x.sotuv.buyurtma} buyurtma · ${x.sotuv.mijoz} mijoz`,

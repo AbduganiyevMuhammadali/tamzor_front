@@ -13,6 +13,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ishlabApi } from '@/api/api'
 // @ts-ignore
 import { useToast } from '@/composables/useToast'
+import { miqdorMatn, kgIshora } from '@/utils/birlik'
 import TovarTanlash, { type Tovar } from './TovarTanlash.vue'
 import { tannarxHisobla, HOLAT, BOSQICHLAR, bosqichIndex, yax } from './hisob'
 import '../hisobot/kit/hisobot.css'
@@ -47,7 +48,9 @@ const tovar = (id: number | null) => (id ? sp.value?.tovarlar.find(t => t.id ===
 const n = (v: unknown) => parseFloat(String(v ?? '')) || 0
 const fmt = (v: unknown, d = 0) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: d }).format(Number(v) || 0)
 const mq = (v: unknown) => fmt(v, 3)
-const birlik = (id: number | null) => tovar(id)?.olchov || 'kg'
+const olchovi = (id: number | null) => tovar(id)?.olchov || 'kg'   // hisob.ts: birliklar bir xilmi (chiqish foizi uchun)
+/* Miqdor bazada doim DONA (utils/birlik.ts) — ko'rinishda birlik "dona", kg li tovarda yonida kg */
+const birlik = (_id: number | null) => 'dona'
 /* Qator ombori: harakat bo'lgan hujjatda — o'sha paytda yozilgani, aks holda tovar turi bo'yicha */
 const qatorOmbori = (tur: string, id: number | null) =>
   (!id ? '' : doc.value?.qatorlar?.find((x: any) => x.tur === tur && x.tovar_id === id)?.ombor_nomi || tovar(id)?.ombor || '')
@@ -58,9 +61,9 @@ const tartibsiz = computed(() => sp.value?.tartibsiz || [])
 const xomNarx = (q: Qator) => (xomTahrir.value ? (tovar(q.tovar_id)?.tannarx || n(q.narx)) : n(q.narx))
 
 const H = computed(() => tannarxHisobla([
-  ...form.xom.filter(q => q.tovar_id).map(q => ({ tur: 'xom_ashyo' as const, miqdor: q.miqdor, narx: xomNarx(q), olchov: birlik(q.tovar_id) })),
-  ...form.mah.filter(q => q.tovar_id).map(q => ({ tur: 'mahsulot' as const, miqdor: q.miqdor, chakana_narx: q.chakana_narx, olchov: birlik(q.tovar_id) })),
-  ...form.qsh.filter(q => q.tovar_id).map(q => ({ tur: 'qoshimcha' as const, miqdor: q.miqdor, narx: q.narx, olchov: birlik(q.tovar_id) })),
+  ...form.xom.filter(q => q.tovar_id).map(q => ({ tur: 'xom_ashyo' as const, miqdor: q.miqdor, narx: xomNarx(q), olchov: olchovi(q.tovar_id) })),
+  ...form.mah.filter(q => q.tovar_id).map(q => ({ tur: 'mahsulot' as const, miqdor: q.miqdor, chakana_narx: q.chakana_narx, olchov: olchovi(q.tovar_id) })),
+  ...form.qsh.filter(q => q.tovar_id).map(q => ({ tur: 'qoshimcha' as const, miqdor: q.miqdor, narx: q.narx, olchov: olchovi(q.tovar_id) })),
 ], form.xarajat, form.taqsimlash))
 /* H.mahsulotlar[].i — yuqoridagi massivdagi o'rni; form.mah dagi indeksga moslash */
 const mahHisob = computed(() => {
@@ -176,7 +179,7 @@ async function tartibla() {
   band.value = true
   try {
     const r = await ishlabApi.tartibla()
-    toast.success("Omborlar tartiblandi", r.kochdi.map((x: any) => `${x.nomi}: ${mq(x.dona)} ${x.olchov} → ${x.ga_nomi}`).join('; ') || "Ko'chiradigan qoldiq yo'q")
+    toast.success("Omborlar tartiblandi", r.kochdi.map((x: any) => `${x.nomi}: ${miqdorMatn(x.dona, x.tovar_id)} → ${x.ga_nomi}`).join('; ') || "Ko'chiradigan qoldiq yo'q")
     await yukla(true)
   } catch (e: any) { toast.error("O'tkazib bo'lmadi", e.message) } finally { band.value = false }
 }
@@ -242,7 +245,7 @@ const IKON = {
     </div>
     <div v-if="tartibsiz.length && holat === 'qoralama'" class="ic-not ic-not--warn ic-tartib">
       <svg viewBox="0 0 24 24" v-html="IKON.ogoh" />
-      <span>Noto'g'ri omborda turibdi: <b v-for="(x, i) in tartibsiz" :key="x.tovar_id + x.dan_nomi">{{ i ? ', ' : '' }}{{ x.nomi }} {{ mq(x.dona) }} {{ x.olchov }} ({{ x.dan_nomi }})</b>.
+      <span>Noto'g'ri omborda turibdi: <b v-for="(x, i) in tartibsiz" :key="x.tovar_id + x.dan_nomi">{{ i ? ', ' : '' }}{{ x.nomi }} {{ miqdorMatn(x.dona, x.tovar_id) }} ({{ x.dan_nomi }})</b>.
         Xom ashyo ishlab chiqarishga faqat Xom ashyo omboridan beriladi.</span>
       <button class="hs-btn hs-btn--s" :disabled="band" @click="tartibla">Turi omboriga o'tkazish</button>
     </div>
@@ -267,9 +270,9 @@ const IKON = {
                   <small v-if="q.tovar_id && qatorOmbori('xom_ashyo', q.tovar_id)" class="ic-om" :class="{ savdo: tovar(q.tovar_id)?.turi !== 'xom_ashyo' }">{{ qatorOmbori('xom_ashyo', q.tovar_id) }}dan</small>
                 </div>
                 <div class="ic-td r" :class="{ yoq: xomTahrir && q.tovar_id && n(q.miqdor) > (tovar(q.tovar_id)?.qoldiq ?? 0) }">
-                  {{ q.tovar_id ? (xomTahrir ? `${mq(tovar(q.tovar_id)?.qoldiq)} ${birlik(q.tovar_id)}` : '—') : '' }}
+                  {{ q.tovar_id ? (xomTahrir ? miqdorMatn(tovar(q.tovar_id)?.qoldiq, q.tovar_id) : '—') : '' }}
                 </div>
-                <div class="ic-td r"><input v-if="xomTahrir" v-model="q.miqdor" class="ic-inp" inputmode="decimal" placeholder="0" /><b v-else>{{ mq(q.miqdor) }}</b><span class="ic-u">{{ birlik(q.tovar_id) }}</span></div>
+                <div class="ic-td r"><input v-if="xomTahrir" v-model="q.miqdor" class="ic-inp" inputmode="decimal" placeholder="0" /><b v-else>{{ mq(q.miqdor) }}</b><span class="ic-u">dona</span><small v-if="kgIshora(n(q.miqdor), q.tovar_id)" class="ic-u">{{ kgIshora(n(q.miqdor), q.tovar_id) }}</small></div>
                 <div class="ic-td r">
                   <template v-if="xomTahrir && q.tovar_id && !tovar(q.tovar_id)?.tannarx"><NumberInput v-model="q.narx" :bosh="''" css-class="ic-inp ic-inp--ogoh" placeholder="narx?" title="Tannarxi noma'lum — narxini kiriting" /></template>
                   <template v-else>{{ q.tovar_id ? fmt(xomNarx(q), 2) : '' }}</template>
@@ -336,7 +339,7 @@ const IKON = {
                 </div>
                 <div class="ic-td r">
                   <input v-if="chiqishTahrir" v-model="q.miqdor" class="ic-inp" :class="{ 'ic-inp--asosiy': holat === 'jarayonda' }" inputmode="decimal" placeholder="0" />
-                  <b v-else>{{ mq(q.miqdor) }}</b><span class="ic-u">{{ birlik(q.tovar_id) }}</span>
+                  <b v-else>{{ mq(q.miqdor) }}</b><span class="ic-u">dona</span><small v-if="kgIshora(n(q.miqdor), q.tovar_id)" class="ic-u">{{ kgIshora(n(q.miqdor), q.tovar_id) }}</small>
                 </div>
                 <div class="ic-td r"><b class="ic-tn">{{ mahHisob[i]?.narx ? fmt(mahHisob[i].narx, 2) : '—' }}</b><small v-if="form.mah.filter(x => x.tovar_id).length > 1 && mahHisob[i]">{{ (mahHisob[i].ulush * 100).toFixed(1) }}%</small></div>
                 <div class="ic-td r"><NumberInput v-if="chiqishTahrir" v-model="q.chakana_narx" :bosh="''" css-class="ic-inp" placeholder="—" /><template v-else>{{ n(q.chakana_narx) ? fmt(q.chakana_narx) : '—' }}</template></div>
@@ -368,7 +371,7 @@ const IKON = {
                   <div v-else class="ic-ro"><b>{{ doc?.qatorlar.find((x: any) => x.tur === 'qoshimcha' && x.tovar_id === q.tovar_id)?.tovar_nomi }}</b></div>
                   <small v-if="q.tovar_id && qatorOmbori('qoshimcha', q.tovar_id)" class="ic-om">{{ qatorOmbori('qoshimcha', q.tovar_id) }}ga</small>
                 </div>
-                <div class="ic-td r"><input v-if="chiqishTahrir" v-model="q.miqdor" class="ic-inp" inputmode="decimal" placeholder="0" /><b v-else>{{ mq(q.miqdor) }}</b><span class="ic-u">{{ birlik(q.tovar_id) }}</span></div>
+                <div class="ic-td r"><input v-if="chiqishTahrir" v-model="q.miqdor" class="ic-inp" inputmode="decimal" placeholder="0" /><b v-else>{{ mq(q.miqdor) }}</b><span class="ic-u">dona</span><small v-if="kgIshora(n(q.miqdor), q.tovar_id)" class="ic-u">{{ kgIshora(n(q.miqdor), q.tovar_id) }}</small></div>
                 <div class="ic-td r"><NumberInput v-if="chiqishTahrir" v-model="q.narx" :bosh="''" css-class="ic-inp" placeholder="0" title="Birlik bahosi — omborga shu narxda kiradi" /><template v-else>{{ fmt(q.narx) }}</template></div>
                 <div class="ic-td r"><NumberInput v-if="chiqishTahrir" v-model="q.chakana_narx" :bosh="''" css-class="ic-inp" placeholder="—" /><template v-else>{{ n(q.chakana_narx) ? fmt(q.chakana_narx) : '—' }}</template></div>
                 <div class="ic-td r"><b>{{ fmt(n(q.miqdor) * n(q.narx)) }}</b></div>
@@ -452,7 +455,7 @@ const IKON = {
               <tbody>
                 <tr v-for="p in tarix.partiyalar.slice(0, 6)" :key="p.id + p.tovar_nomi" class="bos" @click="router.push(`/ishlab/${p.id}`)">
                   <td><b>{{ p.raqam }}</b><div class="m">{{ vaqt(p.sana) }}</div></td>
-                  <td class="r">{{ mq(p.miqdor) }} {{ p.olchov }}<div class="m">{{ p.chiqish_foiz != null ? p.chiqish_foiz + '%' : '' }}</div></td>
+                  <td class="r">{{ miqdorMatn(p.miqdor, p) }}<div class="m">{{ p.chiqish_foiz != null ? p.chiqish_foiz + '%' : '' }}</div></td>
                   <td class="r"><b>{{ fmt(p.narx, 2) }}</b></td>
                 </tr>
               </tbody>

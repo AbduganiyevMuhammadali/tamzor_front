@@ -8,6 +8,7 @@ import NumberInput from '../../../components/NumberInput.vue'
 import { authStore } from '../../../stores/auth'
 import { useQidiruv } from '@/composables/useQidiruv'
 import KassaTanlov from '@/components/KassaTanlov.vue'
+import { miqdorMatn, kgIshora } from '@/utils/birlik'
 import { useForma } from '@/validation/useForma'
 import * as sx from '@/validation/sxemalar'
 
@@ -691,7 +692,7 @@ function avatarColor(name) {
       </div>
       <div class="pf-top-spacer"/>
       <template v-if="readonly">
-        <span class="pf-lock-hint">{{ admin ? "Tasdiqlangan — narx va miqdor (kg) tuzatiladi, ombor qoldig'i va yetkazuvchi qarzi shunga mos o'zgaradi" : "Tasdiqlangan — faqat tannarx va sotish narxi o'zgaradi (miqdorni Admin tuzatadi)" }}</span>
+        <span class="pf-lock-hint">{{ admin ? "Tasdiqlangan — narx va miqdor (dona) tuzatiladi, ombor qoldig'i va yetkazuvchi qarzi shunga mos o'zgaradi" : "Tasdiqlangan — faqat tannarx va sotish narxi o'zgaradi (miqdorni Admin tuzatadi)" }}</span>
         <button class="pf-btn pf-btn--ghost" @click="router.push('/ombor/prixod')" :disabled="saving">Yopish</button>
         <button class="pf-btn pf-btn--primary" @click="saveNarxlar" :disabled="saving">
           <span v-if="saving" class="pf-spin"/>
@@ -906,7 +907,7 @@ function avatarColor(name) {
                   <th v-if="colVis.sotuv_narx" class="pf-th pf-th--r pf-th--sotuv">Sotish narxi</th>
                   <th v-if="colVis.qutilarda"  class="pf-th pf-th--r">Qutilarda</th>
                   <th v-if="colVis.bloklarda"  class="pf-th pf-th--r">Bloklarda</th>
-                  <th v-if="colVis.donada"     class="pf-th pf-th--r">Miqdor</th>
+                  <th v-if="colVis.donada"     class="pf-th pf-th--r">Miqdor, dona</th>
                   <th v-if="colVis.hajm"       class="pf-th pf-th--r">Hajm</th>
                   <th v-if="colVis.summa"      class="pf-th pf-th--r pf-th--summa">Summa</th>
                   <th class="pf-th pf-th--act"></th>
@@ -949,7 +950,7 @@ function avatarColor(name) {
                         <NumberInput v-model="q.narx_usd" css-class="pf-cell-in pf-cell-in--r pf-cell-in--usd" @input="onNarxUsdInput(q)" placeholder="0.00"/>
                       </div>
                       <div v-if="donaXarajati() > 0" class="pf-xarajat-hint">
-                        +{{ fmtSum(donaXarajati()) }}/{{ q._olchov }} (xarajat)
+                        +{{ fmtSum(donaXarajati()) }}/dona (xarajat)
                       </div>
                     </div>
                   </td>
@@ -965,7 +966,7 @@ function avatarColor(name) {
                       <NumberInput v-model="q.sotuv_narx" css-class="pf-cell-in pf-cell-in--r pf-cell-in--narx pf-cell-in--sotuv" @input="onSotuvNarxInput(q)" placeholder="0"/>
                     </div>
                     <span v-if="Number(q.narx) > 0 && Number(q.sotuv_narx) > 0" class="pf-dona-jami" :class="Number(q.sotuv_narx) < Number(q.narx) && 'pf-dona-jami--zarar'">
-                      {{ Number(q.sotuv_narx) >= Number(q.narx) ? 'foyda' : 'ZARAR' }} {{ fmtSum(Math.abs(Number(q.sotuv_narx) - Number(q.narx))) }}/{{ q._olchov }}
+                      {{ Number(q.sotuv_narx) >= Number(q.narx) ? 'foyda' : 'ZARAR' }} {{ fmtSum(Math.abs(Number(q.sotuv_narx) - Number(q.narx))) }}/dona
                     </span>
                   </td>
                   <td v-if="colVis.qutilarda" class="pf-td pf-td--r">
@@ -979,10 +980,11 @@ function avatarColor(name) {
                   <td v-if="colVis.donada" class="pf-td pf-td--r">
                     <!-- Tasdiqlangan hujjatda miqdorni Admin tuzatadi (backend qoldiqni tekshiradi) -->
                     <NumberInput v-if="!readonly || admin" v-model="q.donada" css-class="pf-cell-in pf-cell-in--r pf-cell-in--qty" @input="onDonadaInput(q)" placeholder="0"/>
-                    <span v-else class="pf-num" title="Tasdiqlangan hujjatda miqdorni faqat Admin tuzatadi">{{ q.donada }} {{ q._olchov }}</span>
+                    <span v-else class="pf-num" title="Tasdiqlangan hujjatda miqdorni faqat Admin tuzatadi">{{ miqdorMatn(q.donada, q) }}</span>
                     <span v-if="Number(q.bloklarda) > 0 || Number(q.qutilarda) > 0" class="pf-dona-jami">
-                      Jami: {{ jamiDonaQator(q) }} {{ q._olchov }}
+                      Jami: {{ miqdorMatn(jamiDonaQator(q), q) }}
                     </span>
+                    <span v-else-if="(!readonly || admin) && kgIshora(q.donada, q)" class="pf-dona-jami">{{ kgIshora(q.donada, q) }}</span>
                   </td>
                   <td v-if="colVis.hajm" class="pf-td pf-td--r">
                     <NumberInput v-if="!readonly" v-model="q.hajm" css-class="pf-cell-in pf-cell-in--r pf-cell-in--qty"/>
@@ -1035,7 +1037,7 @@ function avatarColor(name) {
                               </span>
                             </div>
                             <div class="pf-inline-meta">
-                              <span v-if="t.blokdagi_soni && t.blokdagi_soni > 1" class="pf-meta-tag">{{ t.blokdagi_soni }} kg/blok</span>
+                              <span v-if="t.blokdagi_soni && t.blokdagi_soni > 1" class="pf-meta-tag">{{ t.blokdagi_soni }} dona/blok</span>
                               <span v-if="t.hajm && Number(t.hajm) > 0" class="pf-meta-tag">{{ t.hajm }} m³</span>
                             </div>
                           </div>
@@ -1078,7 +1080,7 @@ function avatarColor(name) {
                   <td v-if="colVis.chakana_narx" class="pf-td pf-td--r pf-td--jami">—</td>
                   <td v-if="colVis.qutilarda" class="pf-td pf-td--r pf-td--jami">{{ jamiQuti }}</td>
                   <td v-if="colVis.bloklarda" class="pf-td pf-td--r pf-td--jami">{{ jamiBlok }}</td>
-                  <td v-if="colVis.donada"    class="pf-td pf-td--r pf-td--jami">{{ jamiDona }}</td>
+                  <td v-if="colVis.donada"    class="pf-td pf-td--r pf-td--jami">{{ jamiDona }} dona</td>
                   <td v-if="colVis.hajm"      class="pf-td pf-td--r pf-td--jami">{{ qatorlar.reduce((s,q)=>s+(Number(q.hajm)||0),0) }}</td>
                   <td v-if="colVis.summa"     class="pf-td pf-td--r pf-td--jami pf-td--jami-sum">{{ fmtSum(jamiSumma) }}</td>
                   <td class="pf-td"/>

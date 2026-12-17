@@ -6,6 +6,7 @@ import AgentOptlar from '@/components/AgentOptlar.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { avtolavkaApi, agentApi } from '@/api/api'
+import { miqdorMatn } from '@/utils/birlik'
 
 const route = useRoute()
 const fmt = (v) => Math.round(Number(v) || 0).toLocaleString('ru-RU').replace(/,/g, ' ')
@@ -114,7 +115,7 @@ onMounted(() => {
               <tbody>
                 <tr v-for="q in t.qatorlar" :key="q.id">
                   <td>{{ q.tovar_nomi }}<small v-if="q.ombor">{{ q.ombor }}</small></td>
-                  <td class="r m">{{ miq(q.miqdor) }}</td>
+                  <td class="r m">{{ miqdorMatn(q.miqdor, q) }}</td>
                   <td class="r">{{ fmt(q.narx) }}</td>
                   <td class="r m">{{ fmt(q.summa) }}</td>
                   <td><span class="pl-bg" :class="q.holat === 'yaroqsiz' ? 'pl-bg--rad' : 'pl-bg--ok'">{{ q.holat === 'yaroqsiz' ? 'Yaroqsiz (brak)' : 'Yaroqli' }}</span></td>

@@ -7,15 +7,16 @@ import { tahlilApi } from '@/api/api'
 import HisobotSahifa from './kit/HisobotSahifa.vue'
 import KpiKarta from './kit/KpiKarta.vue'
 import { fmtMiqdor, davr, useYuklash, qisqa, fmt, foizFmt, kunOldin, csvYukla, IKON } from './kit/hisobot'
+import { miqdorMatn } from '@/utils/birlik'
 
 const { data: d, yuklanmoqda } = useYuklash(() => tahlilApi.tovarlar({ dan: davr.dan.value, gacha: davr.gacha.value }))
 
 const IZOH = [
   { nom: 'ABC tahlili', matn: "Tovarlar tushum bo'yicha kamayish tartibida saralanadi. Tushumning birinchi 80% ini beradiganlar — A, keyingi 15% — B, oxirgi 5% — C." },
   { nom: 'Nima qilish kerak', matn: "A — hech qachon tugatmang, B — me'yorida ushlang, C — zaxirasini kamaytiring yoki assortimentdan chiqarishni o'ylang." },
-  { nom: 'Yalpi foyda va marja', matn: "Tushum − sotilgan kg × o'rtacha kirim narxi. Qaytarilgan tovar ayiriladi." },
+  { nom: 'Yalpi foyda va marja', matn: "Tushum − sotilgan dona × o'rtacha kirim narxi. Qaytarilgan tovar ayiriladi." },
   { nom: 'Yetadi (kun)', matn: "Hozirgi qoldiq ÷ davrdagi o'rtacha kunlik sotuv. 7 kundan kam — buyurtma berish vaqti." },
-  { nom: 'Harakatsiz', matn: "Qoldig'i bor, lekin tanlangan davrda bir kg ham sotilmagan tovar — pul omborda yotibdi." },
+  { nom: 'Harakatsiz', matn: "Qoldig'i bor, lekin tanlangan davrda bir dona ham sotilmagan tovar — pul omborda yotibdi." },
   { nom: 'Qoldiq', matn: "Barcha omborlar va agentlardagi qoldiq (brak omboridan tashqari), tannarx bo'yicha qiymati bilan." },
 ]
 
@@ -52,9 +53,9 @@ const maxTushum = computed(() => Math.max(1, ...(d.value?.rows || []).map((r: an
 
 function eksport() {
   csvYukla('tovarlar_abc', [
-    { k: 'nomi', nom: 'Tovar' }, { k: 'turkum', nom: 'Turkum' }, { k: 'abc', nom: 'ABC' }, { k: 'dona', nom: 'Sotildi (kg)' },
+    { k: 'nomi', nom: 'Tovar' }, { k: 'turkum', nom: 'Turkum' }, { k: 'abc', nom: 'ABC' }, { k: 'dona', nom: 'Sotildi (dona)' },
     { k: 'tushum', nom: 'Tushum' }, { k: 'foyda', nom: 'Yalpi foyda' }, { k: 'marja', nom: 'Marja %' }, { k: 'ortacha_narx', nom: "O'rtacha sotuv narxi" },
-    { k: 'kirim_narx', nom: 'Tannarx (1 kg)' }, { k: 'qoldiq', nom: 'Qoldiq (kg)' }, { k: 'qoldiq_qiymat', nom: 'Qoldiq qiymati' }, { k: 'yetadi_kun', nom: 'Yetadi (kun)' },
+    { k: 'kirim_narx', nom: 'Tannarx (1 dona)' }, { k: 'qoldiq', nom: 'Qoldiq (dona)' }, { k: 'qoldiq_qiymat', nom: 'Qoldiq qiymati' }, { k: 'yetadi_kun', nom: 'Yetadi (kun)' },
   ], rows.value)
 }
 </script>
@@ -127,11 +128,11 @@ function eksport() {
               <tr v-for="r in rows" :key="r.id">
                 <td><div class="hs-nom"><b>{{ r.nomi }}</b><small>{{ r.turkum }} · tannarx {{ fmt(r.kirim_narx) }}</small></div></td>
                 <td><span v-if="r.abc" class="hs-belgi" :class="`hs-belgi--${r.abc}`">{{ r.abc }}</span><span v-else class="hs-belgi hs-belgi--err">yo'q</span></td>
-                <td class="r">{{ r.dona ? fmtMiqdor(r.dona) : '—' }}</td>
+                <td class="r">{{ r.dona ? miqdorMatn(r.dona, r.id) : '—' }}</td>
                 <td class="r"><span class="hs-mini"><i :style="{ width: (r.tushum / maxTushum * 100) + '%' }"/></span><b>{{ r.tushum ? fmt(r.tushum) : '—' }}</b></td>
                 <td class="r" :class="{ 'hs-err': r.foyda < 0 }">{{ r.tushum ? fmt(r.foyda) : '—' }}</td>
                 <td class="r m">{{ r.tushum ? foizFmt(r.marja) : '—' }}</td>
-                <td class="r">{{ fmtMiqdor(r.qoldiq) }}</td>
+                <td class="r">{{ miqdorMatn(r.qoldiq, r.id) }}</td>
                 <td class="r m">{{ qisqa(r.qoldiq_qiymat) }}</td>
                 <td class="r"><span class="hs-belgi" :class="yetadiTon(r.yetadi_kun)">{{ r.yetadi_kun === null ? (r.qoldiq ? 'sotilmayapti' : '—') : r.yetadi_kun + ' kun' }}</span></td>
                 <td class="r m">{{ kunOldin(r.sotilmagan_kun) }}</td>

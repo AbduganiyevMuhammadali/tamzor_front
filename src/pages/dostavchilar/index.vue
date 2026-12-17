@@ -171,7 +171,7 @@
                         <span v-if="a.mijoz?.manzil" class="dd-stop-addr">· {{ a.mijoz.manzil }}</span>
                       </div>
                       <div class="dd-stop-tovs" v-if="a.qatorlar?.length">
-                        <span class="dd-tov" v-for="q in a.qatorlar.slice(0, 4)" :key="q.id">{{ q.tovar_nomi }} <b>×{{ q.jami_dona }}</b></span>
+                        <span class="dd-tov" v-for="q in a.qatorlar.slice(0, 4)" :key="q.id">{{ q.tovar_nomi }} <b>{{ miqdorMatn(q.jami_dona, q) }}</b></span>
                         <span v-if="a.qatorlar.length > 4" class="dd-tov-more">+{{ a.qatorlar.length - 4 }}</span>
                       </div>
                     </div>
@@ -479,6 +479,7 @@ import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import NumberInput from '@/components/NumberInput.vue'
 // @ts-ignore
 import { dostavchiApi } from '@/api/api'
+import { miqdorMatn } from '@/utils/birlik'
 import { useForma } from '@/validation/useForma'
 import { tozala, qiymatXato } from '@/validation/qoidalar'
 import * as sx from '@/validation/sxemalar'

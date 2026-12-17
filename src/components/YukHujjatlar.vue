@@ -7,6 +7,7 @@
 import { ref, watch } from 'vue'
 // @ts-ignore
 import { avtolavkaApi, faylDataUrl } from '@/api/api'
+import { miqdorMatn, kgIshora } from '@/utils/birlik'
 
 const props = defineProps<{ agentId: number; sana: string }>()
 const emit = defineEmits<{ (e: 'ozgardi'): void }>()
@@ -85,7 +86,7 @@ function chopEt() {
   const d = dl.value
   if (!d) return
   const f = d.firma || {}
-  const qatorlar = (d.qatorlar || []).map((q: any) => `<tr><td class="c">${q.tartib}</td><td>${esc(q.tovar_nomi)}</td><td class="r">${fmtDona(q.dona)}</td><td class="r">${fmt(q.narx)}</td><td class="r">${fmt(q.summa)}</td></tr>`).join('')
+  const qatorlar = (d.qatorlar || []).map((q: any) => `<tr><td class="c">${q.tartib}</td><td>${esc(q.tovar_nomi)}</td><td class="r">${esc(miqdorMatn(q.dona, q))}</td><td class="r">${fmt(q.narx)}</td><td class="r">${fmt(q.summa)}</td></tr>`).join('')
   const html = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>Yuk dalolatnomasi № ${esc(d.raqam)}</title><style>
     @page { size: A4; margin: 16mm 14mm; }
     * { box-sizing: border-box; } body { font: 13px/1.45 -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #111; margin: 0; padding: 24px; }
@@ -104,7 +105,7 @@ function chopEt() {
     <div class="sana">${esc(kun(d.sana))}</div>
     <div class="kim"><div><small>Kimdan</small><b>Asosiy ombor</b></div><div><small>Kimga</small><b>${esc(d.agent_nomi || '')}</b></div></div>
     <table><thead><tr><th class="c">№</th><th>Tovar</th><th class="r">Dona</th><th class="r">Narx</th><th class="r">Summa</th></tr></thead><tbody>${qatorlar}</tbody>
-      <tfoot><tr><td colspan="2">Jami</td><td class="r">${fmtDona(d.jami_dona)}</td><td></td><td class="r">${fmt(d.jami_summa)}</td></tr></tfoot></table>
+      <tfoot><tr><td colspan="2">Jami</td><td class="r">${fmtDona(d.jami_dona)} dona</td><td></td><td class="r">${fmt(d.jami_summa)}</td></tr></tfoot></table>
     ${d.imzo_holat === 'rad_etildi' ? `<div class="eslatma">Agent rad etgan: ${esc(d.agent_rad_sababi || '')}</div>` : ''}
     <div class="imzo">
       <div><div class="chiziq">${topshirdiRasm.value ? `<img src="${topshirdiRasm.value}" alt="imzo">` : ''}</div><small>Topshirdi: ${d.topshiruvchi?.nomi ? esc(d.topshiruvchi.nomi) : '____________________'}</small></div>
@@ -128,7 +129,7 @@ function chopEt() {
       <li v-for="h in rows" :key="h.id">
         <div class="yh-a">
           <b>{{ h.raqam || '#' + h.id }}</b>
-          <small>{{ fmtDona(h.jami_dona) }} kg · {{ fmt(h.jami_summa) }} so'm</small>
+          <small>{{ fmtDona(h.jami_dona) }} dona · {{ fmt(h.jami_summa) }} so'm</small>
         </div>
         <div class="yh-h">
           <span v-if="h.imzo_holat === 'kutilmoqda'" class="yh-bg kut">Imzo kutilmoqda</span>
@@ -152,8 +153,8 @@ function chopEt() {
             <thead><tr><th>Tovar</th><th class="r">Hozirgi</th><th class="r">Yangi miqdor</th></tr></thead>
             <tbody>
               <tr v-for="q in tz.qatorlar" :key="q.tovar_id" :class="{ ozg: Math.abs(son(q.yangi) - q.eski) >= 0.001 }">
-                <td>{{ q.nomi }}</td><td class="r">{{ fmtDona(q.eski) }}</td>
-                <td class="r"><input v-model="q.yangi" inputmode="decimal" :aria-label="`${q.nomi} yangi miqdori`"/></td>
+                <td>{{ q.nomi }}</td><td class="r">{{ miqdorMatn(q.eski, q) }}</td>
+                <td class="r"><input v-model="q.yangi" inputmode="decimal" :aria-label="`${q.nomi} yangi miqdori`"/><small v-if="kgIshora(son(q.yangi), q)" style="display:block">{{ kgIshora(son(q.yangi), q) }}</small></td>
               </tr>
             </tbody>
           </table>
@@ -174,8 +175,8 @@ function chopEt() {
             <div class="yh-kim"><div><small>Kimdan</small><b>Asosiy ombor</b></div><div><small>Kimga</small><b>{{ dl.agent_nomi }}</b></div></div>
             <table class="yh-tbl">
               <thead><tr><th class="c">№</th><th>Tovar</th><th class="r">Dona</th><th class="r">Narx</th><th class="r">Summa</th></tr></thead>
-              <tbody><tr v-for="q in dl.qatorlar" :key="q.tovar_id"><td class="c">{{ q.tartib }}</td><td>{{ q.tovar_nomi }}</td><td class="r">{{ fmtDona(q.dona) }}</td><td class="r">{{ fmt(q.narx) }}</td><td class="r">{{ fmt(q.summa) }}</td></tr></tbody>
-              <tfoot><tr><td colspan="2">Jami</td><td class="r">{{ fmtDona(dl.jami_dona) }}</td><td/><td class="r">{{ fmt(dl.jami_summa) }}</td></tr></tfoot>
+              <tbody><tr v-for="q in dl.qatorlar" :key="q.tovar_id"><td class="c">{{ q.tartib }}</td><td>{{ q.tovar_nomi }}</td><td class="r">{{ miqdorMatn(q.dona, q) }}</td><td class="r">{{ fmt(q.narx) }}</td><td class="r">{{ fmt(q.summa) }}</td></tr></tbody>
+              <tfoot><tr><td colspan="2">Jami</td><td class="r">{{ fmtDona(dl.jami_dona) }} dona</td><td/><td class="r">{{ fmt(dl.jami_summa) }}</td></tr></tfoot>
             </table>
             <p v-if="dl.imzo_holat === 'rad_etildi'" class="yh-xato">Agent rad etgan: {{ dl.agent_rad_sababi }}</p>
             <div class="yh-imzo">

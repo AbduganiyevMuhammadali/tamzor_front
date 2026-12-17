@@ -620,9 +620,7 @@
                     <div class="sv-reja-tov" v-for="q in (ariza.qatorlar || []).slice(0, 3)" :key="q.id">
                       <span class="sv-reja-tname">{{ q.tovar_nomi }}</span>
                       <span class="sv-reja-tqty">
-                        <template v-if="q.blok">{{ q.blok }}bl</template>
-                        <template v-if="q.blok && q.dona"> + </template>
-                        <template v-if="q.dona">{{ q.dona }}d</template>
+                        {{ miqdorMatn(q.jami_dona ?? (Number(q.blok || 0) * Number(q.blokdagi_soni || 1) + Number(q.dona || 0)), q) }}
                       </span>
                     </div>
                     <span v-if="(ariza.qatorlar||[]).length > 3" class="sv-reja-more">
@@ -1099,6 +1097,7 @@ import BuyumKorish from '@/components/BuyumKorish.vue'
 import { authStore } from '@/stores/auth'
 import { fonQatlam } from '@/utils/xarita'
 import { useToast } from '@/composables/useToast'
+import { miqdorMatn } from '@/utils/birlik'
 import { useForma } from '@/validation/useForma'
 import * as sx from '@/validation/sxemalar'
 

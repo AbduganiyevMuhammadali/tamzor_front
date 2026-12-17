@@ -13,6 +13,7 @@ import HalqaGrafik from './kit/HalqaGrafik.vue'
 import ReytingRoyxat from './kit/ReytingRoyxat.vue'
 import AgentKpi from './kit/AgentKpi.vue'
 import { fmtMiqdor, davr, useYuklash, qisqa, fmt, foizFmt, ozgarish, sanaQisqa, csvYukla, IKON, RANG, GURUH_NOM } from './kit/hisobot'
+import { miqdorMatn } from '@/utils/birlik'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,8 +48,8 @@ const masofa = (m: number) => m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Mat
 /* Kun yo'li: voqea matni va rangi (Avtolavka sahifasi bilan bir xil so'zlar) */
 function voqeaMatn(e: any) {
   switch (e.tur) {
-    case 'sorov': return `Yuklash so'radi ${e.raqam} · ${fmtMiqdor(e.dona)} kg${e.holat === 'qoralama' ? ' · omborchida' : e.holat === 'bekor' ? ' · bekor' : ''}`
-    case 'yuklash': return `Omborchi yukladi ${e.raqam} · ${fmtMiqdor(e.dona)} kg · ${qisqa(e.summa)} so'm`
+    case 'sorov': return `Yuklash so'radi ${e.raqam} · ${fmtMiqdor(e.dona)} dona${e.holat === 'qoralama' ? ' · omborchida' : e.holat === 'bekor' ? ' · bekor' : ''}`
+    case 'yuklash': return `Omborchi yukladi ${e.raqam} · ${fmtMiqdor(e.dona)} dona · ${qisqa(e.summa)} so'm`
     case 'agent_qabul': return `Yukni sanab qabul qildi ${e.raqam}`
     case 'sotuv': return `${e.mijoz} · ${e.naqd ? 'naqd' : 'qarzga'} ${fmt(e.summa)} so'm${e.uzoq ? ` · mijoz nuqtasidan ${masofa(e.masofa)} uzoqda` : ''}`
     case 'tolov': return `${e.mijoz} · qarzdan to'ladi ${fmt(e.summa)} so'm`
@@ -309,10 +310,10 @@ function eksport() {
         <section class="hs-karta">
           <div class="hs-karta-hd">
             <span class="hs-karta-ic"><svg viewBox="0 0 24 24" v-html="IKON.qutilar"/></span>
-            <div class="hs-kt"><h2>Ko'p sotgan tovarlari</h2><p>Tushum bo'yicha · kg va marja bilan</p></div>
+            <div class="hs-kt"><h2>Ko'p sotgan tovarlari</h2><p>Tushum bo'yicha · miqdor va marja bilan</p></div>
           </div>
           <div class="hs-karta-b">
-            <ReytingRoyxat v-if="d.tovarlar.length" :items="d.tovarlar.map((t: any) => ({ nom: t.nomi, qiymat: t.tushum, izoh: `${fmtMiqdor(t.dona)} kg · marja ${foizFmt(t.marja)}`, ong: qisqa(t.tushum) }))"/>
+            <ReytingRoyxat v-if="d.tovarlar.length" :items="d.tovarlar.map((t: any) => ({ nom: t.nomi, qiymat: t.tushum, izoh: `${miqdorMatn(t.dona, t.id)} · marja ${foizFmt(t.marja)}`, ong: qisqa(t.tushum) }))"/>
             <div v-else class="hs-bosh">Sotuv yo'q</div>
           </div>
         </section>

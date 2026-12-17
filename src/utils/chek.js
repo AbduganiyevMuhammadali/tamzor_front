@@ -18,6 +18,8 @@
  * bekor qilingan zakazda "BEKOR QILINGAN" belgisi, qarz qatorlari yo'q.
  */
 
+import { miqdorMatn } from './birlik'
+
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const pul = (v) => Math.round(Number(v) || 0).toLocaleString('ru-RU')
 const miq = (v) => (Number(v) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 3 })
@@ -38,7 +40,7 @@ const HOLAT = { tasdiqlangan: 'Tasdiqlangan', yigilmoqda: "Yig'ilmoqda", yolda: 
 /* Bitta chek (bir ariza) */
 function bittaChek(a, firma) {
   const q = a.qatorlar || []
-  const jamiKg = q.reduce((s, x) => s + (Number(x.jami_dona) || 0), 0)
+  const jamiDona = q.reduce((s, x) => s + (Number(x.jami_dona) || 0), 0)
   const jami = Number(a.jami_summa) || 0
   const m = a.mijoz || {}
   const balans = Number(m.balans ?? 0)
@@ -47,7 +49,6 @@ function bittaChek(a, firma) {
   const yetkazilgan = a.holat === 'yetkazildi'
   const bekor = a.holat === 'bekor'
   const yangiQarz = joriyQarz + (qarzga ? jami : 0)
-  const olchov = (x) => esc(x.olchov || 'kg')
 
   let qarzBlok = ''
   if (!bekor) {
@@ -84,9 +85,9 @@ function bittaChek(a, firma) {
   ${a.dostavchi_nomi && a.dostavchi && a.dostavchi.telefon ? `<div class="c-kv"><span>Dost. tel</span><span>${esc(a.dostavchi.telefon)}</span></div>` : ''}
   <div class="c-line"></div>
   <div class="c-th"><span>Tovar</span><span>Miqdor × narx = summa</span></div>
-  ${tovarBloklari(q, olchov)}
+  ${tovarBloklari(q)}
   <div class="c-line"></div>
-  <div class="c-row c-sub"><span>${q.length} xil · ${miq(jamiKg)} kg</span><span></span></div>
+  <div class="c-row c-sub"><span>${q.length} xil · ${miq(jamiDona)} dona</span><span></span></div>
   ${Number(a.chegirma_summa) > 0 ? `<div class="c-row"><span>Chegirma</span><span>−${pul(a.chegirma_summa)}</span></div>` : ''}
   <div class="c-jami"><span>JAMI</span><span>${pul(jami)} so'm</span></div>
   <div class="c-row"><span>To'lov</span><span>${esc(yetkazilgan && !qarzga ? 'Naqd — olindi' : (TOLOV[a.tolov_turi] || a.tolov_turi || '—'))}</span></div>${qarzBlok}
@@ -102,7 +103,7 @@ function bittaChek(a, firma) {
    sarlavha, ostida shu turkum tovarlari; raqamlash chek bo'ylab davom etadi. Birorta
    qatorda ham turkum bo'lmasa — sarlavhasiz, oddiy ro'yxat. Turkumsizlar "Boshqa" ostida.
    (foydalanuvchi so'rovi 2026-11-01: "chekda tovarni umumiy nomi") */
-function tovarBloklari(q, olchov) {
+function tovarBloklari(q) {
   const bor = q.some((x) => x.turkum)
   const guruhlar = []
   for (const x of q) {
@@ -114,7 +115,7 @@ function tovarBloklari(q, olchov) {
   let i = 0
   return guruhlar.map((g) => `${g.k ? `<div class="c-turkum">${esc(g.k)}</div>` : ''}${g.list.map((x) => `<div class="c-item">
     <div class="c-item-n">${++i}. ${esc(x.tovar_nomi)}</div>
-    <div class="c-item-r"><span>${miq(x.jami_dona)} ${olchov(x)} × ${pul(x.narx)}</span><b>${pul(x.summa)}</b></div>
+    <div class="c-item-r"><span>${esc(miqdorMatn(x.jami_dona, x))} × ${pul(x.narx)}</span><b>${pul(x.summa)}</b></div>
   </div>`).join('')}`).join('')
 }
 

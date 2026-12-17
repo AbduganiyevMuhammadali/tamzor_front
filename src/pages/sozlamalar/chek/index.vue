@@ -20,9 +20,9 @@ const NAMUNA = {
   agent_nomi: 'Mukammalxon', dostavchi_nomi: 'Nurmuhammad', dostavchi: { telefon: '', mashina_raqam: '40C730TB' },
   tolov_turi: 'naqt', jami_summa: 98000, chegirma_summa: 0, izoh: '',
   qatorlar: [
-    { tovar_nomi: 'Akarachka', turkum: "To'vuq go'shti", jami_dona: 1, narx: 27000, summa: 27000, olchov: 'kg' },
-    { tovar_nomi: 'Doner Kebab', turkum: 'Safi mahsulotlari', jami_dona: 1, narx: 36000, summa: 36000, olchov: 'kg' },
-    { tovar_nomi: 'Qanotcha chili', turkum: 'Safi mahsulotlari', jami_dona: 1.25, narx: 28000, summa: 35000, olchov: 'kg' },
+    { tovar_nomi: 'Akarachka', turkum: "To'vuq go'shti", jami_dona: 1, narx: 27000, summa: 27000, olchov: 'kg', ogirlik: 0 },
+    { tovar_nomi: 'Doner Kebab', turkum: 'Safi mahsulotlari', jami_dona: 1, narx: 36000, summa: 36000, olchov: 'kg', ogirlik: 0 },
+    { tovar_nomi: 'Qanotcha chili', turkum: 'Safi mahsulotlari', jami_dona: 1.25, narx: 28000, summa: 35000, olchov: 'kg', ogirlik: 3 },
   ],
 }
 const preview = computed(() => chekHtml([NAMUNA], { ...form }))

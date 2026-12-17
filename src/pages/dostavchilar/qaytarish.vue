@@ -49,7 +49,7 @@
           <tr>
             <th>Sana</th>
             <th>Tovar</th>
-            <th>Kg</th>
+            <th>Miqdor</th>
             <th>Summa</th>
             <th>Tur</th>
             <th>Sabab</th>
@@ -59,7 +59,7 @@
           <tr v-for="r in rows" :key="r.id">
             <td>{{ fmtDate(r.sana) }}</td>
             <td>{{ r.tovar_nomi }}</td>
-            <td>{{ r.dona }}</td>
+            <td>{{ miqdorMatn(r.dona, r) }}</td>
             <td>{{ fmtSum(r.summa) }}</td>
             <td><span class="ts-badge" :class="r.tur === 'brak' ? 'ts-badge--danger' : 'ts-badge--info'">{{ r.tur === 'brak' ? 'Brak' : 'Qaytarma' }}</span></td>
             <td class="qr-sabab">{{ r.sabab || '—' }}</td>
@@ -78,6 +78,7 @@ import { ref, computed, onMounted } from 'vue'
 import { tripSheetApi, dostavchiApi } from '@/api/api'
 // @ts-ignore
 import { useToast } from '@/composables/useToast'
+import { miqdorMatn } from '@/utils/birlik'
 
 const toast = useToast()
 

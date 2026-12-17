@@ -45,7 +45,7 @@ const pulMap = ref<Map<number, any> | null>(null)
 const qolda = (m: any) => pulMap.value?.get(m.agent.id)?.qolda
 const qoldaJami = computed(() => (pulMap.value ? mashinalar.value.reduce((s: number, m: any) => s + (Number(qolda(m)) || 0), 0) : null))
 
-// Miqdor kg'da, 3 xonagacha — yaxlitlanmaydi (1,234 kg)
+// Miqdor donada, 3 xonagacha — yaxlitlanmaydi (1,234)
 const fmtDona = (v: number) => (Number(v) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 3 })
 const fmtSum = (v: number) => new Intl.NumberFormat('ru-RU').format(Math.round(Number(v) || 0))
 const fmtMln = (v: number) => { const n = Number(v) || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(Math.round(n)) }
@@ -199,7 +199,7 @@ onUnmounted(() => { if (taymer) clearInterval(taymer); if (soat) clearInterval(s
         <div class="al-k-b">
           <span class="al-k-l">Kamomad</span>
           <b class="al-k-v">
-            <template v-if="jami.kamomad_tovar > 0 || jami.kamomad_pul > 0">{{ jami.kamomad_tovar ? fmtDona(jami.kamomad_tovar) + ' kg' : '' }}{{ jami.kamomad_tovar && jami.kamomad_pul ? ' · ' : '' }}{{ jami.kamomad_pul ? fmtSum(jami.kamomad_pul) : '' }}</template>
+            <template v-if="jami.kamomad_tovar > 0 || jami.kamomad_pul > 0">{{ jami.kamomad_tovar ? fmtDona(jami.kamomad_tovar) + ' dona' : '' }}{{ jami.kamomad_tovar && jami.kamomad_pul ? ' · ' : '' }}{{ jami.kamomad_pul ? fmtSum(jami.kamomad_pul) : '' }}</template>
             <template v-else>0</template>
           </b>
           <span class="al-k-s">yopilgan kunlar bo'yicha</span>
@@ -242,17 +242,17 @@ onUnmounted(() => { if (taymer) clearInterval(taymer); if (soat) clearInterval(s
               <td>
                 <span class="al-name">{{ m.agent.fullname }}</span><span v-if="m.agent.mashina_raqam" class="al-plate">{{ m.agent.mashina_raqam }}</span>
                 <div v-if="bugunmi && (m.sorovlar?.length || (m.kun_yopish && m.bosqich < 3) || m.kun.uzoq_sotuv || agentQabulKutmoqda(m)) || m.holat === 'kamomad'" class="al-flags">
-                  <span v-if="bugunmi && m.sorovlar?.length" class="al-flag sorov" :title="`Agent ilovadan ${fmtDona(m.sorovlar[0].dona)} kg so'radi`">So'rov · {{ fmtDona(m.sorovlar[0].dona) }} kg</span>
+                  <span v-if="bugunmi && m.sorovlar?.length" class="al-flag sorov" :title="`Agent ilovadan ${fmtDona(m.sorovlar[0].dona)} dona so'radi`">So'rov · {{ fmtDona(m.sorovlar[0].dona) }} dona</span>
                   <span v-if="bugunmi && m.kun_yopish && m.bosqich < 3" class="al-flag keldi">Topshirishga keldi</span>
                   <span v-if="bugunmi && agentQabulKutmoqda(m)" class="al-flag">Agent qabul qilmagan</span>
                   <span v-if="bugunmi && m.kun.uzoq_sotuv" class="al-flag uzoq" title="Mijoz nuqtasidan uzoqda qilingan sotuvlar">{{ m.kun.uzoq_sotuv }} uzoqdan sotuv</span>
-                  <span v-if="m.holat === 'kamomad'" class="al-flag bad">{{ m.tovar.farq.dona > 0 ? fmtDona(m.tovar.farq.dona) + ' kg' : '' }}{{ m.tovar.farq.dona > 0 && m.pul.farq > 0.5 ? ' · ' : '' }}{{ m.pul.farq > 0.5 ? fmtSum(m.pul.farq) + ' so\'m' : '' }} farq</span>
+                  <span v-if="m.holat === 'kamomad'" class="al-flag bad">{{ m.tovar.farq.dona > 0 ? fmtDona(m.tovar.farq.dona) + ' dona' : '' }}{{ m.tovar.farq.dona > 0 && m.pul.farq > 0.5 ? ' · ' : '' }}{{ m.pul.farq > 0.5 ? fmtSum(m.pul.farq) + ' so\'m' : '' }} farq</span>
                 </div>
               </td>
               <td><span class="al-st"><i/>{{ holatNom(m) }}</span></td>
-              <td class="r" :class="{ nol: !berildi(m) }"><b>{{ fmtDona(berildi(m)) }} kg</b><small v-if="berildi(m)">{{ fmtSum(m.tovar.berildi.summa) }} so'm</small></td>
-              <td class="r" :class="{ nol: !m.tovar.sotildi.dona }"><b>{{ fmtDona(m.tovar.sotildi.dona) }} kg</b><small v-if="m.tovar.sotildi.dona">{{ fmtSum(m.pul.sotuv_jami) }} so'm</small></td>
-              <td class="r" :class="{ nol: !m.mashina.dona }"><b>{{ fmtDona(m.mashina.dona) }} kg</b><small v-if="m.mashina.dona">{{ fmtSum(m.mashina.summa) }} so'm</small></td>
+              <td class="r" :class="{ nol: !berildi(m) }"><b>{{ fmtDona(berildi(m)) }} dona</b><small v-if="berildi(m)">{{ fmtSum(m.tovar.berildi.summa) }} so'm</small></td>
+              <td class="r" :class="{ nol: !m.tovar.sotildi.dona }"><b>{{ fmtDona(m.tovar.sotildi.dona) }} dona</b><small v-if="m.tovar.sotildi.dona">{{ fmtSum(m.pul.sotuv_jami) }} so'm</small></td>
+              <td class="r" :class="{ nol: !m.mashina.dona }"><b>{{ fmtDona(m.mashina.dona) }} dona</b><small v-if="m.mashina.dona">{{ fmtSum(m.mashina.summa) }} so'm</small></td>
               <td class="r" :class="{ nol: !naqd(m), o: naqd(m) > 0, qizil: naqd(m) < 0 }"><b>{{ fmtSum(naqd(m)) }}</b></td>
               <td class="r" :class="{ nol: !m.pul.qarzga_sotuv }"><b>{{ fmtSum(m.pul.qarzga_sotuv) }}</b></td>
               <td>
@@ -266,9 +266,9 @@ onUnmounted(() => { if (taymer) clearInterval(taymer); if (soat) clearInterval(s
           <tfoot v-if="tartibli.length > 1">
             <tr>
               <td/><td>Jami</td><td/>
-              <td class="r">{{ fmtDona(jamiQator.berildi) }} kg</td>
-              <td class="r">{{ fmtDona(jamiQator.sotildi) }} kg</td>
-              <td class="r">{{ fmtDona(jamiQator.agentda) }} kg</td>
+              <td class="r">{{ fmtDona(jamiQator.berildi) }} dona</td>
+              <td class="r">{{ fmtDona(jamiQator.sotildi) }} dona</td>
+              <td class="r">{{ fmtDona(jamiQator.agentda) }} dona</td>
               <td class="r">{{ fmtSum(jamiQator.naqd) }}</td>
               <td class="r">{{ fmtSum(jamiQator.qarz) }}</td>
               <td/>

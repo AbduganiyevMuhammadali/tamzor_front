@@ -10,6 +10,7 @@ import KpiKarta from './kit/KpiKarta.vue'
 import UstunGrafik from './kit/UstunGrafik.vue'
 import HalqaGrafik from './kit/HalqaGrafik.vue'
 import ReytingRoyxat from './kit/ReytingRoyxat.vue'
+import { miqdorMatn } from '@/utils/birlik'
 import { fmtMiqdor, davr, useYuklash, qisqa, fmt, foizFmt, ozgarish, sanaQisqa, csvYukla, IKON, RANG, GURUH_NOM } from './kit/hisobot'
 
 const router = useRouter()
@@ -47,7 +48,7 @@ function eksport() {
         <KpiKarta nom="Xarid summasi" :ikon="IKON.kirim" :qiymat="j.summa" birlik="so'm" :delta="ozgarish(j.summa, d.oldingi.summa)"
           :yaxshi="'neytral'" :izoh="`Oldingi davrda ${qisqa(d.oldingi.summa)}`" ton="brand"/>
         <KpiKarta nom="Kirim hujjatlari" :ikon="IKON.chek" :qiymat="j.hujjat" toliq :izoh="`${j.yetkazuvchi} ta yetkazuvchidan`"/>
-        <KpiKarta nom="Tovar" :ikon="IKON.quti" :qiymat="`${j.tovar_turi} xil`" :izoh="`${fmtMiqdor(j.dona)} kg`"/>
+        <KpiKarta nom="Tovar" :ikon="IKON.quti" :qiymat="`${j.tovar_turi} xil`" :izoh="`${fmtMiqdor(j.dona)} dona`"/>
         <KpiKarta nom="O'rtacha hujjat" :ikon="IKON.hamyon" :qiymat="j.hujjat ? j.summa / j.hujjat : 0" birlik="so'm" izoh="Bitta kirim hujjati summasi"/>
         <KpiKarta nom="Hujjatlarda to'lanmagan" :ikon="IKON.ogoh" :qiymat="j.tolanmagan" birlik="so'm" :ton="j.tolanmagan ? 'warn' : 'ok'"
           izoh="Shu davr hujjatlari bo'yicha" to="/hisobot/yetkazuvchilar"/>
@@ -101,11 +102,11 @@ function eksport() {
           </div>
           <div class="hs-karta-b hs-karta-b--0 hs-jw">
             <table class="hs-jadval">
-              <thead><tr><th>Tovar</th><th class="r">Kg</th><th class="r">O'rtacha narx</th><th class="r">Summa</th></tr></thead>
+              <thead><tr><th>Tovar</th><th class="r">Miqdor</th><th class="r">O'rtacha narx</th><th class="r">Summa</th></tr></thead>
               <tbody>
                 <tr v-for="t in d.tovarlar" :key="t.id">
                   <td><div class="hs-nom"><b>{{ t.nomi }}</b><small>{{ t.turkum }}</small></div></td>
-                  <td class="r">{{ fmtMiqdor(t.dona) }}</td><td class="r m">{{ fmt(t.ortacha_narx) }}</td><td class="r"><b>{{ fmt(t.summa) }}</b></td>
+                  <td class="r">{{ miqdorMatn(t.dona, t.id) }}</td><td class="r m">{{ fmt(t.ortacha_narx) }}</td><td class="r"><b>{{ fmt(t.summa) }}</b></td>
                 </tr>
                 <tr v-if="!d.tovarlar.length"><td colspan="4"><div class="hs-bosh">Bu davrda xarid yo'q</div></td></tr>
               </tbody>

@@ -176,7 +176,7 @@ const kpilar = computed(() => {
     { k: 'naqd',  nom: 'Naqd tushum',    v: j.naqd || 0,         pul: true,  o: osish(j.naqd, o.naqd),          izoh: `sotuvning ${ulush(j.naqd, j.summa)}%`, ikon: IK.pul },
     { k: 'qarz',  nom: 'Qarzga sotildi', v: j.qarz || 0,         pul: true,  o: osish(j.qarz, o.qarz),          izoh: `sotuvning ${ulush(j.qarz, j.summa)}%`, ikon: IK.almash, teskari: true },
     { k: 'chek',  nom: "O'rtacha chek",  v: j.ortacha_chek || 0, pul: true,  o: osish(j.ortacha_chek, oChek),   izoh: 'bir sotuv summasi', ikon: IK.chek },
-    { k: 'mijoz', nom: 'Mijozlar',       v: j.mijozlar || 0,     pul: false, o: osish(j.mijozlar, o.mijozlar), izoh: `${fmtMiqdor(j.dona || 0)} kg sotildi`, ikon: IK.dokon },
+    { k: 'mijoz', nom: 'Mijozlar',       v: j.mijozlar || 0,     pul: false, o: osish(j.mijozlar, o.mijozlar), izoh: `${fmtMiqdor(j.dona || 0)} dona sotildi`, ikon: IK.dokon },
   ]
 })
 const osishKlass = (k: { o: number | null; teskari?: boolean }) =>
@@ -212,7 +212,7 @@ const ogoh = computed(() => {
   const r: { ton: 'xato' | 'ogoh' | 'ish' | 'info'; matn: string; izoh: string; yol: string; ikon: string }[] = []
   const j = DJ.value
   if (j.kamomad_tovar > 0 || j.kamomad_pul > 0) {
-    const q = [j.kamomad_tovar > 0 ? `${fmtMiqdor(j.kamomad_tovar)} kg tovar` : '', j.kamomad_pul > 0 ? pulQ(j.kamomad_pul) : ''].filter(Boolean)
+    const q = [j.kamomad_tovar > 0 ? `${fmtMiqdor(j.kamomad_tovar)} dona tovar` : '', j.kamomad_pul > 0 ? pulQ(j.kamomad_pul) : ''].filter(Boolean)
     r.push({ ton: 'xato', matn: 'Kamomad bor', izoh: q.join(' · '), yol: '/avtolavka', ikon: IK.qalqon })
   }
   if (j.topshirishga_keldi) r.push({ ton: 'ish', matn: `${j.topshirishga_keldi} ta agent topshirishga keldi`, izoh: 'qoldiq va pulni qabul qiling', yol: '/avtolavka', ikon: IK.mashina })
@@ -372,7 +372,7 @@ const birinchi = computed(() => !agg.value && yuklanmoqda.value)
             <div class="mash-yuk">
               <div class="mash-yuk-t"><span>Yukdan sotildi</span><b>{{ sotildiFoiz(m) }}%</b></div>
               <div class="trek"><i :style="{ width: sotildiFoiz(m) + '%' }"/></div>
-              <div class="mash-yuk-t mut"><span>Agentda</span><span>{{ fmtMiqdor(m.mashina?.dona || 0) }} kg · {{ fmtShort(m.mashina?.summa || 0) }}</span></div>
+              <div class="mash-yuk-t mut"><span>Agentda</span><span>{{ fmtMiqdor(m.mashina?.dona || 0) }} dona · {{ fmtShort(m.mashina?.summa || 0) }}</span></div>
             </div>
             <div v-if="m.sorovlar?.length || keldi(m) || m.holat === 'kamomad'" class="mash-flag">
               <span v-if="m.holat === 'kamomad'" class="f xato">Kamomad</span>
@@ -525,7 +525,7 @@ const birinchi = computed(() => !agg.value && yuklanmoqda.value)
       <router-link to="/ombor/qoldiqlar" class="karta pk">
         <div class="pk-hd"><span class="ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" v-html="IK.ombor"/></span><b>Ombor</b><small>tannarxda</small></div>
         <div class="pk-v"><AnimNum :value="omborQ" :format="sonQism"/><small>{{ birlik(omborQ) }}</small></div>
-        <div class="pk-sub">{{ fmtMiqdor(omborKg) }} kg · {{ fmtNum(omborH.jami || 0) }} xil tovar</div>
+        <div class="pk-sub">{{ fmtMiqdor(omborKg) }} dona · {{ fmtNum(omborH.jami || 0) }} xil tovar</div>
         <div class="pk-chips">
           <span class="ch ok"><i/>Yetarli {{ fmtNum(omborH.yetarli || 0) }}</span>
           <span class="ch ogoh"><i/>Kam {{ fmtNum(omborH.kam || 0) }}</span>

@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 // @ts-ignore
 import { ishlabApi } from '@/api/api'
 import { useQidiruv } from '@/composables/useQidiruv'
+import { miqdorMatn } from '@/utils/birlik'
 import KpiKarta from '../hisobot/kit/KpiKarta.vue'
 import { HOLAT, BOSQICHLAR } from './hisob'
 import '../hisobot/kit/hisobot.css'
@@ -89,7 +90,7 @@ const IK = {
     <div v-if="s.tartibsiz?.length" class="il-tartib">
       <svg viewBox="0 0 24 24" v-html="IK.ogoh" />
       <span>Noto'g'ri omborda turibdi:
-        <b v-for="(x, i) in s.tartibsiz" :key="x.tovar_id + x.dan_nomi">{{ i ? ', ' : '' }}{{ x.nomi }} {{ fmt(x.dona, 3) }} {{ x.olchov }} ({{ x.dan_nomi }})</b>.
+        <b v-for="(x, i) in s.tartibsiz" :key="x.tovar_id + x.dan_nomi">{{ i ? ', ' : '' }}{{ x.nomi }} {{ miqdorMatn(x.dona, x.tovar_id) }} ({{ x.dan_nomi }})</b>.
         Xom ashyo savdo skladida turmasligi, savdo tovari esa xom ashyo omborida turmasligi kerak.</span>
       <button class="hs-btn hs-btn--s" :disabled="band" @click="tartibla">Turi omboriga o'tkazish</button>
     </div>
@@ -120,10 +121,10 @@ const IK = {
               <tr v-for="r in d.rows" :key="r.id" class="bos" @click="router.push(`/ishlab/${r.id}`)">
                 <td><b>{{ r.raqam }}</b><div class="m">{{ sana(r.sana) }}{{ r.user_nomi ? ` · ${r.user_nomi}` : '' }}</div></td>
                 <td>
-                  <div v-for="(m, i) in r.mahsulotlar" :key="i"><b>{{ m.tovar_nomi }}</b> <span class="m">{{ fmt(m.miqdor, 3) }} {{ m.olchov }}</span></div>
+                  <div v-for="(m, i) in r.mahsulotlar" :key="i"><b>{{ m.tovar_nomi }}</b> <span class="m">{{ miqdorMatn(m.miqdor, m) }}</span></div>
                   <span v-if="!r.mahsulotlar.length" class="m">—</span>
                 </td>
-                <td><div v-for="(x, i) in r.xom_ashyo" :key="i" class="m">{{ x.tovar_nomi }} · {{ fmt(x.miqdor, 3) }} {{ x.olchov }}</div></td>
+                <td><div v-for="(x, i) in r.xom_ashyo" :key="i" class="m">{{ x.tovar_nomi }} · {{ miqdorMatn(x.miqdor, x) }}</div></td>
                 <td class="r"><template v-if="r.chiqish_foiz != null"><b>{{ r.chiqish_foiz }}%</b><div class="m">yo'qotish {{ fmt(r.yoqotish_miqdor, 3) }}</div></template><span v-else class="m">—</span></td>
                 <td class="r"><b v-if="r.birlik_tannarx">{{ fmt(r.birlik_tannarx, 2) }}</b>
                   <template v-else-if="r.holat === 'yakunlandi'"><div v-for="(m, i) in r.mahsulotlar" :key="i" class="m">{{ fmt(m.narx, 2) }}</div></template>

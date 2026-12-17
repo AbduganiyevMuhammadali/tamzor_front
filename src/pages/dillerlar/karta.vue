@@ -12,6 +12,7 @@ import { useSorovId } from '@/validation/useForma'
 import NumberInput from '@/components/NumberInput.vue'
 import BuyumKorish from '@/components/BuyumKorish.vue'
 import DillerForma from '@/components/DillerForma.vue'
+import { miqdorMatn, kgIshora } from '@/utils/birlik'
 
 /* Tahrirlash (§39) — Dillerlar ro'yxatidagi bilan bitta forma */
 const forma = ref(false), viloyatlar = ref([])
@@ -141,7 +142,7 @@ const qManba = computed(() => [
 ])
 const qQoshiladigan = computed(() => qManba.value.filter(x => !qm.qatorlar.some(r => r.kalit === x.kalit)))
 const qJami = computed(() => Math.round(qm.qatorlar.reduce((s, r) => s + son(r.dona) * (Number(r.narx) || 0), 0)))
-const qQatorXato = (r) => { const dn = son(r.dona); return dn <= 0 ? 'Miqdorni kiriting' : dn > r.bor + 0.0005 ? `Dillerda ${miq(r.bor)}` : '' }
+const qQatorXato = (r) => { const dn = son(r.dona); return dn <= 0 ? 'Miqdorni kiriting' : dn > r.bor + 0.0005 ? `Dillerda ${miqdorMatn(r.bor, r)}` : '' }
 const qMuammo = computed(() => {
   if (!qm.qatorlar.length) return "Kamida bitta tovar qo'shing"
   const x = qm.qatorlar.find(r => qQatorXato(r)); if (x) return `"${x.nomi}": ${qQatorXato(x)}`
@@ -220,8 +221,8 @@ onMounted(yukla)
       <!-- Ombori / Brak ombori -->
       <div v-if="tab === 'ombor' || tab === 'brak'" class="pl-card">
         <table class="pl-tbl">
-          <thead><tr><th>Tovar</th><th class="r">Dona</th><th class="r">Olgan narxi</th><th class="r">Summa</th></tr></thead>
-          <tbody><tr v-for="x in (tab === 'ombor' ? d.ombor : d.brak_ombor || [])" :key="x.tovar_id"><td>{{ x.nomi }}</td><td class="r m">{{ miq(x.dona) }}</td><td class="r">{{ fmt(x.narx) }}</td><td class="r m">{{ fmt(x.dona * x.narx) }}</td></tr></tbody>
+          <thead><tr><th>Tovar</th><th class="r">Miqdor</th><th class="r">Olgan narxi</th><th class="r">Summa</th></tr></thead>
+          <tbody><tr v-for="x in (tab === 'ombor' ? d.ombor : d.brak_ombor || [])" :key="x.tovar_id"><td>{{ x.nomi }}</td><td class="r m">{{ miqdorMatn(x.dona, x) }}</td><td class="r">{{ fmt(x.narx) }}</td><td class="r m">{{ fmt(x.dona * x.narx) }}</td></tr></tbody>
           <tfoot v-if="tab === 'ombor' && d.ombor.length"><tr><td colspan="3">Jami</td><td class="r m">{{ fmt(omborSumma) }}</td></tr></tfoot>
         </table>
         <div v-if="!(tab === 'ombor' ? d.ombor : d.brak_ombor || []).length" class="pl-bosh"><b>{{ tab === 'ombor' ? "Diller omborida tovar yo'q" : "Brak omborida tovar yo'q" }}</b>{{ tab === 'brak' ? "Mijozdan yaroqsiz qaytgan tovar shu yerga tushadi; uni kompaniyaga \"Qaytarish\" orqali topshirish mumkin." : '' }}</div>
@@ -271,8 +272,8 @@ onMounted(yukla)
           </dl>
           <div v-if="t.h.qatorlar?.length" class="pl-card">
             <table class="pl-tbl">
-              <thead><tr><th>Tovar</th><th class="r">Dona</th><th class="r">Narx</th><th class="r">Summa</th></tr></thead>
-              <tbody><tr v-for="q in t.h.qatorlar" :key="q.id"><td>{{ q.tovar_nomi }} <span v-if="q.brak" class="pl-bg pl-bg--rad">brak</span></td><td class="r m">{{ miq(q.dona) }}</td><td class="r">{{ fmt(q.narx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
+              <thead><tr><th>Tovar</th><th class="r">Miqdor</th><th class="r">Narx</th><th class="r">Summa</th></tr></thead>
+              <tbody><tr v-for="q in t.h.qatorlar" :key="q.id"><td>{{ q.tovar_nomi }} <span v-if="q.brak" class="pl-bg pl-bg--rad">brak</span></td><td class="r m">{{ miqdorMatn(q.dona, q) }}</td><td class="r">{{ fmt(q.narx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
             </table>
           </div>
           <div v-if="t.h.sotuv_kamaydi?.length" class="pl-f"><span>Qaysi berish hujjati kamaydi</span>
@@ -297,8 +298,8 @@ onMounted(yukla)
                 <tbody>
                   <tr v-for="(r, i) in bm.qatorlar" :key="r.tovar_id">
                     <td><b>{{ r.nomi }}</b><small v-if="r.xato" class="pl-neg">{{ r.xato }}</small><small v-else-if="!r.asl" class="dk-ogoh">Diller narxi belgilanmagan — narxni kiriting</small></td>
-                    <td class="r">{{ miq(mavjud(asosiyBy.get(r.tovar_id) || {})) }} <small style="display:inline">{{ r.olchov }}</small></td>
-                    <td class="r"><input v-model="r.dona" class="dk-in" :class="{ 'fx-bad': r.dona !== '' && son(r.dona) > mavjud(asosiyBy.get(r.tovar_id) || {}) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/></td>
+                    <td class="r">{{ miqdorMatn(mavjud(asosiyBy.get(r.tovar_id) || {}), r) }}</td>
+                    <td class="r"><input v-model="r.dona" class="dk-in" :class="{ 'fx-bad': r.dona !== '' && son(r.dona) > mavjud(asosiyBy.get(r.tovar_id) || {}) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="kgIshora(son(r.dona), r)">{{ kgIshora(son(r.dona), r) }}</small></td>
                     <td class="r"><NumberInput v-model="r.narx" :bosh="null" css-class="dk-in dk-in--n" placeholder="narx" :aria-label="`${r.nomi} narxi`"/><small v-if="r.asl && Number(r.narx) !== r.asl">diller narxi {{ fmt(r.asl) }}</small></td>
                     <td class="r m">{{ fmt(son(r.dona) * (Number(r.narx) || 0)) }}</td>
                     <td class="r"><button type="button" class="pl-btn sm pl-btn--x" @click="bm.qatorlar.splice(i, 1)">×</button></td>
@@ -375,8 +376,8 @@ onMounted(yukla)
               <tbody>
                 <tr v-for="(r, i) in qm.qatorlar" :key="r.kalit">
                   <td><b>{{ r.nomi }}</b> <span v-if="r.brak" class="pl-bg pl-bg--rad" title="Dillerning brak omboridan — kompaniya brak omboriga tushadi">brak</span><small v-if="r.xato" class="pl-neg">{{ r.xato }}</small></td>
-                  <td class="r"><button type="button" class="pl-link" title="Hammasini qaytarish" @click="r.dona = miq(r.bor)">{{ miq(r.bor) }}</button></td>
-                  <td class="r"><input v-model="r.dona" class="dk-in" :class="{ 'fx-bad': r.dona !== '' && qQatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qQatorXato(r)" class="pl-neg">{{ qQatorXato(r) }}</small></td>
+                  <td class="r"><button type="button" class="pl-link" title="Hammasini qaytarish" @click="r.dona = miq(r.bor)">{{ miqdorMatn(r.bor, r) }}</button></td>
+                  <td class="r"><input v-model="r.dona" class="dk-in" :class="{ 'fx-bad': r.dona !== '' && qQatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qQatorXato(r)" class="pl-neg">{{ qQatorXato(r) }}</small><small v-else-if="kgIshora(son(r.dona), r)">{{ kgIshora(son(r.dona), r) }}</small></td>
                   <td class="r">{{ fmt(r.narx) }}</td>
                   <td class="r m">{{ fmt(son(r.dona) * r.narx) }}</td>
                   <td class="r"><button type="button" class="pl-btn sm pl-btn--x" @click="qm.qatorlar.splice(i, 1)">×</button></td>

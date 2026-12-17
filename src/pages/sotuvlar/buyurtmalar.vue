@@ -55,7 +55,7 @@
         </span>
         <span class="bw-yigma-t">
           <b>{{ yigmaSarlavha }}</b>
-          <small>{{ yigma.zakazlar }} zakaz · {{ yigma.tovarlar.length }} xil tovar · {{ fmtMiqdor(yigma.kg) }} kg</small>
+          <small>{{ yigma.zakazlar }} zakaz · {{ yigma.tovarlar.length }} xil tovar · {{ fmtMiqdor(yigma.kg) }} dona</small>
         </span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
@@ -94,7 +94,7 @@
           </div>
           <div class="bw-card-row2" v-if="row.qatorlar?.length">
             <span class="bw-card-tov" v-for="t in row.qatorlar.slice(0, 3)" :key="t.id">
-              {{ t.tovar_nomi }}<span class="bw-tov-x"> {{ fmtMiqdor(t.jami_dona) }} kg</span>
+              {{ t.tovar_nomi }}<span class="bw-tov-x"> {{ miqdorMatn(t.jami_dona, t) }}</span>
             </span>
             <span class="bw-card-more" v-if="row.qatorlar.length > 3">+{{ row.qatorlar.length - 3 }}</span>
           </div>
@@ -143,7 +143,7 @@
           <div class="bw-kpi-sep"/>
           <div class="bw-kpi-i"><span class="bw-kpi-v">{{ yigma.mijozlar }}</span><span class="bw-kpi-l">Mijoz</span></div>
           <div class="bw-kpi-sep"/>
-          <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(yigma.kg) }}</span><span class="bw-kpi-l">kg jami</span></div>
+          <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(yigma.kg) }}</span><span class="bw-kpi-l">dona jami</span></div>
           <div class="bw-kpi-sep"/>
           <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtSum(yigma.summa) }}</span><span class="bw-kpi-l">Summa</span></div>
         </div>
@@ -154,10 +154,10 @@
               <div class="bw-yg-row" v-for="t in yigma.tovarlar" :key="t.key" @click="yigmaOch(t.key)" title="Batafsil: kim qancha buyurtma qilgan">
                 <div class="bw-yg-name">
                   <span class="bw-tn">{{ t.nomi }}</span>
-                  <span class="bw-tk">{{ t.turkum || 'Turkumsiz' }} · {{ t.zakazlar }} zakaz<template v-if="t.holat.tasdiqlangan + t.holat.yigilmoqda > 0"> · tayyorlanadi {{ fmtMiqdor(t.holat.tasdiqlangan + t.holat.yigilmoqda) }} kg</template></span>
+                  <span class="bw-tk">{{ t.turkum || 'Turkumsiz' }} · {{ t.zakazlar }} zakaz<template v-if="t.holat.tasdiqlangan + t.holat.yigilmoqda > 0"> · tayyorlanadi {{ miqdorMatn(t.holat.tasdiqlangan + t.holat.yigilmoqda, t.tovar_id) }}</template></span>
                 </div>
                 <div class="bw-yg-bar"><i :style="{ width: Math.max(3, t.kg / yigma.tovarlar[0].kg * 100) + '%' }"/></div>
-                <b class="bw-yg-kg">{{ fmtMiqdor(t.kg) }} kg</b>
+                <b class="bw-yg-kg">{{ miqdorMatn(t.kg, t.tovar_id) }}</b>
               </div>
             </div>
           </div>
@@ -213,7 +213,7 @@
           <div class="bw-kpi-sep"/>
           <div class="bw-kpi-i"><span class="bw-kpi-v">{{ selected.qatorlar?.length || 0 }} xil</span><span class="bw-kpi-l">Tovar</span></div>
           <div class="bw-kpi-sep"/>
-          <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(totalDona(selected)) }}</span><span class="bw-kpi-l">kg</span></div>
+          <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(totalDona(selected)) }}</span><span class="bw-kpi-l">dona</span></div>
           <div class="bw-kpi-sep"/>
           <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtDate(selected.jonatish_sana) }}</span><span class="bw-kpi-l">Yetkazish</span></div>
         </div>
@@ -261,7 +261,7 @@
                   <div class="bw-tav" :style="{ background: TOV_COLORS[i % TOV_COLORS.length] }">{{ (t.tovar_nomi||'?').charAt(0) }}</div>
                   <div><span class="bw-tn">{{ t.tovar_nomi }}</span><span class="bw-tk">{{ t.turkum }}</span></div>
                 </div>
-                <span class="r"><span class="bw-pill bw-pill--g">{{ fmtMiqdor(t.jami_dona) }} kg</span></span>
+                <span class="r"><span class="bw-pill bw-pill--g">{{ miqdorMatn(t.jami_dona, t) }}</span></span>
                 <span class="r bw-tsum">{{ Number(t.summa).toLocaleString() }}</span>
               </div>
               <div class="bw-tov-foot">
@@ -392,7 +392,7 @@
               <div class="bw-kpi-sep"/>
               <div class="bw-kpi-i"><span class="bw-kpi-v">{{ yigmaModalData.tovarlar.length }} xil</span><span class="bw-kpi-l">Tovar</span></div>
               <div class="bw-kpi-sep"/>
-              <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(yigmaModalData.kg) }}</span><span class="bw-kpi-l">kg jami</span></div>
+              <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtMiqdor(yigmaModalData.kg) }}</span><span class="bw-kpi-l">dona jami</span></div>
               <div class="bw-kpi-sep"/>
               <div class="bw-kpi-i"><span class="bw-kpi-v">{{ fmtSum(yigmaModalData.summa) }}</span><span class="bw-kpi-l">Summa</span></div>
             </div>
@@ -419,7 +419,7 @@
                         </div>
                       </td>
                       <td class="r">{{ t.zakazlar }}</td>
-                      <td class="r"><b>{{ fmtMiqdor(t.kg) }} kg</b></td>
+                      <td class="r"><b>{{ miqdorMatn(t.kg, t.tovar_id) }}</b></td>
                       <td class="r h">{{ t.holat.tasdiqlangan ? fmtMiqdor(t.holat.tasdiqlangan) : '—' }}</td>
                       <td class="r h">{{ t.holat.yigilmoqda ? fmtMiqdor(t.holat.yigilmoqda) : '—' }}</td>
                       <td class="r h">{{ t.holat.yolda ? fmtMiqdor(t.holat.yolda) : '—' }}</td>
@@ -430,7 +430,7 @@
                       <td colspan="8">
                         <div class="bw-yg-mj">
                           <span v-for="m in t.mijozlar" :key="m.id + '-' + m.kg" class="bw-yg-mj-i" :title="`#${m.raqam} · ${HOLAT_CFG[m.holat]?.label}`">
-                            <i :style="{ background: HOLAT_CFG[m.holat]?.color }"/>{{ m.mijoz }} <b>{{ fmtMiqdor(m.kg) }} kg</b><small>#{{ m.raqam }}</small>
+                            <i :style="{ background: HOLAT_CFG[m.holat]?.color }"/>{{ m.mijoz }} <b>{{ miqdorMatn(m.kg, t.tovar_id) }}</b><small>#{{ m.raqam }}</small>
                           </span>
                         </div>
                       </td>
@@ -441,7 +441,7 @@
                   <tr>
                     <td>Jami · {{ yigmaModalData.tovarlar.length }} xil tovar</td>
                     <td class="r">{{ yigmaModalData.zakazlar }}</td>
-                    <td class="r"><b>{{ fmtMiqdor(yigmaModalData.kg) }} kg</b></td>
+                    <td class="r"><b>{{ fmtMiqdor(yigmaModalData.kg) }} dona</b></td>
                     <td class="r h">{{ yigmaJamiHolat.tasdiqlangan ? fmtMiqdor(yigmaJamiHolat.tasdiqlangan) : '—' }}</td>
                     <td class="r h">{{ yigmaJamiHolat.yigilmoqda ? fmtMiqdor(yigmaJamiHolat.yigilmoqda) : '—' }}</td>
                     <td class="r h">{{ yigmaJamiHolat.yolda ? fmtMiqdor(yigmaJamiHolat.yolda) : '—' }}</td>
@@ -501,6 +501,7 @@ import { arizaApi, sozlamaApi } from '@/api/api'
 import DostavchiTayinlashModal from '@/components/DostavchiTayinlashModal.vue'
 // @ts-ignore
 import { chekChop, htmlChop } from '@/utils/chek'
+import { miqdorMatn, birliklarYukla } from '@/utils/birlik'
 import { authStore } from '@/stores/auth'
 
 const router = useRouter()
@@ -624,7 +625,7 @@ function yigmaHisobla(filtr) {
     summa += Number(r.jami_summa || 0)
     for (const q of r.qatorlar || []) {
       const key = q.tovar_id || q.tovar_nomi
-      const t = map.get(key) || { key, nomi: q.tovar_nomi, turkum: q.turkum || '', kg: 0, summa: 0, zakazlar: 0, holat: { tasdiqlangan: 0, yigilmoqda: 0, yolda: 0, yetkazildi: 0 }, mijozlar: [] }
+      const t = map.get(key) || { key, tovar_id: q.tovar_id, nomi: q.tovar_nomi, turkum: q.turkum || '', kg: 0, summa: 0, zakazlar: 0, holat: { tasdiqlangan: 0, yigilmoqda: 0, yolda: 0, yetkazildi: 0 }, mijozlar: [] }
       const kg = Number(q.jami_dona || 0)
       t.kg += kg; t.summa += Number(q.summa || 0); t.zakazlar += 1
       t.holat[r.holat] = (t.holat[r.holat] || 0) + kg
@@ -652,8 +653,8 @@ function yigmaChop() {
   const esc = (v) => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
   const kgYoki = (v) => (v ? fmtMiqdor(v) : '—')
   const holatNomi = (h) => HOLAT_CFG[h]?.label || h
-  const qatorlar = d.tovarlar.map((t, i) => `<tr><td>${i + 1}</td><td><b>${esc(t.nomi)}</b>${t.turkum ? `<small>${esc(t.turkum)}</small>` : ''}</td><td class="r">${t.zakazlar}</td><td class="r"><b>${fmtMiqdor(t.kg)}</b></td><td class="r">${kgYoki(t.holat.tasdiqlangan)}</td><td class="r">${kgYoki(t.holat.yigilmoqda)}</td><td class="r">${kgYoki(t.holat.yolda)}</td><td class="r">${kgYoki(t.holat.yetkazildi)}</td><td class="r">${fmtSum(t.summa)}</td><td class="chk"></td></tr>
-<tr class="sub"><td></td><td colspan="9">${t.mijozlar.map(m => `${esc(m.mijoz)} — <b>${fmtMiqdor(m.kg)} kg</b> (#${esc(m.raqam)}, ${esc(holatNomi(m.holat))})`).join(' · ')}</td></tr>`).join('')
+  const qatorlar = d.tovarlar.map((t, i) => `<tr><td>${i + 1}</td><td><b>${esc(t.nomi)}</b>${t.turkum ? `<small>${esc(t.turkum)}</small>` : ''}</td><td class="r">${t.zakazlar}</td><td class="r"><b>${esc(miqdorMatn(t.kg, t.tovar_id))}</b></td><td class="r">${kgYoki(t.holat.tasdiqlangan)}</td><td class="r">${kgYoki(t.holat.yigilmoqda)}</td><td class="r">${kgYoki(t.holat.yolda)}</td><td class="r">${kgYoki(t.holat.yetkazildi)}</td><td class="r">${fmtSum(t.summa)}</td><td class="chk"></td></tr>
+<tr class="sub"><td></td><td colspan="9">${t.mijozlar.map(m => `${esc(m.mijoz)} — <b>${esc(miqdorMatn(m.kg, t.tovar_id))}</b> (#${esc(m.raqam)}, ${esc(holatNomi(m.holat))})`).join(' · ')}</td></tr>`).join('')
   const holatMatn = { '': 'barcha holatlar', tayyor: "tayyorlanadigan (tasdiqlangan + yig'ilmoqda)", yolda: "yo'lda", yetkazildi: 'yetkazilgan' }[yigmaHolat.value]
   const html = `<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>Yig'ma ro'yxat</title><style>
   @page { size: A4; margin: 12mm; } body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #000; margin: 0; }
@@ -666,10 +667,10 @@ function yigmaChop() {
   .imzo { margin-top: 26px; display: flex; gap: 40px; } .imzo span { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 11px; }
   </style></head><body>
   <h1>Yig'ma ro'yxat — ${esc(yigmaSarlavha.value)}</h1>
-  <p class="s">${esc(fmtDate(jonatishSana.value))} · ${holatMatn} · ${d.zakazlar} ta zakaz · ${d.mijozlar} ta mijoz · ${fmtMiqdor(d.kg)} kg · ${fmtSum(d.summa)} · chop etildi ${new Date().toLocaleString('ru-RU')}</p>
-  <table><thead><tr><th>№</th><th>Tovar</th><th class="r">Zakaz</th><th class="r">Jami kg</th><th class="r">Tasdiq.</th><th class="r">Yig'il.</th><th class="r">Yo'lda</th><th class="r">Yetkaz.</th><th class="r">Summa</th><th></th></tr></thead>
+  <p class="s">${esc(fmtDate(jonatishSana.value))} · ${holatMatn} · ${d.zakazlar} ta zakaz · ${d.mijozlar} ta mijoz · ${fmtMiqdor(d.kg)} dona · ${fmtSum(d.summa)} · chop etildi ${new Date().toLocaleString('ru-RU')}</p>
+  <table><thead><tr><th>№</th><th>Tovar</th><th class="r">Zakaz</th><th class="r">Jami</th><th class="r">Tasdiq.</th><th class="r">Yig'il.</th><th class="r">Yo'lda</th><th class="r">Yetkaz.</th><th class="r">Summa</th><th></th></tr></thead>
   <tbody>${qatorlar}</tbody>
-  <tfoot><tr><td></td><td>Jami · ${d.tovarlar.length} xil</td><td class="r">${d.zakazlar}</td><td class="r">${fmtMiqdor(d.kg)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.tasdiqlangan)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yigilmoqda)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yolda)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yetkazildi)}</td><td class="r">${fmtSum(d.summa)}</td><td></td></tr></tfoot></table>
+  <tfoot><tr><td></td><td>Jami · ${d.tovarlar.length} xil</td><td class="r">${d.zakazlar}</td><td class="r">${fmtMiqdor(d.kg)} dona</td><td class="r">${kgYoki(yigmaJamiHolat.value.tasdiqlangan)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yigilmoqda)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yolda)}</td><td class="r">${kgYoki(yigmaJamiHolat.value.yetkazildi)}</td><td class="r">${fmtSum(d.summa)}</td><td></td></tr></tfoot></table>
   <div class="imzo"><span>Omborchi</span><span>Yig'di</span><span>Tekshirdi</span></div>
   </body></html>`
   htmlChop(html)
@@ -694,7 +695,7 @@ async function doChangeHolat(id, next) {
       // Yetkazilgan buyurtma teskari yozildi — nima qaytgani va ogohlantirishlar
       const b = result._bekor
       const q = []
-      if (b.tovar?.length) q.push(`${b.tovar.map(t => `${fmtMiqdor(t.dona)} kg → ${t.ombor}`).join(', ')}`)
+      if (b.tovar?.length) q.push(`${b.tovar.map(t => `${miqdorMatn(t.dona, t)} → ${t.ombor}`).join(', ')}`)
       if (b.naqd > 0) q.push(`${fmtSum(b.naqd)} naqd kassadan olindi`)
       if (b.qarz > 0) q.push(`${fmtSum(b.qarz)} qarz mijozdan olindi`)
       if (b.bonus > 0) q.push(`${fmtSum(b.bonus)} bonus olindi`)
@@ -740,7 +741,7 @@ async function chekChopEt(arizalar, qolda = false) {
   chekBusy.value = new Set([...chekBusy.value, ...idlar])
   try {
     // To'liq ma'lumot (qatorlar, mijoz telefoni/balansi, dostavchik) kerak — ro'yxat qisqa bo'lishi mumkin
-    const toliq = await Promise.all(arizalar.map(a => (a.qatorlar && a.mijoz) ? a : arizaApi.getById(a.id).catch(() => a)))
+    const [toliq] = await Promise.all([Promise.all(arizalar.map(a => (a.qatorlar && a.mijoz) ? a : arizaApi.getById(a.id).catch(() => a))), birliklarYukla()])   // chek sinxron chiziladi — birliklar oldin
     chekChop(toliq, chekFirma.value)
     if (qolda) showToast(toliq.length === 1 ? `Chek chop etishga yuborildi — #${toliq[0].raqam || toliq[0].id}` : `${toliq.length} ta chek chop etishga yuborildi`)
   } catch (e) {

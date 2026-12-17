@@ -13,6 +13,7 @@ import NumberInput from '@/components/NumberInput.vue'
 import { avtolavkaApi, hisobotApi, kassalarApi } from '@/api/api'
 import { useQidiruv } from '@/composables/useQidiruv'
 import YukHujjatlar from '@/components/YukHujjatlar.vue'
+import { miqdorMatn } from '@/utils/birlik'
 
 const props = defineProps<{ agentId: number; sana: string }>()
 const emit = defineEmits<{ (e: 'yop'): void; (e: 'ozgardi'): void; (e: 'yuk'): void }>()
@@ -83,7 +84,7 @@ const tolish = computed(() => {
   return sigim > 0 ? t.kun_oxiri.dona / sigim : 0
 })
 
-const fmtDona = (v: number) => (Number(v) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 3 })   // kg, 3 xona — yaxlitlanmaydi
+const fmtDona = (v: number) => (Number(v) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 3 })   // dona, 3 xona — yaxlitlanmaydi
 const fmtSum = (v: number) => new Intl.NumberFormat('ru-RU').format(Math.round(Number(v) || 0))
 const fmtMln = (v: number) => { const n = Number(v) || 0; return Math.abs(n) >= 1e6 ? `${(n / 1e6).toFixed(1).replace('.', ',')} mln` : fmtSum(n) }
 const fmtVaqt = (s: string) => { const d = new Date(s); return isNaN(+d) ? '' : d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) }
@@ -128,7 +129,7 @@ async function yukla() {
   band.value = 'yuklash'
   try {
     const h = await avtolavkaApi.yuklashCreate({ agent_id: props.agentId, sana: props.sana, tasdiqla: true, izoh: yangiReysYuklash.value ? 'Yangi reys yuklashi' : 'Ertalabki yuklash', qatorlar })
-    korsat(`${h.raqam}: ${fmtDona(h.jami_dona)} kg agentga berildi — agent yo'lga chiqishi mumkin`)
+    korsat(`${h.raqam}: ${fmtDona(h.jami_dona)} dona agentga berildi — agent yo'lga chiqishi mumkin`)
     await yangila(); emit('ozgardi')
   } catch (e: any) { korsat(e?.message || 'Yuklashda xato', 'xato') }
   finally { band.value = '' }
@@ -154,7 +155,7 @@ async function sorovTasdiqla() {
     const ozgardi = s.qatorlar.some((q: any) => Number(sorovYuk[q.tovar_id] || 0) !== Number(q.dona))
     if (ozgardi) await avtolavkaApi.yuklashUpdate(s.id, { qatorlar })
     const h = await avtolavkaApi.yuklashTasdiqla(s.id)
-    korsat(`${h.raqam}: ${fmtDona(h.jami_dona)} kg agentga o'tdi — agent darhol sota oladi`)
+    korsat(`${h.raqam}: ${fmtDona(h.jami_dona)} dona agentga o'tdi — agent darhol sota oladi`)
     await yangila(); emit('ozgardi')
   } catch (e: any) { korsat(e?.message || 'Tasdiqlashda xato', 'xato') }
   finally { band.value = '' }
@@ -200,14 +201,14 @@ function brakQadam(t: any, yon: number) {
   if (Number(sanaldi[t.tovar_id] ?? t.qoldiq) + brak[t.tovar_id]! > Number(t.qoldiq)) sanaldi[t.tovar_id] = Number(t.qoldiq) - brak[t.tovar_id]!
 }
 async function qabulQil() {
-  if (qabulJami.value.farq > 0 && !confirm(`${fmtDona(qabulJami.value.farq)} kg (${fmtSum(qabulJami.value.farqSumma)} so'm) yetishmayapti. Farq agent zimmasida qoladi. Davom etasizmi?`)) return
+  if (qabulJami.value.farq > 0 && !confirm(`${fmtDona(qabulJami.value.farq)} dona (${fmtSum(qabulJami.value.farqSumma)} so'm) yetishmayapti. Farq agent zimmasida qoladi. Davom etasizmi?`)) return
   band.value = 'qabul'
   try {
     const h = await avtolavkaApi.qabulCreate({
       agent_id: props.agentId, sana: props.sana, izoh: izoh.value || null,
       qatorlar: qabulQatorlar.value.map((t: any) => ({ tovar_id: t.tovar_id, qabul_dona: Number(sanaldi[t.tovar_id] ?? t.qoldiq), brak_dona: Number(brak[t.tovar_id] || 0) })),
     })
-    korsat(h._bosh ? `${h.raqam}: agentda tovar qolmagan — qabul qilindi, kun yopildi` : h._farq?.farq_bor ? `${h.raqam}: qabul qilindi, ${fmtDona(h.farq_dona)} kg farq agentda qoldi` : `${h.raqam}: qoldiq to'liq skladga qaytdi`, h._farq?.farq_bor ? 'ogoh' : 'ok')
+    korsat(h._bosh ? `${h.raqam}: agentda tovar qolmagan — qabul qilindi, kun yopildi` : h._farq?.farq_bor ? `${h.raqam}: qabul qilindi, ${fmtDona(h.farq_dona)} dona farq agentda qoldi` : `${h.raqam}: qoldiq to'liq skladga qaytdi`, h._farq?.farq_bor ? 'ogoh' : 'ok')
     izoh.value = ''; tovarTafsilot.value = false
     await yangila(); emit('ozgardi')
   } catch (e: any) { korsat(e?.message || 'Qabulda xato', 'xato') }
@@ -281,16 +282,16 @@ const VOQEA_RANG: Record<string, string> = {
 const SOROV_HOLAT: Record<string, string> = { qoralama: 'omborchida', tasdiqlangan: 'tasdiqlandi', bekor: 'bekor' }
 function voqeaMatn(v: any) {
   switch (v.tur) {
-    case 'yuklash': return { t: `Yuk berildi · ${v.raqam}`, s: `${fmtDona(v.dona)} kg · ${fmtMln(v.summa)} so'm` }
-    case 'sotuv': return { t: v.mijoz, s: `${v.naqd ? 'Naqd' : 'Qarzga'} sotuv · ${fmtDona(v.dona)} kg · ${fmtSum(v.summa)} so'm${v.uzoq ? ` · mijoz nuqtasidan ${fmtMasofa(v.masofa)} uzoqda` : ''}` }
-    case 'sorov': return { t: `Agent so'rovi · ${v.raqam}`, s: `${fmtDona(v.dona)} kg · ${fmtMln(v.summa)} so'm · ${SOROV_HOLAT[v.holat] || v.holat}${v.sabab ? ' — ' + v.sabab : ''}` }
-    case 'agent_qabul': return { t: 'Agent yukni qabul qildi', s: `${v.raqam} · ${fmtDona(v.dona)} kg — ilovada tasdiqladi` }
+    case 'yuklash': return { t: `Yuk berildi · ${v.raqam}`, s: `${fmtDona(v.dona)} dona · ${fmtMln(v.summa)} so'm` }
+    case 'sotuv': return { t: v.mijoz, s: `${v.naqd ? 'Naqd' : 'Qarzga'} sotuv · ${fmtDona(v.dona)} dona · ${fmtSum(v.summa)} so'm${v.uzoq ? ` · mijoz nuqtasidan ${fmtMasofa(v.masofa)} uzoqda` : ''}` }
+    case 'sorov': return { t: `Agent so'rovi · ${v.raqam}`, s: `${fmtDona(v.dona)} dona · ${fmtMln(v.summa)} so'm · ${SOROV_HOLAT[v.holat] || v.holat}${v.sabab ? ' — ' + v.sabab : ''}` }
+    case 'agent_qabul': return { t: 'Agent yukni qabul qildi', s: `${v.raqam} · ${fmtDona(v.dona)} dona — ilovada tasdiqladi` }
     case 'kun_yopish': return { t: 'Agent kunni yopdi', s: v.naqd !== null && v.naqd !== undefined ? `O'zi sanagan naqd: ${fmtSum(v.naqd)} so'm · topshirishga keldi` : 'Topshirishga keldi' }
     case 'sotmaslik': return { t: v.mijoz, s: `Savdo bo'lmadi${v.sabab ? ' — ' + v.sabab : ''}` }
     case 'mijozda': return { t: v.mijoz, s: 'Agent hozir shu mijozda' }
     case 'tolov': return { t: v.mijoz, s: `Qarz to'lovi · ${fmtSum(v.summa)} so'm naqd` }
-    case 'brak_qabul': return { t: `Brak qabul · ${v.raqam || ''}`, s: `${fmtDona(v.dona)} kg brak kompaniya brak omboriga` }
-    case 'qabul': return { t: `Qoldiq skladga · ${v.raqam}`, s: `${fmtDona(v.dona)} kg${v.brak ? ` · brak ${fmtDona(v.brak)}` : ''}${v.farq ? ` · farq ${fmtDona(v.farq)}` : ' · farqsiz'}` }
+    case 'brak_qabul': return { t: `Brak qabul · ${v.raqam || ''}`, s: `${fmtDona(v.dona)} dona brak kompaniya brak omboriga` }
+    case 'qabul': return { t: `Qoldiq skladga · ${v.raqam}`, s: `${fmtDona(v.dona)} dona${v.brak ? ` · brak ${fmtDona(v.brak)}` : ''}${v.farq ? ` · farq ${fmtDona(v.farq)}` : ' · farqsiz'}` }
     case 'kun_ochildi': return { t: 'Kun qayta ochildi', s: `${(v.soni || 1) + 1}-reys — yana yuk berish, savdo va topshirish` }
     case 'kassa': return { t: 'Pul kassaga', s: `${fmtSum(v.summa)} so'm${v.kutilgan - v.summa > 0.5 ? ` · kamomad ${fmtSum(v.kutilgan - v.summa)}` : ' · to\'liq'}` }
   }
@@ -393,13 +394,13 @@ onMounted(yangila)
             <p class="kp-act-s">{{ fmtVaqt(sorov.createdAt) }} da yuborilgan<template v-if="sorov.izoh"> · «{{ sorov.izoh }}»</template>.
               Miqdorni o'zgartirish mumkin. Tasdiqlansa tovar asosiy ombordan agent hisobiga o'tadi va u darhol sota oladi. Agent ilovada qabul qilganini tasdiqlaydi.</p>
           </div>
-          <div class="kp-act-big"><b>{{ fmtDona(sorovJami.dona) }}</b><span>kg · {{ sorovJami.xil }} xil</span><span>{{ fmtMln(sorovJami.summa) }} so'm</span></div>
+          <div class="kp-act-big"><b>{{ fmtDona(sorovJami.dona) }}</b><span>dona · {{ sorovJami.xil }} xil</span><span>{{ fmtMln(sorovJami.summa) }} so'm</span></div>
         </div>
         <div class="kp-rows">
           <div v-for="q in sorov.qatorlar" :key="q.tovar_id" class="kp-row" :class="{ nol: !Number(sorovYuk[q.tovar_id]) }">
             <div class="kp-row-n">
               <b>{{ q.tovar_nomi }}</b>
-              <span>agent so'radi {{ fmtDona(q.dona) }}<template v-if="Number(sorovYuk[q.tovar_id] || 0) !== Number(q.dona)"> → beriladi {{ fmtDona(sorovYuk[q.tovar_id] || 0) }}</template></span>
+              <span>agent so'radi {{ miqdorMatn(q.dona, q) }}<template v-if="Number(sorovYuk[q.tovar_id] || 0) !== Number(q.dona)"> → beriladi {{ miqdorMatn(sorovYuk[q.tovar_id] || 0, q) }}</template></span>
             </div>
             <div class="kp-step">
               <button @click="sorovQadam(q, -1)" :disabled="!Number(sorovYuk[q.tovar_id])">−</button>
@@ -425,7 +426,7 @@ onMounted(yangila)
           <div>
             <div class="kp-act-k"><span class="kp-act-ic"><svg class="kp-bi" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>Keyingi qadam</div>
             <h3 class="kp-act-t">Agentga yuk berish</h3>
-            <p class="kp-act-s">{{ r.mashina?.dona > 0 ? `Agentda ${fmtDona(r.mashina.dona)} kg tovar bor. Yana berish mumkin.` : 'Agentda hozircha tovar yo\'q.' }} Ombordagi tovarlardan keraklisiga miqdor yozing — tovar darhol agentga o'tadi.</p>
+            <p class="kp-act-s">{{ r.mashina?.dona > 0 ? `Agentda ${fmtDona(r.mashina.dona)} dona tovar bor. Yana berish mumkin.` : 'Agentda hozircha tovar yo\'q.' }} Ombordagi tovarlardan keraklisiga miqdor yozing — tovar darhol agentga o'tadi.</p>
           </div>
         </div>
         <div class="kp-act-ft">
@@ -465,10 +466,10 @@ onMounted(yangila)
             <div class="kp-half-k">Tovar → sklad</div>
             <template v-if="r.topshirish.tovar">
               <div class="kp-done">Qabul qilindi</div>
-              <div class="kp-half-s">{{ fmtDona(r.tovar.topshirildi.dona) }} kg skladda<template v-if="r.tovar.farq.dona > 0"> · farq {{ fmtDona(r.tovar.farq.dona) }}</template></div>
+              <div class="kp-half-s">{{ fmtDona(r.tovar.topshirildi.dona) }} dona skladda<template v-if="r.tovar.farq.dona > 0"> · farq {{ fmtDona(r.tovar.farq.dona) }}</template></div>
             </template>
             <template v-else>
-              <div class="kp-half-v">{{ fmtDona(qabulJami.kutilgan) }} <small>kg</small></div>
+              <div class="kp-half-v">{{ fmtDona(qabulJami.kutilgan) }} <small>dona</small></div>
               <!-- Mashina bo'sh (hammasi sotilgan) bo'lsa ham qabul qilinadi — shu hujjat kunni yopadi -->
               <div class="kp-half-s">{{ qabulQatorlar.length ? `agentda bo'lishi kerak · ${qabulQatorlar.length} xil` : "agentda tovar qolmagan — hammasi sotilgan, qabul kunni yopadi" }}</div>
               <button v-if="!tovarTafsilot" class="kp-go kp-go--w" :disabled="band === 'qabul'" @click="qabulQil">
@@ -499,14 +500,14 @@ onMounted(yangila)
           <div class="kp-count-hd"><span>Tovar</span><span>Kutilgan</span><span>Sanaldi</span><span>Brak</span><span>Farq</span></div>
           <div v-for="t in qabulQatorlar" :key="t.tovar_id" class="kp-count-r" :class="{ farq: qabulFarq(t) > 0 }">
             <span class="kp-count-n">{{ t.tovar_nomi }}</span>
-            <span class="kp-count-k">{{ fmtDona(t.qoldiq) }}</span>
+            <span class="kp-count-k">{{ miqdorMatn(t.qoldiq, t) }}</span>
             <span class="kp-step kp-step--s"><button @click="sanaldiQadam(t, -1)">−</button><input type="number" min="0" :max="t.qoldiq" :value="sanaldi[t.tovar_id] ?? t.qoldiq" @input="sanaldi[t.tovar_id] = Math.max(0, Math.min(t.qoldiq, Number(($event.target as HTMLInputElement).value)))"/><button @click="sanaldiQadam(t, 1)">+</button></span>
             <span class="kp-step kp-step--s kp-step--b"><button @click="brakQadam(t, -1)">−</button><input type="number" min="0" :value="brak[t.tovar_id] || 0" readonly/><button @click="brakQadam(t, 1)">+</button></span>
             <span class="kp-count-f">{{ qabulFarq(t) > 0 ? '−' + fmtDona(qabulFarq(t)) : '✓' }}</span>
           </div>
           <div class="kp-count-ft">
             <input v-model="izoh" class="kp-izoh" placeholder="Izoh: farq sababi, kim sanadi…"/>
-            <span v-if="qabulJami.farq > 0" class="kp-count-sum">Farq {{ fmtDona(qabulJami.farq) }} kg · {{ fmtSum(qabulJami.farqSumma) }} so'm</span>
+            <span v-if="qabulJami.farq > 0" class="kp-count-sum">Farq {{ fmtDona(qabulJami.farq) }} dona · {{ fmtSum(qabulJami.farqSumma) }} so'm</span>
             <button class="kp-go" :disabled="band === 'qabul'" @click="qabulQil"><span v-if="band === 'qabul'" class="kp-spin kp-spin--w"/>Qabul qilish</button>
           </div>
         </div>
@@ -518,7 +519,7 @@ onMounted(yangila)
           <div class="kp-verdict-t">{{ kamomad ? 'Kun kamomad bilan yopildi' : 'Kun yopildi — hammasi joyida' }}</div>
           <div class="kp-verdict-s">
             <template v-if="kamomad">
-              <span v-if="r.tovar.farq.dona > 0">Tovar: {{ fmtDona(r.tovar.farq.dona) }} kg agentda qoldi. </span>
+              <span v-if="r.tovar.farq.dona > 0">Tovar: {{ fmtDona(r.tovar.farq.dona) }} dona agentda qoldi. </span>
               <span v-if="r.pul.farq > 0.5">Pul: {{ fmtSum(r.pul.farq) }} so'm topshirilmadi. </span>
               Farq agent hisobiga yoziladi.
             </template>
@@ -541,7 +542,7 @@ onMounted(yangila)
       <!-- ═══ OQIMLAR ═══ -->
       <section v-if="bosqich > 0" class="kp-flows">
         <div class="kp-flow">
-          <div class="kp-flow-hd"><span>Tovar qayerga ketdi</span><b>{{ fmtDona(tovarOqim.jami) }} kg</b></div>
+          <div class="kp-flow-hd"><span>Tovar qayerga ketdi</span><b>{{ fmtDona(tovarOqim.jami) }} dona</b></div>
           <div class="kp-bar">
             <i v-for="q in tovarOqim.qismlar" :key="q.k" :style="{ flex: q.v, background: q.c }" :title="`${q.nom}: ${fmtDona(q.v)}`"/>
           </div>

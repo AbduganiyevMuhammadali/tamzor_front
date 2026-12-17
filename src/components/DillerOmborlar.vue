@@ -4,6 +4,7 @@
 import { ref, computed, onMounted } from 'vue'
 // @ts-ignore
 import { dillerApi } from '@/api/api'
+import { miqdorMatn } from '@/utils/birlik'
 
 const props = withDefaults(defineProps<{ ixcham?: boolean; qidiruv?: string }>(), { ixcham: false, qidiruv: '' })
 const emit = defineEmits<{ (e: 'jami', v: { soni: number; dona: number; summa: number; brakDona: number }): void }>()
@@ -60,11 +61,11 @@ const jami = computed(() => ({ dona: korinadi.value.reduce((s, d) => s + d.dona,
           <header><RouterLink :to="`/dillerlar/${d.id}`" title="Diller kartasini ochish">{{ d.nomi }}</RouterLink><span><b>{{ fmt(d.summa) }}</b> so'm<small>{{ fmtDona(d.dona) }} dona</small></span></header>
           <table>
             <tbody>
-              <tr v-for="t in d.ombor" :key="t.id"><td>{{ t.nomi }}</td><td class="r">{{ fmtDona(t.dona) }}</td><td class="r">{{ fmt(t.summa) }}</td></tr>
+              <tr v-for="t in d.ombor" :key="t.id"><td>{{ t.nomi }}</td><td class="r">{{ miqdorMatn(t.dona, t.id) }}</td><td class="r">{{ fmt(t.summa) }}</td></tr>
               <tr v-if="!d.ombor.length"><td colspan="3" class="dom-yoq">Omborida tovar yo'q</td></tr>
               <template v-if="d.brak.length">
                 <tr class="dom-bh"><td colspan="3">Brak ombori — sotilmaydi</td></tr>
-                <tr v-for="t in d.brak" :key="'b' + t.id" class="dom-br"><td>{{ t.nomi }}</td><td class="r">{{ fmtDona(t.dona) }}</td><td class="r">{{ t.summa ? fmt(t.summa) : '—' }}</td></tr>
+                <tr v-for="t in d.brak" :key="'b' + t.id" class="dom-br"><td>{{ t.nomi }}</td><td class="r">{{ miqdorMatn(t.dona, t.id) }}</td><td class="r">{{ t.summa ? fmt(t.summa) : '—' }}</td></tr>
               </template>
             </tbody>
           </table>

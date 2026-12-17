@@ -9,6 +9,7 @@ import { tahlilApi } from '@/api/api'
 import HisobotSahifa from './kit/HisobotSahifa.vue'
 import KpiKarta from './kit/KpiKarta.vue'
 import { fmtMiqdor, davr, useYuklash, fmt, sanaVaqt, IKON } from './kit/hisobot'
+import { miqdorMatn } from '@/utils/birlik'
 
 const router = useRouter()
 const harakat = ref('')
@@ -56,10 +57,10 @@ function och(r: any) { if (r.hujjat?.yol) router.push(r.hujjat.yol) }
 
     <template v-else>
       <div class="hs-grid hs-grid--kpi">
-        <KpiKarta nom="Xarid (kirdi)" :ikon="IKON.kirim" :qiymat="k.xarid?.summa" birlik="so'm" :izoh="`${fmtMiqdor(k.xarid?.dona)} kg · ${k.xarid?.son} yozuv`"/>
-        <KpiKarta nom="Sotuv (chiqdi)" :ikon="IKON.savat" :qiymat="k.sotuv?.summa" birlik="so'm" ton="ok" :izoh="`${fmtMiqdor(k.sotuv?.dona)} kg · sotuv narxida`"/>
-        <KpiKarta nom="Qaytarish" :ikon="IKON.tugaydi" :qiymat="k.qaytarish?.summa" birlik="so'm" ton="warn" :izoh="`${fmtMiqdor(k.qaytarish?.dona)} kg mijozdan qaytdi`"/>
-        <KpiKarta nom="Ichki ko'chirish" :ikon="IKON.mashina" :qiymat="`${fmtMiqdor(k.kochirish?.dona)} kg`" ton="neytral"
+        <KpiKarta nom="Xarid (kirdi)" :ikon="IKON.kirim" :qiymat="k.xarid?.summa" birlik="so'm" :izoh="`${fmtMiqdor(k.xarid?.dona)} dona · ${k.xarid?.son} yozuv`"/>
+        <KpiKarta nom="Sotuv (chiqdi)" :ikon="IKON.savat" :qiymat="k.sotuv?.summa" birlik="so'm" ton="ok" :izoh="`${fmtMiqdor(k.sotuv?.dona)} dona · sotuv narxida`"/>
+        <KpiKarta nom="Qaytarish" :ikon="IKON.tugaydi" :qiymat="k.qaytarish?.summa" birlik="so'm" ton="warn" :izoh="`${fmtMiqdor(k.qaytarish?.dona)} dona mijozdan qaytdi`"/>
+        <KpiKarta nom="Ichki ko'chirish" :ikon="IKON.mashina" :qiymat="`${fmtMiqdor(k.kochirish?.dona)} dona`" ton="neytral"
           :izoh="`${k.kochirish?.son} ta · Van Sell va omborlar orasida, zaxira o'zgarmaydi`"/>
       </div>
 
@@ -71,14 +72,14 @@ function och(r: any) { if (r.hujjat?.yol) router.push(r.hujjat.yol) }
         </div>
         <div class="hs-karta-b hs-karta-b--0 hs-jw">
           <table class="hs-jadval">
-            <thead><tr><th>Vaqt</th><th>Harakat</th><th>Tovar</th><th>Ombor</th><th class="r">Kg</th><th class="r">Narx</th><th class="r">Summa</th><th>Hujjat</th></tr></thead>
+            <thead><tr><th>Vaqt</th><th>Harakat</th><th>Tovar</th><th>Ombor</th><th class="r">Miqdor</th><th class="r">Narx</th><th class="r">Summa</th><th>Hujjat</th></tr></thead>
             <tbody>
               <tr v-for="r in d.data" :key="r.id" :class="{ bos: r.hujjat?.yol }" @click="och(r)">
                 <td class="m rg-vaqt">{{ sanaVaqt(r.sana) }}</td>
                 <td><span class="hs-belgi" :class="BELGI[r.harakat]">{{ r.nom }}</span></td>
                 <td><b class="rg-tovar">{{ r.tovar_nomi }}</b></td>
                 <td class="m">{{ r.ombor }}</td>
-                <td class="r"><b :class="r.dona >= 0 ? 'hs-ok' : 'hs-err'">{{ r.dona >= 0 ? '+' : '−' }}{{ fmtMiqdor(Math.abs(r.dona)) }}</b></td>
+                <td class="r"><b :class="r.dona >= 0 ? 'hs-ok' : 'hs-err'">{{ r.dona >= 0 ? '+' : '−' }}{{ miqdorMatn(Math.abs(r.dona), r) }}</b></td>
                 <td class="r m">{{ fmt(r.narx) }}</td>
                 <td class="r">{{ fmt(r.summa) }}</td>
                 <td><div class="hs-nom"><b class="rg-huj">{{ r.hujjat?.raqam }}</b><small>{{ r.hujjat?.izoh || '' }}</small></div></td>

@@ -10,6 +10,7 @@ import { avtolavkaApi, agentApi } from '@/api/api'
 import { authStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
 import { useSorovId } from '@/validation/useForma'
+import { miqdorMatn, kgIshora } from '@/utils/birlik'
 
 const route = useRoute(), router = useRouter(), toast = useToast()
 const yozadi = computed(() => authStore.hasPerm('avtolavka', 'create') || authStore.hasPerm('ombor', 'edit'))
@@ -57,14 +58,14 @@ const AMAL = { yaratildi: 'Yaratildi', tahrirlandi: 'Tahrirlandi', bekor_qilindi
 // Audit yozuvidagi eski → yangi farq: tovar miqdorlari, izoh, sabab
 function auditFarq(a) {
   const q = [], e = a.eski || {}, y = a.yangi || {}
-  if (a.amal === 'yaratildi') return (y.qatorlar || []).map(x => `${x.tovar_nomi}: ${miq(x.dona)}`)
+  if (a.amal === 'yaratildi') return (y.qatorlar || []).map(x => `${x.tovar_nomi}: ${miqdorMatn(x.dona, x)}`)
   if (e.qatorlar || y.qatorlar) {
     const em = new Map((e.qatorlar || []).map(x => [x.tovar_id, x])), ym = new Map((y.qatorlar || []).map(x => [x.tovar_id, x]))
     for (const id of new Set([...em.keys(), ...ym.keys()])) {
       const a1 = em.get(id), b1 = ym.get(id), nom = (b1 || a1).tovar_nomi
-      if (!a1) q.push(`${nom}: qo'shildi ${miq(b1.dona)}`)
-      else if (!b1) q.push(`${nom}: olib tashlandi (${miq(a1.dona)} edi)`)
-      else if (Math.abs(a1.dona - b1.dona) > 0.0005) q.push(`${nom}: ${miq(a1.dona)} → ${miq(b1.dona)}`)
+      if (!a1) q.push(`${nom}: qo'shildi ${miqdorMatn(b1.dona, id)}`)
+      else if (!b1) q.push(`${nom}: olib tashlandi (${miqdorMatn(a1.dona, id)} edi)`)
+      else if (Math.abs(a1.dona - b1.dona) > 0.0005) q.push(`${nom}: ${miq(a1.dona)} → ${miqdorMatn(b1.dona, id)}`)
     }
   }
   if ('izoh' in e || 'izoh' in y) q.push(`Izoh: ${e.izoh || '—'} → ${y.izoh || '—'}`)
@@ -83,7 +84,7 @@ const qoldiqBy = computed(() => new Map(qoldiq.value.map(q => [q.tovar_id, q])))
 const maks = (id) => Math.round(((qoldiqBy.value.get(id)?.dona || 0) + (asl.get(id) || 0)) * 1000) / 1000
 const qoshiladigan = computed(() => qoldiq.value.filter(q => !m.qatorlar.some(r => r.tovar_id === q.tovar_id)))
 const jamiForma = computed(() => m.qatorlar.reduce((s, r) => ({ dona: s.dona + son(r.dona), summa: s.summa + son(r.dona) * (r.tannarx || 0) }), { dona: 0, summa: 0 }))
-const qatorXato = (r) => { const d = son(r.dona); return d <= 0 ? 'Miqdorni kiriting' : d > maks(r.tovar_id) + 0.0005 ? `Ko'pi bilan ${miq(maks(r.tovar_id))}` : '' }
+const qatorXato = (r) => { const d = son(r.dona); return d <= 0 ? 'Miqdorni kiriting' : d > maks(r.tovar_id) + 0.0005 ? `Ko'pi bilan ${miqdorMatn(maks(r.tovar_id), r)}` : '' }
 const muammo = computed(() => {
   if (!m.dan) return 'Kimdan ko\'chirilishini tanlang'
   if (!m.ga) return 'Kimga ko\'chirilishini tanlang'
@@ -236,7 +237,7 @@ onMounted(async () => {
           <div v-else-if="t.d.qatorlar" class="pl-card">
             <table class="pl-tbl" :class="{ 'ko-bekor': t.d.holat === 'bekor' }">
               <thead><tr><th>Tovar</th><th class="r">Dona</th><th class="r">Tannarx</th><th class="r">Summa</th></tr></thead>
-              <tbody><tr v-for="q in t.d.qatorlar" :key="q.id"><td>{{ q.tovar_nomi }}</td><td class="r m">{{ miq(q.dona) }}</td><td class="r">{{ fmt(q.tannarx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
+              <tbody><tr v-for="q in t.d.qatorlar" :key="q.id"><td>{{ q.tovar_nomi }}</td><td class="r m">{{ miqdorMatn(q.dona, q) }}</td><td class="r">{{ fmt(q.tannarx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
               <tfoot><tr><td>Jami: {{ t.d.tovar_soni }} xil</td><td class="r m">{{ miq(t.d.jami_dona) }}</td><td></td><td class="r m">{{ fmt(t.d.jami_summa) }}</td></tr></tfoot>
             </table>
           </div>
@@ -286,10 +287,10 @@ onMounted(async () => {
                   <tr v-for="(r, i) in m.qatorlar" :key="r.tovar_id">
                     <td><b>{{ r.nomi }}</b><small v-if="r.xato" class="pl-neg">{{ r.xato }}</small></td>
                     <td class="r">
-                      <button type="button" class="pl-link" title="Hammasini ko'chirish" @click="r.dona = miq(maks(r.tovar_id))">{{ miq(maks(r.tovar_id)) }}</button>
+                      <button type="button" class="pl-link" title="Hammasini ko'chirish" @click="r.dona = miq(maks(r.tovar_id))">{{ miqdorMatn(maks(r.tovar_id), r) }}</button>
                       <small v-if="m.id && asl.get(r.tovar_id)">shundan {{ miq(asl.get(r.tovar_id)) }} shu hujjatda</small>
                     </td>
-                    <td class="r"><input v-model="r.dona" class="ko-in" :class="{ 'fx-bad': r.dona !== '' && qatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qatorXato(r)" class="pl-neg">{{ qatorXato(r) }}</small></td>
+                    <td class="r"><input v-model="r.dona" class="ko-in" :class="{ 'fx-bad': r.dona !== '' && qatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qatorXato(r)" class="pl-neg">{{ qatorXato(r) }}</small><small v-else-if="kgIshora(son(r.dona), r)">{{ kgIshora(son(r.dona), r) }}</small></td>
                     <td class="r m">{{ fmt(son(r.dona) * (r.tannarx || 0)) }}</td>
                     <td class="r"><button type="button" class="pl-btn sm pl-btn--x" title="Qatorni olib tashlash" @click="m.qatorlar.splice(i, 1)">×</button></td>
                   </tr>
@@ -298,7 +299,7 @@ onMounted(async () => {
               </table>
             </div>
             <div v-if="qoshiladigan.length" class="pl-fil">
-              <select v-model="m.qoshTovar" style="min-width:260px" @change="tovarQosh"><option value="">+ Tovar qo'shish…</option><option v-for="q in qoshiladigan" :key="q.tovar_id" :value="q.tovar_id">{{ q.nomi }} — {{ miq(q.dona) }} bor</option></select>
+              <select v-model="m.qoshTovar" style="min-width:260px" @change="tovarQosh"><option value="">+ Tovar qo'shish…</option><option v-for="q in qoshiladigan" :key="q.tovar_id" :value="q.tovar_id">{{ q.nomi }} — {{ miqdorMatn(q.dona, q) }} bor</option></select>
               <button v-if="!m.id" type="button" class="pl-btn sm" title="Agentdagi hamma tovarni to'liq ko'chirish (omborini bo'shatish)" @click="hammasiniQosh">Hammasini qo'shish</button>
             </div>
           </div>
