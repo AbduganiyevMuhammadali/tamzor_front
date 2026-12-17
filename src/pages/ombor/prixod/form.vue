@@ -364,7 +364,10 @@ function tovarToQator(t) {
     donada:     1,
     bloklarda:  0,
     qutilarda:  0,
-    narx:       0,
+    // Tovar kartochkasidagi sotuv narxi — tannarx va sotuv narx ustunlariga
+    // avtomatik qo'yiladi (qo'lda o'zgartirsa bo'ladi)
+    narx:       Number(t.sotuv_narx) > 0 ? Number(t.sotuv_narx) : 0,
+    sotuv_narx: Number(t.sotuv_narx) > 0 ? Number(t.sotuv_narx) : 0,
   }
 }
 

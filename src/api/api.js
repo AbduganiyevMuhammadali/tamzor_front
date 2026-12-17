@@ -497,7 +497,7 @@ export const avtolavkaApi = {
   /** Agent omborida hozir turgan tovar (qabul uchun kutilayotgan ro'yxat) */
   qoldiq:          (agent_id)    => request(`/avtolavka/qoldiq?agent_id=${agent_id}`),
   qabulCreate:     (body)        => request('/avtolavka/qabul', { method: 'POST', body: JSON.stringify(body) }),
-  /** Tovar almashtirishlar jurnali (faqat ko'rish): dan, gacha, agent_id, mijoz_id, search, page, limit */
+  /** Tovar almashtirishlar jurnali: dan, gacha, agent_id, mijoz_id, holat (kutilmoqda|tasdiqlangan|rad_etildi), page, limit */
   almashtirishlar: (params = {}) => request(`/avtolavka/almashtirishlar${qs(params)}`),
   almashtirish:    (id)          => request(`/avtolavka/almashtirishlar/${id}`),
   /** Agentlardagi brak: parametrsiz — brakli agentlar; { agent_id } — shu agentdagi brak tovarlar */
@@ -522,9 +522,14 @@ export const avtolavkaApi = {
   kochirishBekor:  (id, body)    => request(`/avtolavka/kochirish/${id}/bekor`, j('POST', body)),
   /** Agent omboridagi sotiladigan qoldiq (tannarxda): [{ tovar_id, nomi, turkum, dona, tannarx }] */
   agentQoldiq:     (agent_id)    => request(`/avtolavka/agent-qoldiq?agent_id=${agent_id}`),
-  /** Sotuvdan qaytarishlar tarixi: dan, gacha, agent_id, mijoz_id, viloyat_id, page, limit */
+  /** Sotuvdan qaytarishlar tarixi: dan, gacha, agent_id, mijoz_id, viloyat_id, holat (kutilmoqda|tasdiqlangan|rad_etildi), page, limit */
   qaytarishlar:    (params = {}) => request(`/avtolavka/qaytarishlar${qs(params)}`),
   qaytarish:       (id)          => request(`/avtolavka/qaytarishlar/${id}`),
+  /* 2026-12-17 (backend §44): agent vozvrati / almashtirishi admin tasdig'i — avtolavka:approve. Javob — qaytarish (GET :id shakli) */
+  qaytarishTasdiqla:    (id)         => request(`/avtolavka/qaytarishlar/${id}/tasdiqla`, j('POST', {})),
+  qaytarishRad:         (id, sabab)  => request(`/avtolavka/qaytarishlar/${id}/rad`, j('POST', { sabab })),
+  almashtirishTasdiqla: (id)         => request(`/avtolavka/almashtirishlar/${id}/tasdiqla`, j('POST', {})),
+  almashtirishRad:      (id, sabab)  => request(`/avtolavka/almashtirishlar/${id}/rad`, j('POST', { sabab })),
   /** Mashinadan sotuvlar jurnali: dan, gacha, agent_id, search, tolov=naqd|qarz, page */
   sotuvlar:        (params = {}) => request(`/avtolavka/sotuvlar${qs(params)}`),
   /** Sotuv qilish formasi: xodim mashinasidagi tovar, mijoz narxlari, mijoz qarzi, kun holati */

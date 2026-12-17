@@ -66,6 +66,7 @@ function fromApi(r: Record<string, unknown>): Tovar {
     faol:            Boolean(r.faol),
     turi:            r.turi === 'xom_ashyo' ? 'xom_ashyo' : 'tovar',
     dillerNarx:      r.diller_narx == null || r.diller_narx === '' ? null : Number(r.diller_narx),
+    sotuvNarx:       r.sotuv_narx == null || r.sotuv_narx === '' ? null : Number(r.sotuv_narx),
     vozvratMumkin:      r.vozvrat_mumkin !== false && r.vozvrat_mumkin !== 0,
     almashtirishMumkin: r.almashtirish_mumkin !== false && r.almashtirish_mumkin !== 0,
   }
@@ -92,6 +93,7 @@ function toApiBody(f: TovarForm) {
     turi:               f.turi,
     // Diller narxi faqat savdo tovarida; bo'sh — belgilanmagan (dillerga berishda qatorda narx kiritiladi)
     diller_narx:        f.turi === 'tovar' && Number(f.dillerNarx) > 0 ? Number(f.dillerNarx) : null,
+    sotuv_narx:         f.turi === 'tovar' && Number(f.sotuvNarx) > 0 ? Number(f.sotuvNarx) : null,
     // 2026-12-17: mobil ilovada vozvrat / almashtirish mumkinmi
     vozvrat_mumkin:      f.vozvratMumkin !== false,
     almashtirish_mumkin: f.almashtirishMumkin !== false,
@@ -184,7 +186,7 @@ const formTab = ref<'asosiy' | 'qoshimcha' | 'audit' | 'ikpu' | 'foto' | 'upakov
 const emptyForm = (): TovarForm => ({
   nomi: '', turkum: '', podkategoriya: '', savdoYonalishi: '',
   shtrixKod: '', hajm: 1, ogirlik: 1, blokdagiSoni: 1, qutidagiBloklar: 1,
-  olchovBirligi: 'kg', faol: true, turi: 'tovar', dillerNarx: null, vozvratMumkin: true, almashtirishMumkin: true,
+  olchovBirligi: 'kg', faol: true, turi: 'tovar', dillerNarx: null, sotuvNarx: null, vozvratMumkin: true, almashtirishMumkin: true,
   saralash: 500, saqlashMuddati: 0, bloklardaSotish: true, mml: true, powerSku: false,
   shtrixKod2: '', gtin: '', artikul: '', sapKod: '', kod: '', tavsif: '',
   brend: '', guruh: '', segment: '', ishlabChiqaruvchi: '',
@@ -912,6 +914,11 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
                       <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
                     </button>
                   </div>
+                </div>
+                <!-- Sotuv narxi: kirim (prixod) da tannarx va sotuv narx ustunlariga avtomatik qo'yiladi -->
+                <div v-if="form.turi === 'tovar'" class="fg-field">
+                  <label class="fg-lbl">Sotuv narxi (so'm)</label>
+                  <NumberInput v-model="form.sotuvNarx" :bosh="null" css-class="fg-in" placeholder="Belgilanmagan" :disabled="readonly"/>
                 </div>
                 <!-- Diller narxi: kompaniya dillerga shu narxda beradi (berish formasida o'zgartirish mumkin) -->
                 <div v-if="form.turi === 'tovar'" class="fg-field">
