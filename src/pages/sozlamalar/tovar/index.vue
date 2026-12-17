@@ -64,6 +64,8 @@ function fromApi(r: Record<string, unknown>): Tovar {
     faol:            Boolean(r.faol),
     turi:            r.turi === 'xom_ashyo' ? 'xom_ashyo' : 'tovar',
     dillerNarx:      r.diller_narx == null || r.diller_narx === '' ? null : Number(r.diller_narx),
+    vozvratMumkin:      r.vozvrat_mumkin !== false && r.vozvrat_mumkin !== 0,
+    almashtirishMumkin: r.almashtirish_mumkin !== false && r.almashtirish_mumkin !== 0,
   }
 }
 
@@ -88,6 +90,9 @@ function toApiBody(f: TovarForm) {
     turi:               f.turi,
     // Diller narxi faqat savdo tovarida; bo'sh — belgilanmagan (dillerga berishda qatorda narx kiritiladi)
     diller_narx:        f.turi === 'tovar' && Number(f.dillerNarx) > 0 ? Number(f.dillerNarx) : null,
+    // 2026-12-17: mobil ilovada vozvrat / almashtirish mumkinmi
+    vozvrat_mumkin:      f.vozvratMumkin !== false,
+    almashtirish_mumkin: f.almashtirishMumkin !== false,
   }
 }
 
@@ -177,7 +182,7 @@ const formTab = ref<'asosiy' | 'qoshimcha' | 'audit' | 'ikpu' | 'foto' | 'upakov
 const emptyForm = (): TovarForm => ({
   nomi: '', turkum: '', podkategoriya: '', savdoYonalishi: '',
   shtrixKod: '', hajm: 1, ogirlik: 1, blokdagiSoni: 1, qutidagiBloklar: 1,
-  olchovBirligi: 'kg', faol: true, turi: 'tovar', dillerNarx: null,
+  olchovBirligi: 'kg', faol: true, turi: 'tovar', dillerNarx: null, vozvratMumkin: true, almashtirishMumkin: true,
   saralash: 500, saqlashMuddati: 0, bloklardaSotish: true, mml: true, powerSku: false,
   shtrixKod2: '', gtin: '', artikul: '', sapKod: '', kod: '', tavsif: '',
   brend: '', guruh: '', segment: '', ishlabChiqaruvchi: '',
@@ -997,6 +1002,24 @@ function numStep(field: keyof TovarForm, delta: number, min = 0) {
                       POWER SKU
                     </label>
                   </div>
+                </div>
+
+                <!-- 2026-12-17: mobil ilovada sotuvdan vozvrat / almashtirish (o'chiq bo'lsa agent bu tovarni tanlay olmaydi) -->
+                <div v-if="form.turi === 'tovar'" class="fg-full">
+                  <label class="fg-lbl fg-lbl--sm">Mobil ilova (agent)</label>
+                  <div class="fg-checks">
+                    <label class="fg-check" :class="form.vozvratMumkin && 'fg-check--on'">
+                      <input type="checkbox" v-model="form.vozvratMumkin" :disabled="readonly"/>
+                      <span class="fg-check-box"><svg v-if="form.vozvratMumkin" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      Vozvrat mumkin
+                    </label>
+                    <label class="fg-check" :class="form.almashtirishMumkin && 'fg-check--on'">
+                      <input type="checkbox" v-model="form.almashtirishMumkin" :disabled="readonly"/>
+                      <span class="fg-check-box"><svg v-if="form.almashtirishMumkin" viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                      Almashtirish mumkin
+                    </label>
+                  </div>
+                  <span class="fg-hint">O'chiq bo'lsa agent ilovada bu tovarni sotuvdan vozvrat qila olmaydi yoki almashtira olmaydi (qatorda ko'rinadi, lekin tanlanmaydi). O'rniga berish cheklanmaydi.</span>
                 </div>
 
                 <div class="fg-section-title fg-full">

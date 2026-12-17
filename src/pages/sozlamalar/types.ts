@@ -92,6 +92,9 @@ export interface Tovar {
   turi: 'tovar' | 'xom_ashyo'
   /** Dillerga berish narxi (backend §24); null — belgilanmagan */
   dillerNarx?: number | null
+  /** 2026-12-17: mobil ilovada sotuvdan vozvrat / almashtirish mumkinmi (standart yoniq) */
+  vozvratMumkin?: boolean
+  almashtirishMumkin?: boolean
 }
 
 export interface NarxTuri {
