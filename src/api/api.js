@@ -278,6 +278,7 @@ export const tahlilApi = {
   jurnal:         (p) => tq('jurnal', p),
   xodim:          (p) => tq('xodim', p),
   reyting:        (p) => tq('reyting', p),   // mijozlar reytingi (bosh sahifa bloki va hisobot)
+  agentQarz:      (p) => tq('agent-qarz', p), // agentlar hisob-kitobi: do'kon qarzi, astatka, qo'lidagi naqd
 }
 
 /* ── Sozlama API (global tizim sozlamalari — dollar kursi va h.k.) ────── */
