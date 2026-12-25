@@ -31,6 +31,7 @@ const router = createRouter({
         { path: 'agentlar',           redirect: '/agentlar/royxat' },
         { path: 'agentlar/nazorat',   redirect: '/agentlar/royxat' },
         { path: 'agentlar/online',    name: 'AgentOnline',   meta: { module: 'supervayzer', ...D }, component: () => import('../pages/hisobot/agent-online.vue') },
+        { path: 'agentlar/masofa',    name: 'AgentMasofa',   meta: { module: 'supervayzer', ...D }, component: () => import('../pages/hisobot/agent-masofa.vue') },
         { path: 'agentlar/royxat',    name: 'AgentRoyxat',   meta: { module: 'supervayzer', ...D }, component: () => import('../pages/supervayzer/index.vue') },
         { path: 'agentlar/plan',      name: 'AgentPlan',     meta: { module: 'supervayzer', ...D }, component: () => import('../pages/hisobot/agentlar.vue') },
         { path: 'agentlar/marshrut',  redirect: '/agentlar/royxat' },

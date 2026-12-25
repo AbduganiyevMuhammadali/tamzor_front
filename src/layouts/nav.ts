@@ -120,6 +120,7 @@ export const MODULLAR: Modul[] = [
       { yol: '/hisobot/xodim', nom: 'Agent hisoboti', izoh: 'Bitta agent: savdo, reja, naqd, qarz, kunlar', ikon: IK.osish, perm: 'hisobot', kalit: 'agent xodim hodim hisobot ish natija' },
       { yol: '/agentlar/plan', nom: 'Plan-fakt', izoh: 'Reja bajarilishi', ikon: IK.nishon, kalit: 'plan reja' },
       { yol: '/agentlar/online', nom: 'Xaritada jonli', izoh: 'Agentlar hozir qayerda', ikon: IK.pin, badge: { k: 'agentlar.online', ton: 'info', matn: 'online' }, kalit: 'gps xarita' },
+      { yol: '/agentlar/masofa', nom: 'Kunlik masofa', izoh: "Agent har kuni necha km yurgani (GPS)", ikon: IK.marshrut, kalit: "masofa km kilometr yurgan yol probeg gps kunlik marshrut bosib otgan" },
     ] },
   { key: 'avtolavka', perm: 'avtolavka', nom: 'Van Sell', izoh: 'Agentga yuk berish → savdo → qoldiq va naqdni qabul qilish', ikon: IK.mashina, yol: '/avtolavka', zanjir: true, faqat: 'distributsiya',
     sahifalar: [
