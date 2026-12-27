@@ -893,6 +893,7 @@
                       <svg class="fm-input-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                       <NumberInput v-model="form.kredit_limit" v-maydon:kredit_limit.ota="f" :bosh="''" css-class="fm-input" placeholder="10 000 000"/>
                     </div>
+                    <small class="fm-hint">Oylik qarz bonusi uchun kerak: oy oxirida mijozlari qarzi shu limitdan oshmasa bonus beriladi. 0 — limit belgilanmagan, bonus yo'q.</small>
                   </div>
                   <div class="fm-field">
                     <label class="fm-label">Maksimal chegirma (%)</label>

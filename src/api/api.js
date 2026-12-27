@@ -278,6 +278,32 @@ export const tahlilApi = {
   jurnal:         (p) => tq('jurnal', p),
   xodim:          (p) => tq('xodim', p),
   reyting:        (p) => tq('reyting', p),   // mijozlar reytingi (bosh sahifa bloki va hisobot)
+  agentQarz:      (p) => tq('agent-qarz', p), // agentlar hisob-kitobi: do'kon qarzi, astatka, qo'lidagi naqd
+  agentMasofa:    (p) => tq('agent-masofa', p), // agent kuniga qancha km yurgani (GPS); dan=gacha + agent_id + iz=1 — o'sha kungi yo'l
+}
+
+/* ── Oylik (KPI) API — agent va supervayzer oyligi (/api/v1/oylik, backend utils/kpiOylik.utils.js).
+ * oy — 'YYYY-MM' (berilmasa joriy oy). Summalar backendda hisoblanadi, sahifa faqat ko'rsatadi.
+ * Ruxsat: ko'rish — moliya:view; qo'shimcha summa, oyni yopish/ochish — moliya:approve; sozlamani o'zgartirish — faqat Admin. */
+const oq = (path, params = {}) => {
+  const p = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined))
+  const q = new URLSearchParams(p).toString()
+  return `/oylik${path}${q ? '?' + q : ''}`
+}
+export const oylikApi = {
+  hisob:          (oy)           => request(oq('', { oy })),
+  agent:          (id, oy)       => request(oq(`/agent/${id}`, { oy })),
+  /** .xlsx: "Agentlar" va "Supervayzerlar" varaqlari */
+  excel:          (oy)           => yuklabOl(oq('/excel', { oy }), `oylik-${oy}.xlsx`),
+  qoshimchalar:   (oy, agent_id) => request(oq('/qoshimcha', { oy, agent_id })),
+  /** { oy, agent_id, summa, izoh } — summa > 0, izoh majburiy (≤ 500) */
+  qoshimchaQosh:  (body)         => request('/oylik/qoshimcha', { method: 'POST', body: JSON.stringify(body) }),
+  qoshimchaOchir: (id)           => request(`/oylik/qoshimcha/${id}`, { method: 'DELETE' }),
+  yop:            (oy)           => request('/oylik/yopish', { method: 'POST', body: JSON.stringify({ oy }) }),
+  och:            (oy)           => request(oq('/yopish', { oy }), { method: 'DELETE' }),
+  sozlama:        ()             => request('/oylik/sozlama'),
+  /** Faqat o'zgargan maydonlar: { agent: {...}, super: {...} } → yangilangan to'liq sozlama */
+  sozlamaYoz:     (body)         => request('/oylik/sozlama', { method: 'PATCH', body: JSON.stringify(body) }),
 }
 
 /* ── Sozlama API (global tizim sozlamalari — dollar kursi va h.k.) ────── */

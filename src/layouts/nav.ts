@@ -120,6 +120,7 @@ export const MODULLAR: Modul[] = [
       { yol: '/hisobot/xodim', nom: 'Agent hisoboti', izoh: 'Bitta agent: savdo, reja, naqd, qarz, kunlar', ikon: IK.osish, perm: 'hisobot', kalit: 'agent xodim hodim hisobot ish natija' },
       { yol: '/agentlar/plan', nom: 'Plan-fakt', izoh: 'Reja bajarilishi', ikon: IK.nishon, kalit: 'plan reja' },
       { yol: '/agentlar/online', nom: 'Xaritada jonli', izoh: 'Agentlar hozir qayerda', ikon: IK.pin, badge: { k: 'agentlar.online', ton: 'info', matn: 'online' }, kalit: 'gps xarita' },
+      { yol: '/agentlar/masofa', nom: 'Kunlik masofa', izoh: "Agent har kuni necha km yurgani (GPS)", ikon: IK.marshrut, kalit: "masofa km kilometr yurgan yol probeg gps kunlik marshrut bosib otgan" },
     ] },
   { key: 'avtolavka', perm: 'avtolavka', nom: 'Van Sell', izoh: 'Agentga yuk berish → savdo → qoldiq va naqdni qabul qilish', ikon: IK.mashina, yol: '/avtolavka', zanjir: true, faqat: 'distributsiya',
     sahifalar: [
@@ -172,6 +173,7 @@ export const MODULLAR: Modul[] = [
       { yol: '/moliya/topshiruvlar', nom: 'Topshiruvlar', izoh: 'Agent topshirgan naqd va karta pulini qabul qilish', ikon: IK.kiruvchi, badge: { k: 'moliya.topshiruv', ton: 'ish', matn: 'tasdiq kutmoqda' }, kalit: 'topshiruv naqd topshirish agent qolida inkassatsiya', faqat: 'distributsiya' },
       { yol: '/moliya/xarajatlar', nom: 'Kunlik xarajatlar', izoh: 'Kassadan rasxod: benzin, ovqat, ijara, ish haqi…', ikon: IK.chek, badge: { k: 'moliya.xarajat', ton: 'ish', matn: 'tasdiq kutmoqda' }, kalit: 'rasxod xarajat chiqim benzin ovqat ijara ish haqi' },
       { yol: '/moliya/qarzlar', nom: 'Qarz oldi-berdi', izoh: 'Uchinchi shaxslarga qarz berish va olish', ikon: IK.almash, kalit: 'qarz berish olish uchinchi shaxs dolg zaym' },
+      { yol: '/moliya/oylik', nom: 'Oylik (KPI)', izoh: 'Agent va supervayzer oyligi: xarajat, bonuslar, qo\'shimcha', ikon: IK.pul, kalit: 'oylik kpi ish haqi zarplata maosh bonus supervayzer super agent plan akb oyni yopish' },
     ] },
 
   /* ── Tahlil ── */
@@ -185,6 +187,7 @@ export const MODULLAR: Modul[] = [
       { yol: '/hisobot/tovarlar', nom: 'Tovarlar (ABC)', izoh: 'Pul topadigan va yotib qolgan tovarlar', ikon: IK.savat, kalit: 'abc tovar aylanma' },
       { yol: '/hisobot/reyting', nom: 'Mijozlar reytingi', izoh: "Ishonchli va xavfli mijozlar, rad sabablari, to'lov va'dalari", ikon: IK.yulduz, kalit: 'reyting ball ishonch rad etish vada kritik', faqat: 'distributsiya' },
       { yol: '/hisobot/mijoz-faollik', nom: 'Mijozlar faolligi', izoh: 'Oy bo\'yicha: kim nechta zakaz berdi, kim bermadi', ikon: IK.taqvim, kalit: 'mijoz faollik reyting oy zakaz bermagan nofaol faol' },
+      { yol: '/hisobot/agent-qarz', nom: 'Agentlar hisob-kitobi', izoh: "Do'kon qarzi, astatka, umumiy qarz va qo'lidagi pul — filiallar bo'yicha", ikon: IK.hamyon, kalit: "agent qarz dokon qarzdorligi astatka qolidagi pul filial viloyat hisob kitob obshiy umumiy excel", faqat: 'distributsiya' },
       { yol: '/hisobot/qarzlar', nom: 'Mijozlar qarzi', izoh: "Debitorka: qarz yoshi, muddati o'tgan", ikon: IK.dokon, kalit: 'debitorka qarz nasiya' },
       { yol: '/hisobot/ombor', nom: 'Ombor', izoh: 'Zaxira qiymati va necha kunga yetadi', ikon: IK.ombor, kalit: 'zaxira qoldiq sklad' },
       { yol: '/hisobot/kirim', nom: 'Xaridlar (kirim)', izoh: 'Kimdan, nima, qancha olindi', ikon: IK.kirim, kalit: 'prixod xarid' },
