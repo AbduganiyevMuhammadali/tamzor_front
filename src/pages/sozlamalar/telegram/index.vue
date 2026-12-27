@@ -3,7 +3,8 @@ import { tasdiqla } from '@/composables/useTasdiq'
 /* TELEGRAM MIJOZ BOTI — SOZLAMALAR (backend §34, §40)
      GET   /telegram/sozlama → { bot: { sozlangan, username, havola }, turlar, tur_nomlari, qatiy, ulangan_mijozlar, bloklagan_mijozlar }
      PATCH /telegram/sozlama { majburiy: bool } yoki { turlar: { sotuv: true, … } } — faqat Admin
-     GET   /telegram/xabarlar?holat=xato&page= → { count, rows, page, pages } (100 tadan)
+     GET   /telegram/xabarlar?holat=kutilmoqda|yuborildi|xato&page= → { count, rows, page, pages } (100 tadan);
+           qatorda urinish, keyingi, fayl_nomi, yuborildi_vaqt (§42 navbat)
    majburiy — bitta umumiy kalit: yoniq bo'lsa ulanmagan / botni bloklagan mijozga sotuv, to'lov va h.k. saqlanmaydi.
    turlar — faqat xabar yuborishni yoqadi/o'chiradi, amalni to'xtatmaydi. */
 import { ref, computed, onMounted } from 'vue'
@@ -61,7 +62,7 @@ async function majburiyAlmash() {
 
 /* ── Xabarlar jurnali ── */
 const j = ref<{ rows: any[]; count: number; pages: number }>({ rows: [], count: 0, pages: 1 })
-const jHolat = ref<'' | 'xato'>('')
+const jHolat = ref<'' | 'kutilmoqda' | 'xato'>('')
 const jPage = ref(1)
 const jBand = ref(false)
 const jXato = ref('')
@@ -73,9 +74,14 @@ async function jurnal() {
   } catch (e: any) { if (e?.status !== 404) jXato.value = e?.message || "Jurnalni yuklab bo'lmadi" }
   finally { jBand.value = false }
 }
-function jFiltr(h: '' | 'xato') { jHolat.value = h; jPage.value = 1; jurnal() }
+function jFiltr(h: '' | 'kutilmoqda' | 'xato') { jHolat.value = h; jPage.value = 1; jurnal() }
 const vaqt = (s: any) => { if (!s) return '—'; const x = new Date(s); return isNaN(+x) ? String(s) : x.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) }
 const turNomi = (k: string) => d.value?.tur_nomlari?.[k] || k
+/* Xabar navbati (§42): amal saqlanadi, xabar keyin yuboriladi — kutilmoqda | yuborildi | xato */
+const HOLAT: Record<string, [string, string]> = { kutilmoqda: ['Navbatda', 'kut'], yuborildi: ['Yuborildi', 'ok'], xato: ['Xato', 'bad'] }
+const holatB = (h: string) => HOLAT[h] || [h || '—', '']
+const soat = (s: any) => { if (!s) return ''; const x = new Date(s); return isNaN(+x) ? '' : x.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) }
+const navbatIzoh = (r: any) => r.holat !== 'kutilmoqda' ? '' : [r.urinish ? `${r.urinish} marta urinildi` : '', r.keyingi ? `keyingisi ${soat(r.keyingi)}` : ''].filter(Boolean).join(' · ')
 
 onMounted(() => { yukla(); jurnal() })
 </script>
@@ -131,7 +137,7 @@ onMounted(() => { yukla(); jurnal() })
 
     <h3>Xabarlar jurnali</h3>
     <div class="tg-jf">
-      <div class="tg-seg"><button :class="{ on: jHolat === '' }" @click="jFiltr('')">Hammasi</button><button :class="{ on: jHolat === 'xato' }" @click="jFiltr('xato')">Xatolar</button></div>
+      <div class="tg-seg"><button :class="{ on: jHolat === '' }" @click="jFiltr('')">Hammasi</button><button :class="{ on: jHolat === 'kutilmoqda' }" @click="jFiltr('kutilmoqda')">Navbatda</button><button :class="{ on: jHolat === 'xato' }" @click="jFiltr('xato')">Xatolar</button></div>
       <span class="tg-mut">{{ j.count }} ta xabar</span>
       <button class="tg-btn" :disabled="jBand" @click="jurnal">Yangilash</button>
     </div>
@@ -143,14 +149,17 @@ onMounted(() => { yukla(); jurnal() })
           <tr v-for="r in j.rows" :key="r.id" :title="r.matn || ''">
             <td>{{ vaqt(r.createdAt) }}</td>
             <td>{{ r.mijoz_nomi || (r.mijoz_id ? '#' + r.mijoz_id : '—') }}</td>
-            <td>{{ turNomi(r.tur) }}</td>
-            <td><span class="tg-h" :class="r.holat === 'xato' ? 'bad' : 'ok'">{{ r.holat === 'xato' ? 'Xato' : 'Yuborildi' }}</span></td>
-            <td class="tg-xm">{{ r.xato || '—' }}</td>
+            <td>{{ turNomi(r.tur) }}<small v-if="r.fayl_nomi" class="tg-fayl"><Ikon n="hujjat" :o="12" /> {{ r.fayl_nomi }}</small></td>
+            <td>
+              <span class="tg-h" :class="holatB(r.holat)[1]" :title="r.yuborildi_vaqt ? 'Yuborildi: ' + vaqt(r.yuborildi_vaqt) : ''">{{ holatB(r.holat)[0] }}</span>
+              <small v-if="navbatIzoh(r)" class="tg-nav">{{ navbatIzoh(r) }}</small>
+            </td>
+            <td class="tg-xm" :class="{ kut: r.holat === 'kutilmoqda' }">{{ r.xato || '—' }}</td>
             <td>{{ r.kim || '—' }}</td>
           </tr>
         </tbody>
       </table>
-      <div v-else class="tg-bosh">{{ jBand ? 'Yuklanmoqda…' : jHolat === 'xato' ? "Xato bilan tugagan xabar yo'q" : "Hali xabar yuborilmagan" }}</div>
+      <div v-else class="tg-bosh">{{ jBand ? 'Yuklanmoqda…' : jHolat === 'xato' ? "Xato bilan tugagan xabar yo'q" : jHolat === 'kutilmoqda' ? "Navbatda xabar yo'q — hammasi yuborilgan" : "Hali xabar yuborilmagan" }}</div>
     </div>
     <div v-if="j.pages > 1" class="tg-sah">
       <button class="tg-btn" :disabled="jPage <= 1 || jBand" @click="jPage--; jurnal()">‹ Oldingi</button><span class="tg-mut">{{ jPage }} / {{ j.pages }}</span><button class="tg-btn" :disabled="jPage >= j.pages || jBand" @click="jPage++; jurnal()">Keyingi ›</button>
@@ -193,7 +202,9 @@ onMounted(() => { yukla(); jurnal() })
 .tg-tbl th { text-align:left; padding:9px 12px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--m); border-bottom:1px solid var(--l); white-space:nowrap; }
 .tg-tbl td { padding:9px 12px; border-bottom:1px solid var(--l); white-space:nowrap; } .tg-tbl tbody tr:last-child td { border-bottom:none; }
 .tg-xm { white-space:normal !important; max-width:300px; color:#b91c1c; }
-.tg-h { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:600; } .tg-h.ok { background:#dcfce7; color:#166534; } .tg-h.bad { background:#fee2e2; color:#b91c1c; }
+.tg-h { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:600; } .tg-h.ok { background:#dcfce7; color:#166534; } .tg-h.bad { background:#fee2e2; color:#b91c1c; } .tg-h.kut { background:#fef3c7; color:#b45309; }
+.tg-nav, .tg-fayl { display:flex; align-items:center; gap:4px; margin-top:3px; font-size:11.5px; color:var(--m); white-space:nowrap; }
+.tg-xm.kut { color:#b45309; }
 .tg-bosh { padding:26px; text-align:center; color:var(--m); font-size:13px; }
 .tg-sah { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:10px; }
 </style>

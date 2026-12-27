@@ -19,6 +19,9 @@ const xato = ref('')
 const nusxa = ref(false)
 const ochiq = ref<number | null>(null)
 
+/* §42 navbat: kutilmoqda (qayta urinadi) | yuborildi | xato */
+const HOLAT: Record<string, [string, string]> = { kutilmoqda: ['Navbatda', 'kut'], yuborildi: ['Yuborildi', 'ok'], xato: ['Xato', 'bad'] }
+const holatB = (h: string) => HOLAT[h] || [h || '—', '']
 const vaqt = (s: any) => { if (!s) return '—'; const x = new Date(s); return isNaN(+x) ? String(s) : x.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) }
 /* Mijozning agenti bo'lsa — agent havolasi (start=a<id>): bot raqamni faqat shu agent mijozlari orasidan qidiradi */
 const havola = computed(() => { const h = soz.value?.bot?.havola; return h ? (Number(props.agentId) > 0 ? `${h}?start=a${Number(props.agentId)}` : h) : '' })
@@ -83,7 +86,7 @@ async function nusxaOl() {
           <template v-for="x in xabarlar" :key="x.id">
             <tr class="bos" title="Matnni ko'rish" @click="ochiq = ochiq === x.id ? null : x.id">
               <td>{{ vaqt(x.createdAt) }}</td><td>{{ turNomi(x.tur) }}</td>
-              <td><span class="mt-bg" :class="x.holat === 'xato' ? 'bad' : 'ok'">{{ x.holat === 'xato' ? 'Xato' : 'Yuborildi' }}</span><small v-if="x.xato" class="mt-xm">{{ x.xato }}</small></td>
+              <td><span class="mt-bg" :class="holatB(x.holat)[1]" :title="x.yuborildi_vaqt ? 'Yuborildi: ' + vaqt(x.yuborildi_vaqt) : ''">{{ holatB(x.holat)[0] }}</span><small v-if="x.holat === 'kutilmoqda' && (x.urinish || x.keyingi)" class="mt-nav">{{ x.urinish ? `${x.urinish} marta urinildi` : '' }}{{ x.urinish && x.keyingi ? ' · ' : '' }}{{ x.keyingi ? `keyingisi ${vaqt(x.keyingi)}` : '' }}</small><small v-if="x.xato" class="mt-xm" :class="{ kut: x.holat === 'kutilmoqda' }">{{ x.xato }}</small><small v-if="x.fayl_nomi" class="mt-nav">{{ x.fayl_nomi }}</small></td>
               <td>{{ x.kim || '—' }}</td>
             </tr>
             <tr v-if="ochiq === x.id"><td colspan="4"><pre class="mt-matn">{{ x.matn || '(matn saqlanmagan)' }}</pre></td></tr>
@@ -111,6 +114,8 @@ async function nusxaOl() {
 .mt-t .r { text-align:right; } .mt-t tr.bos { cursor:pointer; }
 .mt-bg { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:600; } .mt-bg.ok { background:#dcfce7; color:#166534; } .mt-bg.bad { background:#fee2e2; color:#b91c1c; }
 .mt-xm { display:block; margin-top:3px; color:#b91c1c; font-size:11.5px; }
+.mt-bg.kut { background:#fef3c7; color:#b45309; } .mt-xm.kut { color:#b45309; }
+.mt-nav { display:block; margin-top:3px; color:var(--mut, #64748b); font-size:11.5px; }
 .mt-lnk { border:none; background:none; color:#dc2626; font:inherit; font-size:12.5px; cursor:pointer; } .mt-lnk:hover { text-decoration:underline; }
 .mt-matn { margin:0; padding:10px 12px; border-radius:8px; background:var(--mini-bg, var(--hov, #f8fafc)); font:12.5px/1.5 inherit; white-space:pre-wrap; word-break:break-word; }
 .mt-bosh { padding:22px; text-align:center; color:var(--m); }
