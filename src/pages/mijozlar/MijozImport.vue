@@ -47,6 +47,7 @@
               <div class="im-info-h">Qanday ishlaydi</div>
               <ol>
                 <li>Birinchi qator — ustun nomlari. Boshqa tizimdan eksport qilingan ro'yxatni o'zgartirmasdan yuklasangiz bo'ladi: ustunlar avtomatik taniladi, keyingi qadamda tekshirib o'zgartirasiz.</li>
+                <li><b>Bir nechta varaqli fayl</b> (pastdagi tablar agent nomlari bilan): har varaq — bitta agentning mijozlari. Hamma varaq bitta yuklashda kiradi, har varaqni qaysi agentga berishni keyingi qadamda tanlaysiz.</li>
                 <li>Tizimda bor mijoz (telefoni yoki nomi bir xil) yangilanadi, yangisi qo'shiladi. Hech narsa ikki marta yozilmaydi.</li>
                 <li><b>Balans / qarz</b> faqat yangi mijozga yoziladi — mavjud mijozning qarzi savdo va to'lovlardan yuradi.</li>
                 <li>Saqlashdan oldin har bir qator bo'yicha tekshiruv natijasini ko'rasiz.</li>
@@ -62,8 +63,11 @@
           <div v-else-if="qadam === 2 && o" class="im-q2">
             <div class="im-fayl">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <b>{{ o.faylNomi }}</b> · {{ o.jami }} qator · {{ o.ustunlar.length }} ustun
+              <b>{{ o.faylNomi }}</b> · <template v-if="o.varaqlar?.length">{{ o.varaqlar.length }} varaq · </template>{{ o.jami }} qator · {{ o.ustunlar.length }} ustun
               <span v-if="o.jami >= o.chegara" class="im-warn-t">· faqat birinchi {{ o.chegara }} qator olindi</span>
+            </div>
+            <div v-if="o.varaqlar?.length" class="im-varaqlar">
+              <span v-for="v in o.varaqlar" :key="v.nom" class="im-varaq"><Ikon n="hujjat" :o="13"/> {{ v.nom }} <b>{{ v.soni }}</b></span>
             </div>
 
             <div class="im-grid">
@@ -83,10 +87,13 @@
 
               <div class="im-side">
                 <section v-if="o.masullar.length" class="im-sec">
-                  <div class="im-sec-h">Mas'ul shaxs → agent</div>
-                  <p class="im-sec-p">Fayldagi mas'ul shaxs kim bo'lib biriktiriladi. Yangi agent yaratilsa, login-parolni keyin Agentlar bo'limida berasiz.</p>
+                  <div class="im-sec-h">{{ varaqAgent ? 'Varaq → agent' : "Mas'ul shaxs → agent" }}</div>
+                  <p class="im-sec-p" v-if="varaqAgent">Har varaqdagi mijozlar qaysi agentga biriktiriladi. Tizimdagi agent nomi bo'yicha taklif qilindi — tekshiring. Yangi agent yaratilsa, login-parolni keyin Agentlar bo'limida berasiz.</p>
+                  <p class="im-sec-p" v-else>Fayldagi mas'ul shaxs kim bo'lib biriktiriladi. Yangi agent yaratilsa, login-parolni keyin Agentlar bo'limida berasiz.</p>
                   <div v-for="ms in o.masullar" :key="ms.nom" class="im-ag">
-                    <div class="im-ag-n"><b>{{ ms.nom }}</b><span>{{ ms.soni }} mijoz</span></div>
+                    <div class="im-ag-n"><b>{{ ms.nom }}</b><span>{{ ms.soni }} mijoz</span>
+                      <span v-if="ms.fayldaAgent?.length" class="im-ag-h" :title="'Fayldagi «Агент» ustuni'">faylda: {{ ms.fayldaAgent.map(a => a.nom + ' ' + a.soni).join(' · ') }}</span>
+                    </div>
                     <Tanlov ikon="agent" v-model="agentXarita[ms.nom]" class="im-sel">
                       <!-- 2026-12-15 diller ajratildi: <option v-for="a in o.agentlar" :key="a.id" :value="a.id">{{ a.fullname }}<template v-if="a.avtolavka"> · Van Sell</template></option> -->
                       <AgentOptlar :royxat="o.agentlar" :diller-ids="dillerIds"/>
@@ -110,6 +117,10 @@
                     <input type="checkbox" v-model="sozlama.yangilash"/>
                     <span>Tizimda bor mijozlarni fayldagi ma'lumot bilan yangilash</span>
                   </label>
+                  <label class="im-chk">
+                    <input type="checkbox" v-model="sozlama.agentKochir"/>
+                    <span>Boshqa agentda (dillerda) turgan mijozni ham fayldagi agentga o'tkazish<small>O'chiq bo'lsa ularga tegilmaydi va takror ham yaratilmaydi</small></span>
+                  </label>
                 </section>
               </div>
             </div>
@@ -126,6 +137,13 @@
               <button class="im-k warn" :class="{ on: filtr === 'ogoh' }" @click="filtr = 'ogoh'"><b>{{ t.xulosa.ogohlantirish }}</b><span>ogohlantirish</span></button>
             </div>
 
+            <div v-if="varaqXulosa.length" class="im-tabs">
+              <button class="im-tab" :class="{ on: varaqF === null }" @click="varaqF = null">Hammasi <span>{{ t.qatorlar.length }}</span></button>
+              <button v-for="v in varaqXulosa" :key="v.nom" class="im-tab" :class="{ on: varaqF === v.nom }" @click="varaqF = v.nom" :title="v.agent ? 'Agent: ' + v.agent : 'Agent biriktirilmaydi'">
+                {{ v.nom }} <span>{{ v.jami }}</span><i v-if="v.xato" class="im-tab-x">{{ v.xato }} xato</i>
+              </button>
+            </div>
+
             <div class="im-notes">
               <div v-if="t.xulosa.qarzdorlar" class="im-note rose">
                 <b>{{ t.xulosa.qarzdorlar }} ta yangi mijozda qarz bor — jami {{ fmt(t.xulosa.qarzJami) }} so'm.</b>
@@ -133,6 +151,11 @@
               </div>
               <div v-if="t.yangiHududlar.length" class="im-note">Yangi hududlar yaratiladi: <b>{{ t.yangiHududlar.join(', ') }}</b></div>
               <div v-if="t.yangiToifalar.length" class="im-note">Yangi toifalar yaratiladi: <b>{{ t.yangiToifalar.join(', ') }}</b></div>
+              <div v-if="t.boshqaAgentlar?.length" class="im-note amber">
+                <b>{{ t.boshqaAgentlar.reduce((s, a) => s + a.soni, 0) }} ta mijoz tizimda boshqa agentda bor</b>
+                ({{ t.boshqaAgentlar.map(a => a.nom + ' — ' + a.soni).join(', ') }}) — ularga tegilmadi, takror ham yaratilmaydi.
+                Fayldagi agentga o'tkazish kerak bo'lsa: Orqaga → «Boshqa agentda turgan mijozni ham o'tkazish».
+              </div>
               <div v-if="t.yangiAgentlar.length" class="im-note amber">Yangi agent yaratiladi: <b>{{ t.yangiAgentlar.join(', ') }}</b> — mobil ilovaga kirishi uchun Agentlar bo'limida login va parol bering.</div>
               <div v-if="!t.xulosa.yangi && !t.xulosa.yangilanadi" class="im-note amber">Saqlanadigan qator yo'q — hamma mijoz tizimda bor yoki xatoli.</div>
             </div>
@@ -141,8 +164,8 @@
               <table class="im-tbl">
                 <thead><tr><th>№</th><th>Mijoz</th><th>Telefon</th><th>Hudud</th><th>Agent</th><th class="r">Balans</th><th>Natija</th></tr></thead>
                 <tbody>
-                  <tr v-for="q in korinadigan" :key="q.n" :class="'is-' + q.holat">
-                    <td class="im-n">{{ q.n }}</td>
+                  <tr v-for="q in korinadigan" :key="(q.varaq || '') + ':' + q.n" :class="'is-' + q.holat">
+                    <td class="im-n" :title="q.varaq ? q.varaq + ' varag\'i, ' + q.n + '-qator' : ''">{{ q.n }}</td>
                     <td class="im-nm">{{ q.nomi || '—' }}</td>
                     <td class="nw">{{ q.telefon || '—' }}</td>
                     <td>{{ q.hudud || '—' }}</td>
@@ -173,7 +196,14 @@
               <div><b>{{ t.xulosa.ozgarishsiz }}</b><span>o'zgarishsiz</span></div>
               <div><b>{{ t.xulosa.xato }}</b><span>o'tkazilmadi</span></div>
             </div>
+            <table v-if="varaqXulosa.length" class="im-vt">
+              <thead><tr><th>Varaq</th><th>Agent</th><th class="r">Yangi</th><th class="r">Yangilandi</th><th class="r">O'tkazilmadi</th></tr></thead>
+              <tbody>
+                <tr v-for="v in varaqXulosa" :key="v.nom"><td>{{ v.nom }}</td><td>{{ v.agent || '—' }}</td><td class="r">{{ v.yangi }}</td><td class="r">{{ v.yangilanadi }}</td><td class="r" :class="{ 'im-qarz': v.xato }">{{ v.xato }}</td></tr>
+              </tbody>
+            </table>
             <p v-if="t.xulosa.qarzdorlar">{{ t.xulosa.qarzdorlar }} ta mijozga jami <b>{{ fmt(t.xulosa.qarzJami) }} so'm</b> boshlang'ich qarz yozildi.</p>
+            <p v-if="t.boshqaAgentlar?.length">Boshqa agentdagi {{ t.boshqaAgentlar.reduce((s, a) => s + a.soni, 0) }} ta mijozga tegilmadi ({{ t.boshqaAgentlar.map(a => a.nom).join(', ') }}).</p>
             <p v-if="t.yangiAgentlar.length">Yangi agent: <b>{{ t.yangiAgentlar.join(', ') }}</b> — Agentlar bo'limida login va parol bering.</p>
             <p v-if="t.yangiHududlar.length">Yangi hududlar: {{ t.yangiHududlar.join(', ') }}</p>
           </div>
@@ -226,8 +256,9 @@ const o = ref(null)                       // /import/oqish javobi
 const t = ref(null)                       // /import (tekshir | saqla) javobi
 const xarita = reactive({})
 const agentXarita = reactive({})
-const sozlama = reactive({ balansIshora: 'manfiy', yangilash: true })
+const sozlama = reactive({ balansIshora: 'manfiy', yangilash: true, agentKochir: false })
 const filtr = ref('hammasi')
+const varaqF = ref(null)                  // tekshiruvda tanlangan varaq (null — hammasi)
 let saqlandi = false
 
 const qadamIzoh = computed(() => ({
@@ -242,9 +273,23 @@ const balansNamuna = computed(() => {
   const v = o.value.qatorlar.map(r => r[xarita.balans]).filter(x => x !== '' && x !== null && Number(String(x).replace(/[^\d.-]/g, '')) !== 0).slice(0, 3)
   return v.length ? v.join(', ') : 'hammasi 0'
 })
+// Ko'p varaqli fayl va mas'ul shaxs o'rnida varaq nomi turibdi — har varaq bitta agent
+const varaqAgent = computed(() => !!o.value?.varaqlar?.length && o.value.varaqUstun !== null && xarita.masul === o.value.varaqUstun)
+// Varaqlar bo'yicha natija: tab sonlari va yakuniy jadval
+const varaqXulosa = computed(() => {
+  if (!t.value) return []
+  const m = new Map()
+  for (const q of t.value.qatorlar) {
+    if (!q.varaq) continue
+    if (!m.has(q.varaq)) m.set(q.varaq, { nom: q.varaq, jami: 0, yangi: 0, yangilanadi: 0, ozgarishsiz: 0, xato: 0, agent: null })
+    const v = m.get(q.varaq); v.jami++; v[q.holat]++
+    if (q.agent && !v.agent) v.agent = q.agent
+  }
+  return [...m.values()]
+})
 const filtrlangan = computed(() => {
   if (!t.value) return []
-  const q = t.value.qatorlar
+  const q = varaqF.value === null ? t.value.qatorlar : t.value.qatorlar.filter(x => x.varaq === varaqF.value)
   if (filtr.value === 'hammasi') return q
   if (filtr.value === 'ogoh') return q.filter(x => x.ogoh?.length)
   return q.filter(x => x.holat === filtr.value)
@@ -283,12 +328,13 @@ async function oqi(f) {
 async function yubor(rejim) {
   return api.post('/mijozlar/import', {
     rejim, qatorlar: o.value.qatorlar, xarita: { ...xarita }, agentXarita: { ...agentXarita }, sozlama: { ...sozlama },
+    raqamlar: o.value.raqamlar || null, varaqUstun: o.value.varaqUstun ?? null,
   })
 }
 async function tekshir() {
   if (band.value) return
   xato.value = ''; band.value = true
-  try { t.value = await yubor('tekshir'); filtr.value = 'hammasi'; qadam.value = 3 }
+  try { t.value = await yubor('tekshir'); filtr.value = 'hammasi'; varaqF.value = null; qadam.value = 3 }
   catch (e) { xato.value = e.message || 'Tekshirishda xato' }
   finally { band.value = false }
 }
@@ -370,6 +416,10 @@ function yop() { if (band.value) return; emit('yopildi', { saqlandi }) }
 .im-ag { display:grid; grid-template-columns:1fr 1.1fr; gap:10px; align-items:center; padding:7px 0; border-top:1px solid #f1f5f9; }
 .im-ag:first-of-type { border-top:none; }
 .im-ag-n { display:flex; flex-direction:column; font-size:13px; color:#1e293b; } .im-ag-n span { font-size:11.5px; color:#94a3b8; }
+.im-ag-n .im-ag-h { font-size:11px; color:#a78bfa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.im-varaqlar { display:flex; flex-wrap:wrap; gap:6px; margin:-6px 0 14px; }
+.im-varaq { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:8px; background:#f5f3ff; color:#5b21b6; font-size:12px; font-weight:600; }
+.im-varaq b { font-weight:800; color:#7c3aed; }
 .im-opt { margin-bottom:12px; } .im-opt-l { font-size:12.5px; font-weight:600; color:#334155; margin-bottom:6px; }
 .im-opt-h { font-size:11.5px; color:#94a3b8; margin-top:5px; }
 .im-seg { display:flex; gap:2px; padding:3px; background:var(--seg-track); border:1px solid var(--seg-brd); border-radius:10px; }
@@ -377,6 +427,8 @@ function yop() { if (band.value) return; emit('yopildi', { saqlandi }) }
 .im-seg button.on { background:var(--seg-on-bg); color:var(--seg-on-ink); box-shadow:var(--seg-on-sh); }
 .im-chk { display:flex; align-items:flex-start; gap:9px; font-size:12.5px; color:#334155; cursor:pointer; }
 .im-chk input { margin-top:2px; accent-color:#8b5cf6; }
+.im-chk + .im-chk { margin-top:10px; }
+.im-chk small { display:block; font-size:11.5px; color:#94a3b8; margin-top:2px; }
 
 /* 3 */
 .im-kpi { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-bottom:12px; }
@@ -385,6 +437,12 @@ function yop() { if (band.value) return; emit('yopildi', { saqlandi }) }
 .im-k.on { border-color:#8b5cf6; box-shadow:0 0 0 3px rgba(139,92,246,.15); }
 .im-k.ok b { color:#059669; } .im-k.brand b { color:#7c3aed; } .im-k.err b { color:#dc2626; } .im-k.warn b { color:#d97706; } .im-k.mut b { color:#64748b; }
 .im-notes { display:flex; flex-direction:column; gap:6px; margin-bottom:12px; }
+.im-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.im-tab { display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:9px; border:1.5px solid #e2e8f0; background:#fff; font-size:12.5px; font-weight:600; color:#475569; cursor:pointer; }
+.im-tab span { font-size:11px; font-weight:800; color:#94a3b8; }
+.im-tab.on { background:var(--chip-on-bg); border-color:var(--chip-on-brd); color:var(--chip-on-ink); }
+.im-tab.on span { color:inherit; }
+.im-tab-x { font-style:normal; font-size:10.5px; font-weight:800; color:#dc2626; }
 .im-note { font-size:12.5px; color:#5b21b6; background:#f5f3ff; border-radius:10px; padding:8px 12px; line-height:1.4; }
 .im-note.rose { background:#fff1f2; color:#9f1239; } .im-note.amber { background:#fffbeb; color:#92400e; }
 .im-tbl-w { border:1px solid #e2e8f0; border-radius:12px; overflow:auto; max-height:46vh; }
@@ -411,6 +469,10 @@ function yop() { if (band.value) return; emit('yopildi', { saqlandi }) }
 .im-done-g div { min-width:110px; padding:12px; border-radius:12px; background:#f8fafc; display:flex; flex-direction:column; }
 .im-done-g b { font-size:22px; font-weight:800; color:#1e293b; } .im-done-g span { font-size:11.5px; color:#64748b; font-weight:600; }
 .im-q4 p { margin:6px 0; }
+.im-vt { margin:0 auto 14px; border-collapse:collapse; font-size:12.5px; min-width:420px; text-align:left; }
+.im-vt th { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#64748b; padding:6px 12px; border-bottom:1px solid #e2e8f0; }
+.im-vt td { padding:6px 12px; border-bottom:1px solid #f1f5f9; color:#334155; }
+.im-vt .r { text-align:right; font-variant-numeric:tabular-nums; }
 
 @media (max-width: 860px) {
   .im-q1, .im-grid { grid-template-columns:1fr; }
