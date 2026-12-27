@@ -41,6 +41,12 @@
       </div>
     </div>
 
+    <!-- 2026-12-28: super agenti yo'q oddiy agent naqd topshira olmaydi (faqat karta) — backend §46 -->
+    <div v-if="superQollab && superAgentsizlar.length" class="ogoh-tasma sv-sa-tasma">
+      <span><b>{{ superAgentsizlar.length }} ta agentga super agent biriktirilmagan</b> — ular naqd topshira olmaydi (faqat karta orqali).</span>
+      <button class="sv-sa-link" type="button" @click="filterSuper = filterSuper === 'yoq' ? '' : 'yoq'">{{ filterSuper === 'yoq' ? "Hammasini ko'rsatish" : "Ularni ko'rsatish" }}</button>
+    </div>
+
     <!-- ══ TOOLBAR ══ -->
     <div class="sv-toolbar">
       <div class="sv-search-box">
@@ -60,6 +66,7 @@
       -->
       <Tanlov ikon="agent" v-if="superAgentlar.length" class="sv-fsel" v-model="filterSuper">
         <option value="">Barcha super agentlar</option>
+        <option v-if="superAgentsizlar.length" value="yoq">Super agent biriktirilmagan ({{ superAgentsizlar.length }})</option>
         <option v-for="s in superAgentlar" :key="s.id" :value="s.id">{{ s.fullname }} ({{ boysunuvchilar(s.id).length }})</option>
       </Tanlov>
       <div class="sv-sort-group">
@@ -100,7 +107,7 @@
             <span class="sv-dot" :class="agent.online?'sv-dot--on':'sv-dot--off'"/>
           </div>
           <div class="sv-card-info">
-            <div class="sv-card-name">{{ agent.fullname }}<!-- 2026-12-15 diller ajratildi: <RouterLink v-if="agent.diller" :to="`/dillerlar/${agent.id}`" class="sv-super sv-super--diller" title="Diller kartasini ochish" @click.stop>Diller{{ agent.diller_qarz ? ' · qarzi ' + fmtPul(agent.diller_qarz) : '' }}</RouterLink> --><span v-if="agent.narx_ozgartirish" class="sv-super sv-super--narx" title="Ilovada narxni o'zgartira oladi">Narx ✎</span><span v-if="agent.mijoz_tahrir && !agent.diller" class="sv-super sv-super--mijoz" title="Ilovada mijozni tahrirlay oladi (telefon, manzil, lokatsiya)">Mijoz ✎</span><span v-if="agent.super_agent" class="sv-super" :title="`Super agent · ${boysunuvchilar(agent.id).length} ta agent biriktirilgan`">Super · {{ boysunuvchilar(agent.id).length }}</span></div>
+            <div class="sv-card-name">{{ agent.fullname }}<!-- 2026-12-15 diller ajratildi: <RouterLink v-if="agent.diller" :to="`/dillerlar/${agent.id}`" class="sv-super sv-super--diller" title="Diller kartasini ochish" @click.stop>Diller{{ agent.diller_qarz ? ' · qarzi ' + fmtPul(agent.diller_qarz) : '' }}</RouterLink> --><span v-if="agent.narx_ozgartirish" class="sv-super sv-super--narx" title="Ilovada narxni o'zgartira oladi">Narx ✎</span><span v-if="agent.mijoz_tahrir && !agent.diller" class="sv-super sv-super--mijoz" title="Ilovada mijozni tahrirlay oladi (telefon, manzil, lokatsiya)">Mijoz ✎</span><span v-if="agent.super_agent" class="sv-super" :title="`Super agent · ${boysunuvchilar(agent.id).length} ta agent biriktirilgan`">Super · {{ boysunuvchilar(agent.id).length }}</span><span v-if="superAgentsiz(agent)" class="sv-super sv-super--sa" :title="SA_YOQ">Super agentsiz</span></div>
             <div class="sv-card-meta">
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               {{ agent.hudud || '—' }}<template v-if="agent.super_agent_nomi"> · {{ agent.super_agent_nomi }}</template>
@@ -193,7 +200,7 @@
                   {{ initials(a.fullname) }}<span class="sv-dot sv-dot--sm" :class="a.online?'sv-dot--on':'sv-dot--off'"/>
                 </div>
                 <div>
-                  <div class="sv-list-name">{{ a.fullname }}</div>
+                  <div class="sv-list-name">{{ a.fullname }}<span v-if="superAgentsiz(a)" class="sv-super sv-super--sa" :title="SA_YOQ">Super agentsiz</span></div>
                   <div class="sv-list-sub">{{ a.hudud||'—' }}</div>
                 </div>
               </div>
@@ -243,6 +250,7 @@
               </span>
               <span class="sv-chip sv-chip--plan" :style="planBadge(selectedAgent.plan_pct)">Plan: {{ selectedAgent.plan_pct }}%</span>
               <span v-if="selectedAgent.super_agent" class="sv-chip sv-chip--super">Super agent</span>
+              <span v-if="superAgentsiz(selectedAgent)" class="sv-chip sv-chip--sa" :title="SA_YOQ">Super agent biriktirilmagan</span>
               <span v-if="selectedAgent.super_agent_nomi" class="sv-chip">Super agenti: {{ selectedAgent.super_agent_nomi }}</span>
             </div>
             <div v-if="selectedAgent.super_agent" class="sv-boysun">
@@ -697,6 +705,8 @@
                 <div class="sv-form-err-body">
                   <div class="sv-form-err-title">Xatolik</div>
                   <div class="sv-form-err-msg">{{ formErr }}</div>
+                  <RouterLink v-if="formErr.includes('Kassalar → Topshiruvlar → Super agentga')" class="sv-form-err-link"
+                    :to="{ path: '/moliya/topshiruvlar', query: { qabul_turi: 'super_agent', ...(modal?.id ? { agent_id: String(modal.id) } : {}) } }">Kassalar → Topshiruvlar → Super agentga</RouterLink>
                 </div>
                 <button class="sv-form-err-x" @click="formErr=''" type="button">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1190,6 +1200,10 @@ const kochirishKoradi = computed(() => [['avtolavka', 'view'], ['avtolavka', 'cr
 const fmtPul = (v) => Math.round(Number(v) || 0).toLocaleString('ru-RU').replace(/,/g, ' ')
 const filterSuper = ref('')
 const superAgentlar = computed(() => agents.value.filter(a => a.super_agent && !a.diller))
+// 2026-12-28: faol, diller ham super agent ham emas va super agenti yo'q — naqdni topshira olmaydi (faqat karta)
+const SA_YOQ = "Super agent biriktirilmagan — naqdni topshira olmaydi (faqat karta)"
+const superAgentsiz = (a) => !!superQollab.value && !!a && a.faol !== false && !a.diller && !a.super_agent && !a.super_agent_id
+const superAgentsizlar = computed(() => agents.value.filter(superAgentsiz))
 const superTanlov = computed(() => superAgentlar.value.filter(a => a.faol !== false && a.id !== modal.value?.id))
 const boysunuvchilar = (id) => agents.value.filter(a => a.super_agent_id === id)
 
@@ -1479,7 +1493,8 @@ const filteredAgents = computed(() => {
   if (filterHudud.value) list = list.filter(a => a.territoriya_id == filterHudud.value)
   // Super agent filtri: uning o'zi va unga biriktirilgan agentlar
   // 2026-12-15 diller ajratildi: if (filterDiller.value) list = list.filter(a => (filterDiller.value === 'ha') === !!a.diller)
-  if (filterSuper.value) list = list.filter(a => a.super_agent_id == filterSuper.value || a.id == filterSuper.value)
+  if (filterSuper.value === 'yoq') list = list.filter(superAgentsiz)
+  else if (filterSuper.value) list = list.filter(a => a.super_agent_id == filterSuper.value || a.id == filterSuper.value)
   return [...list].sort((a,b)=>{
     if (sortBy.value==='plan')     return b.plan_pct - a.plan_pct
     if (sortBy.value==='mijozlar') return b.mijozlar_soni - a.mijozlar_soni
@@ -2142,6 +2157,11 @@ onUnmounted(() => { if (routeMap) routeMap.remove() })
 .sv-super--diller { background:#dbeafe; color:#1d4ed8; text-decoration:none; }
 .sv-super--narx { background:#fef3c7; color:#92400e; }
 .sv-super--mijoz { background:#dcfce7; color:#166534; }
+.sv-super--sa { background:#fef3c7; color:#b45309; cursor:help; }
+.sv-chip--sa { background:#fef3c7 !important; color:#b45309 !important; cursor:help; }
+.sv-sa-tasma { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+.sv-sa-link { border:0; background:none; padding:0; color:inherit; font-weight:700; font-size:12.5px; cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+.sv-form-err-link { display:inline-block; margin-top:4px; font-size:12px; font-weight:700; color:#7c3aed; text-decoration:underline; text-underline-offset:2px; }
 .fm-kuz { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:8px; }
 .fm-kuz-b { display:flex; align-items:center; gap:8px; padding:9px 11px; border:1px solid var(--card-border, #e5e7eb); border-radius:10px; font-size:13px; cursor:pointer; user-select:none; }
 .fm-kuz-b.on { border-color:#c4b5fd; background:rgba(124,58,237,.06); }

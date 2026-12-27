@@ -107,7 +107,7 @@
             <td class="r hap-mono" style="color:#f59e0b">{{ fmtSum(a.qolgan_plan) }}</td>
             <td class="r">{{ a.buyurtmalar_soni || 0 }}</td>
             <td class="r hap-mono" style="color:#10b981;font-weight:800">+{{ fmtSum(a.bonus_summa) }}</td>
-            <td v-if="pulBor" class="r hap-mono" :style="a.qolda < 0 ? 'color:#dc2626' : ''">{{ fmtSum(a.qolda) }}</td>
+            <td v-if="pulBor" class="r hap-mono" :style="a.qolda < 0 ? 'color:#dc2626' : ''" :title="a.super_agent ? SA_ZIMMA : undefined">{{ fmtSum(a.qolda) }}</td>
           </tr>
           </template>
           <tr v-if="!filtered.length"><td :colspan="pulBor ? 9 : 8" class="hap-empty">Agent topilmadi</td></tr>
@@ -145,6 +145,7 @@ const GURUHLAR = [
 ]
 const guruh = ref('yoq')
 const pulBor = ref(false)
+const SA_ZIMMA = "Zimmada: o'z naqdi + agentlardan qabul qilingani"
 const ismlar = computed(() => new Map(agentlar.value.map(a => [a.id, a.fullname])))
 const superNomi = (a: any) => a.super_agent_nomi || a.superAgent?.fullname || (a.super_agent_id ? ismlar.value.get(a.super_agent_id) : '') || ''
 const guruhlar = computed(() => {

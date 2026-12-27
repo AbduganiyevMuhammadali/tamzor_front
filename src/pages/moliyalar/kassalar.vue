@@ -6,7 +6,7 @@ import { tasdiqla } from '@/composables/useTasdiq'
      /moliya/plastik       — plastik to'lovlar navbati: tasdiqlash / rad / tahrir (sabab bilan, audit)
      /moliya/topshiruvlar  — agent topshiruvlari (naqd yoki karta): tasdiqlash / rad
    Ruxsat: ko'rish — moliya:view; kassa CRUD — moliya:create; tasdiq/rad/tahrir — moliya:approve. */
-import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, kassalarApi, agentApi, faylniOch, faylTuri } from '@/api/api'
 import { authStore } from '@/stores/auth'
@@ -87,7 +87,23 @@ const pf = reactive({ holat: 'kutilmoqda', tur: '', agent_id: '', territoriya_id
 const plastik = ref([]), plastikJami = ref({ soni: 0, summa: 0 })
 /* ── 3. Topshiruvlar ── */
 // 2026-12-28: qabul_turi — 'firma' (kassaga, standart) | 'super_agent' (agent naqdini super agentga) | 'hammasi'
-const tf = reactive({ holat: 'kutilmoqda', qabul_turi: 'firma', usul: '', agent_id: '', territoriya_id: '', dan: '', gacha: '', page: 1 })
+const tf = reactive({ holat: 'kutilmoqda', qabul_turi: 'firma', super_agent_id: '', usul: '', agent_id: '', territoriya_id: '', dan: '', gacha: '', page: 1 })
+// "Super agentga" filtrida qaysi super agentga topshirilgani (agentApi.spravochnik — super_agent belgisi borlar)
+const superAgentlar = computed(() => agentlar.value.filter(a => a.super_agent))
+function qabulTuri(q) { tf.qabul_turi = q; if (q !== 'super_agent') tf.super_agent_id = ''; filtr(tf) }
+/* Kutish — topshiruv yuborilganidan beri (faqat kutilayotganlar); 24 soatdan oshsa qizil */
+const hozir = ref(Date.now())
+let hozirT = null
+const kutishSoat = (r) => { if (r.holat !== 'kutilmoqda' || !r.sana) return null; const t = new Date(r.sana).getTime(); return isNaN(t) ? null : Math.max(0, (hozir.value - t) / 3600000) }
+const kutishMatn = (h) => (h === null ? '—' : h < 1 ? `${Math.max(1, Math.round(h * 60))} daq` : h < 24 ? `${Math.floor(h)} soat` : `${Math.floor(h / 24)} kun ${Math.floor(h % 24)} soat`)
+/* Manzildan filtr: /moliya/topshiruvlar?qabul_turi=super_agent&agent_id=12&super_agent_id=5 (agent formasidagi xabar havolasi) */
+function queryDanTf(q) {
+  if (['firma', 'super_agent', 'hammasi'].includes(String(q.qabul_turi || ''))) tf.qabul_turi = String(q.qabul_turi)
+  if (q.agent_id !== undefined) tf.agent_id = String(q.agent_id || '')
+  if (q.super_agent_id !== undefined) tf.super_agent_id = String(q.super_agent_id || '')
+  if (tf.qabul_turi !== 'super_agent') tf.super_agent_id = ''
+  tf.page = 1
+}
 const kimga = (r) => (r.qabul_turi === 'super_agent' ? `Super agent: ${r.super_agent_nomi || '—'}` : r.kassa_nomi || '—')
 const saTopshiruv = (r) => r?.qabul_turi === 'super_agent'
 const topshiruv = ref([]), topshiruvJami = ref({ soni: 0, summa: 0 })
@@ -176,9 +192,16 @@ const kunStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 const sotuvYol = (raqam, sana) => { const g = new Date(sana), d = new Date(g); d.setDate(d.getDate() - 7); return { path: '/avtolavka/sotuvlar', query: { q: raqam, dan: kunStr(d), gacha: kunStr(g) } } }
 const kassaNomi = (id) => kassalar.value.find(k => k.id === id)?.nomi || `#${id}`
 
-watch(tab, () => { xato.value = ''; yukla() })
+watch(tab, () => { xato.value = ''; if (tab.value === 'topshiruvlar') queryDanTf(route.query); yukla() })
 watch(() => route.query.kassa_id, (v) => { if (tab.value === 'plastik' && v) { pf.kassa_id = String(v); yukla() } })
-onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_id = String(route.query.kassa_id); asosYukla(); yukla() })
+watch(() => JSON.stringify([route.query.qabul_turi, route.query.agent_id, route.query.super_agent_id]), () => { if (tab.value === 'topshiruvlar') { queryDanTf(route.query); yukla() } })
+onMounted(() => {
+  if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_id = String(route.query.kassa_id)
+  if (tab.value === 'topshiruvlar') queryDanTf(route.query)
+  asosYukla(); yukla()
+  hozirT = setInterval(() => { hozir.value = Date.now() }, 60000)
+})
+onBeforeUnmount(() => clearInterval(hozirT))
 </script>
 
 <template>
@@ -196,7 +219,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
 
     <div class="pl-kpi">
       <div class="pl-k"><small>Kassalarda</small><b>{{ fmt(jami.kassalarda) }}</b><em>so'm · barcha kassalar balansi</em></div>
-      <div class="pl-k"><small>Agentlar qo'lida</small><b :class="{ 'pl-neg': jami.agentlar_qolida < 0 }">{{ fmt(jami.agentlar_qolida) }}</b><em>so'm · hali topshirilmagan naqd</em></div>
+      <div class="pl-k" title="Super agentlarda zimmada: o'z naqdi + agentlardan qabul qilingani"><small>Agentlar qo'lida</small><b :class="{ 'pl-neg': jami.agentlar_qolida < 0 }">{{ fmt(jami.agentlar_qolida) }}</b><em>so'm · hali topshirilmagan naqd</em></div>
       <div class="pl-k" :class="{ 'pl-k--warn': jami.kutilmoqda_topshiruv > 0 }"><small>Tasdiq kutilayotgan topshiruv</small><b>{{ fmt(jami.kutilmoqda_topshiruv) }}</b><em>so'm{{ kutTopshiruv ? ` · ${kutTopshiruv} ta` : '' }}</em></div>
       <div v-if="jami.kutilmoqda_super_agent > 0" class="pl-k"><small>Super agent javobini kutmoqda</small><b>{{ fmt(jami.kutilmoqda_super_agent) }}</b><em>so'm · agentlar super agentga yuborgan</em></div>
       <div class="pl-k" :class="{ 'pl-k--warn': jami.kutilmoqda_plastik > 0 }"><small>Tasdiq kutilayotgan plastik</small><b>{{ fmt(jami.kutilmoqda_plastik) }}</b><em>so'm{{ kutPlastik ? ` · ${kutPlastik} ta` : '' }}</em></div>
@@ -301,13 +324,14 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
 
     <!-- ══ 3. Topshiruvlar ══ -->
     <template v-if="tab === 'topshiruvlar'">
-      <div class="pl-fil">
+      <div class="pl-fil tf-fil">
         <div class="pl-seg">
           <button v-for="h in [['kutilmoqda', 'Kutilmoqda'], ['tasdiqlangan', 'Tasdiqlangan'], ['rad_etildi', 'Rad etilgan'], ['', 'Hammasi']]" :key="h[0]" :class="{ on: tf.holat === h[0] }" @click="tf.holat = h[0]; filtr(tf)">{{ h[1] }}</button>
         </div>
         <div class="pl-seg" title="Kimga topshirilgan: kassaga (siz tasdiqlaysiz) yoki super agentga (super agent tasdiqlaydi)">
-          <button v-for="q in [['firma', 'Kassaga'], ['super_agent', 'Super agentga'], ['hammasi', 'Hammasi']]" :key="q[0]" :class="{ on: tf.qabul_turi === q[0] }" @click="tf.qabul_turi = q[0]; filtr(tf)">{{ q[1] }}</button>
+          <button v-for="q in [['firma', 'Kassaga'], ['super_agent', 'Super agentga'], ['hammasi', 'Hammasi']]" :key="q[0]" :class="{ on: tf.qabul_turi === q[0] }" @click="qabulTuri(q[0])">{{ q[1] }}</button>
         </div>
+        <Tanlov v-if="tf.qabul_turi === 'super_agent' && superAgentlar.length" ikon="agent" v-model="tf.super_agent_id" @change="filtr(tf)"><option value="">Barcha super agentlar</option><option v-for="a in superAgentlar" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
         <div class="pl-seg">
           <button v-for="u in [['', 'Hammasi'], ['naqd', 'Naqd'], ['karta', 'Karta']]" :key="u[0]" :class="{ on: tf.usul === u[0] }" @click="tf.usul = u[0]; filtr(tf)">{{ u[1] }}</button>
         </div>
@@ -317,7 +341,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
       </div>
       <div class="pl-card">
         <table class="pl-tbl">
-          <thead><tr><th>Sana</th><th>Agent</th><th>Usul</th><th class="r">Summa</th><th class="r">Agent qo'lida</th><th>Kimga / kassa</th><th>Chek</th><th>Holat</th><th></th></tr></thead>
+          <thead><tr><th>Sana</th><th>Agent</th><th>Usul</th><th class="r">Summa</th><th class="r">Agent qo'lida</th><th>Kimga / kassa</th><th>Chek</th><th>Holat</th><th class="r" title="Topshiruv yuborilganidan beri; 24 soatdan oshsa qizil">Kutish</th><th></th></tr></thead>
           <tbody>
             <tr v-for="r in topshiruv" :key="r.id" class="bos" @click="amalOch('topshiruv', 'korish', r)">
               <td>{{ vaqt(r.sana) }}</td>
@@ -332,6 +356,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
                 <small v-if="r.tasdiqlagan_nomi">{{ r.tasdiqlagan_nomi }}{{ r.tasdiq_manba === 'web' ? ' (favqulodda)' : '' }} · {{ vaqt(r.tasdiq_vaqt) }}</small>
                 <small v-if="r.rad_sababi" class="pl-neg">{{ r.rad_sababi }}</small>
               </td>
+              <td class="r m" :class="{ 'pl-neg': kutishSoat(r) > 24, 'pl-mut': kutishSoat(r) === null }" :title="kutishSoat(r) > 24 ? '24 soatdan ko\'p javob kutmoqda' : ''">{{ kutishMatn(kutishSoat(r)) }}</td>
               <td @click.stop>
                 <div v-if="r.holat === 'kutilmoqda' && tasdiqlaydi && !saTopshiruv(r)" class="pl-amal">
                   <button class="pl-btn sm pl-btn--ok" @click="amalOch('topshiruv', 'tasdiqla', r)">Tasdiqlash</button>
@@ -345,7 +370,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
               </td>
             </tr>
           </tbody>
-          <tfoot v-if="topshiruv.length"><tr><td colspan="3">Jami: {{ topshiruvJami.soni }} ta</td><td class="r m">{{ fmt(topshiruvJami.summa) }}</td><td colspan="5"></td></tr></tfoot>
+          <tfoot v-if="topshiruv.length"><tr><td colspan="3">Jami: {{ topshiruvJami.soni }} ta</td><td class="r m">{{ fmt(topshiruvJami.summa) }}</td><td colspan="6"></td></tr></tfoot>
         </table>
         <div v-if="!topshiruv.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ tf.holat === 'kutilmoqda' ? "Tasdiq kutayotgan topshiruv yo'q" : "Bu filtr bo'yicha topshiruv yo'q" }}</b>{{ tf.qabul_turi === 'super_agent' ? "Agent naqdni super agentiga topshirganda shu yerda chiqadi — super agent ilovada tasdiqlaydi." : "Super agent (yoki super agenti yo'q agent kartadan) pul topshirganda shu yerda chiqadi." }}</div>
         <Skelet v-if="yuklanmoqda && !topshiruv.length"/>
@@ -452,3 +477,14 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Topshiruvlar filtri 360–1440 px da toshmasin: segmentlar o'raladi, tor ekranda tanlov va sanalar to'liq kenglikda */
+.tf-fil .pl-seg { flex-wrap:wrap; max-width:100%; }
+@media (max-width:640px) {
+  .tf-fil > * { flex:1 1 100%; min-width:0; }
+  .tf-fil > .pl-seg { flex:0 1 auto; }
+  .tf-fil > input[type="date"] { flex:1 1 40%; }
+  .tf-fil > .pl-mut { flex:0 0 auto; }
+}
+</style>
