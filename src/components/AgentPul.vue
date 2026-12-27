@@ -15,11 +15,12 @@ const bugun = new Date()
 const f = reactive({ dan: kun(new Date(bugun.getFullYear(), bugun.getMonth(), 1)), gacha: kun(bugun) })
 const d = ref(null), yuklanmoqda = ref(false), xato = ref('')
 
-const TUR = { naqd: ['Naqd oldi', '+', 'pl-bg--ok'], qaytarish: ['Naqd qaytardi', '−', 'pl-bg--rad'], topshiruv: ['Topshirdi', '−', 'pl-bg--pl'], plastik: ['Plastik', '', ''], xarajat: ['Xarajat', '−', 'pl-bg--kut'] }
+// 2026-12-28: qabul — super agent agentdan naqd qabul qildi (tasdiqlangani zimmaga +)
+const TUR = { naqd: ['Naqd oldi', '+', 'pl-bg--ok'], qaytarish: ['Naqd qaytardi', '−', 'pl-bg--rad'], topshiruv: ['Topshirdi', '−', 'pl-bg--pl'], plastik: ['Plastik', '', ''], xarajat: ['Xarajat', '−', 'pl-bg--kut'], qabul: ['Agentdan qabul', '+', 'pl-bg--ok'] }
 const HOLAT = { kutilmoqda: ['kutilmoqda', 'pl-bg--kut'], tasdiqlangan: ['tasdiqlangan', 'pl-bg--ok'], rad_etildi: ['rad etildi', 'pl-bg--rad'] }
 // Qo'ldagi pulga ta'sir qiladimi: naqd (+), qaytarish (−), tasdiqlangan topshiruv (−); plastik va kutilayotgan/rad — yo'q
 // §43: agent xarajati — faqat tasdiqlangani qo'ldagi naqdni kamaytiradi
-const ishora = (t) => (t.tur === 'naqd' ? '+' : t.tur === 'qaytarish' ? '−' : (t.tur === 'topshiruv' || t.tur === 'xarajat') && t.holat === 'tasdiqlangan' ? '−' : '')
+const ishora = (t) => (t.tur === 'naqd' ? '+' : t.tur === 'qaytarish' ? '−' : (t.tur === 'topshiruv' || t.tur === 'xarajat') && t.holat === 'tasdiqlangan' ? '−' : t.tur === 'qabul' && t.holat === 'tasdiqlangan' ? '+' : '')
 
 async function yukla() {
   if (!props.agentId) return
@@ -36,13 +37,14 @@ watch(() => props.agentId, (v) => { d.value = null; if (v) yukla() }, { immediat
 <template>
   <div v-if="agentId" class="pl-ov" @mousedown.self="emit('yop')">
     <div class="pl-m pl-m--keng">
-      <div class="pl-m-hd"><div><h3>Pul daftari — {{ d?.agent?.fullname || agentNomi }}</h3><p>Agent qo'lidagi naqd: mijozlardan olgani, qaytargani va kassaga topshirgani</p></div><button class="pl-m-x" @click="emit('yop')">×</button></div>
+      <div class="pl-m-hd"><div><h3>Pul daftari — {{ d?.agent?.fullname || agentNomi }}</h3><p>Agent qo'lidagi naqd: mijozlardan olgani, qaytargani, kassaga yoki super agentga topshirgani (super agentda — agentlardan qabul qilgani ham)</p></div><button class="pl-m-x" @click="emit('yop')">×</button></div>
       <div class="pl-m-bd">
         <div v-if="d" class="pl-kpi">
           <div class="pl-k"><small>Hozir qo'lida</small><b :class="{ 'pl-neg': d.pul?.qolda < 0 }">{{ fmt(d.pul?.qolda) }}</b><em>so'm · butun davr bo'yicha</em></div>
           <div class="pl-k"><small>Naqd oldi</small><b>{{ fmt(d.davr?.naqd) }}</b><em>so'm · davrda</em></div>
           <div class="pl-k"><small>Naqd qaytardi</small><b>{{ fmt(d.davr?.qaytarish) }}</b><em>so'm · davrda</em></div>
           <div class="pl-k" :class="{ 'pl-k--warn': d.davr?.topshiruv_kutilmoqda > 0 }"><small>Topshirdi</small><b>{{ fmt(d.davr?.topshiruv_tasdiqlangan) }}</b><em>so'm<template v-if="Number(d.davr?.topshiruv_kutilmoqda)"> · kutilmoqda {{ fmt(d.davr.topshiruv_kutilmoqda) }}</template></em></div>
+          <div v-if="Number(d.davr?.qabul_tasdiqlangan) || Number(d.davr?.qabul_kutilmoqda)" class="pl-k" :class="{ 'pl-k--warn': d.davr?.qabul_kutilmoqda > 0 }"><small>Agentlardan qabul</small><b>{{ fmt(d.davr?.qabul_tasdiqlangan) }}</b><em>so'm<template v-if="Number(d.davr?.qabul_kutilmoqda)"> · javob kutmoqda {{ fmt(d.davr.qabul_kutilmoqda) }}</template></em></div>
           <div class="pl-k" :class="{ 'pl-k--warn': d.davr?.plastik_kutilmoqda > 0 }"><small>Plastik (kassaga)</small><b>{{ fmt(d.davr?.plastik_tasdiqlangan) }}</b><em>so'm<template v-if="Number(d.davr?.plastik_kutilmoqda)"> · kutilmoqda {{ fmt(d.davr.plastik_kutilmoqda) }}</template></em></div>
         </div>
         <div class="pl-fil">
@@ -56,7 +58,7 @@ watch(() => props.agentId, (v) => { d.value = null; if (v) yukla() }, { immediat
             <tbody>
               <tr v-for="t in d.tarix || []" :key="t.id">
                 <td>{{ vaqt(t.sana) }}</td>
-                <td><span class="pl-bg" :class="TUR[t.tur]?.[2]">{{ TUR[t.tur]?.[0] || t.tur }}</span><small v-if="t.tur === 'topshiruv' && t.usul">{{ t.usul === 'karta' ? 'Karta' : 'Naqd' }}</small></td>
+                <td><span class="pl-bg" :class="TUR[t.tur]?.[2]">{{ TUR[t.tur]?.[0] || t.tur }}</span><small v-if="t.tur === 'topshiruv' && t.usul">{{ t.usul === 'karta' ? 'Karta' : 'Naqd' }}{{ t.qabul_turi === 'super_agent' ? ` → super agent ${t.super_agent_nomi || ''}` : '' }}</small></td>
                 <td>{{ t.klient || t.kassa || '—' }}<small v-if="t.klient && t.kassa">{{ t.kassa }}</small><small v-if="t.izoh">{{ t.izoh }}</small></td>
                 <td class="r m" :class="{ 'pl-neg': ishora(t) === '−', 'pl-mut': !ishora(t) }">{{ ishora(t) }}{{ fmt(t.summa) }}</td>
                 <td><span v-if="t.holat" class="pl-bg" :class="HOLAT[t.holat]?.[1]">{{ HOLAT[t.holat]?.[0] || t.holat }}</span><small v-if="t.sabab" class="pl-neg">{{ t.sabab }}</small></td>

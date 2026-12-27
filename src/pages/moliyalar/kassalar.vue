@@ -86,7 +86,10 @@ async function kassaOchir(k) {
 const pf = reactive({ holat: 'kutilmoqda', tur: '', agent_id: '', territoriya_id: '', kassa_id: '', dan: '', gacha: '', page: 1 })
 const plastik = ref([]), plastikJami = ref({ soni: 0, summa: 0 })
 /* ── 3. Topshiruvlar ── */
-const tf = reactive({ holat: 'kutilmoqda', usul: '', agent_id: '', territoriya_id: '', dan: '', gacha: '', page: 1 })
+// 2026-12-28: qabul_turi — 'firma' (kassaga, standart) | 'super_agent' (agent naqdini super agentga) | 'hammasi'
+const tf = reactive({ holat: 'kutilmoqda', qabul_turi: 'firma', usul: '', agent_id: '', territoriya_id: '', dan: '', gacha: '', page: 1 })
+const kimga = (r) => (r.qabul_turi === 'super_agent' ? `Super agent: ${r.super_agent_nomi || '—'}` : r.kassa_nomi || '—')
+const saTopshiruv = (r) => r?.qabul_turi === 'super_agent'
 const topshiruv = ref([]), topshiruvJami = ref({ soni: 0, summa: 0 })
 const LIMIT = 100
 const toza = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v != null))
@@ -102,7 +105,7 @@ async function yukla() {
       if (tf.dan && tf.gacha && tf.dan > tf.gacha) throw new Error("Boshlanish sanasi tugash sanasidan keyin bo'lmasin")
       const d = await kassalarApi.topshiruv.list({ ...toza(tf), limit: LIMIT })
       topshiruv.value = d?.data || []; topshiruvJami.value = d?.jami || { soni: 0, summa: 0 }
-      if (tf.holat === 'kutilmoqda' && !tf.usul && !tf.agent_id) kutTopshiruv.value = topshiruvJami.value.soni || 0
+      if (tf.holat === 'kutilmoqda' && tf.qabul_turi === 'firma' && !tf.usul && !tf.agent_id && !tf.territoriya_id) kutTopshiruv.value = topshiruvJami.value.soni || 0
     }
     await kassalarYukla()
   } catch (e) { xato.value = xatoMatn(e) } finally { yuklanmoqda.value = false }
@@ -127,7 +130,7 @@ async function amalBajar() {
   am.xato = ''
   const sabab = am.sabab.trim()
   let body = {}
-  if (am.amal === 'rad' || am.amal === 'tahrir') {
+  if (am.amal === 'rad' || am.amal === 'tahrir' || am.amal === 'saTasdiqla' || am.amal === 'saRad') {
     if (sabab.length < 3) { am.xato = 'Sababni yozing (kamida 3 ta belgi)'; return }
     if (sabab.length > 500) { am.xato = 'Sabab 500 belgidan oshmasin'; return }
   }
@@ -135,7 +138,7 @@ async function amalBajar() {
     // Naqd topshiruvda pul tushadigan naqd kassa majburiy; karta topshiruvida kassani agent tanlagan
     if (naqdTopshiruv.value) { if (!am.kassa_id) { am.xato = 'Naqd kassani tanlang'; return } body.kassa_id = Number(am.kassa_id) }
     if (am.izoh.trim()) body.izoh = am.izoh.trim().slice(0, 255)
-  } else if (am.amal === 'rad') body = { sabab }
+  } else if (am.amal === 'rad' || am.amal === 'saTasdiqla' || am.amal === 'saRad') body = { sabab }
   else if (am.amal === 'tahrir') {
     body = { sabab }
     if (!(Number(am.summa) > 0)) { am.xato = "Summa 0 dan katta bo'lsin"; return }
@@ -145,9 +148,13 @@ async function amalBajar() {
   }
   band.value = true
   try {
-    am.amal === 'tasdiqla' ? await api.tasdiqla(r.id, body) : am.amal === 'rad' ? await api.rad(r.id, body) : await api.update(r.id, body)
+    am.amal === 'tasdiqla' ? await api.tasdiqla(r.id, body)
+      : am.amal === 'rad' ? await api.rad(r.id, body)
+      : am.amal === 'saTasdiqla' ? await api.saTasdiqla(r.id, body)
+      : am.amal === 'saRad' ? await api.saRad(r.id, body)
+      : await api.update(r.id, body)
     am.ochiq = false
-    toast.success({ tasdiqla: 'Tasdiqlandi', rad: 'Rad etildi', tahrir: 'Saqlandi' }[am.amal], `${r.agent_nomi || ''} · ${fmt(body.summa ?? r.summa)} so'm`)
+    toast.success({ tasdiqla: 'Tasdiqlandi', rad: 'Rad etildi', tahrir: 'Saqlandi', saTasdiqla: 'Super agent nomidan qabul qilindi', saRad: 'Super agent nomidan rad etildi' }[am.amal], `${r.agent_nomi || ''} · ${fmt(body.summa ?? r.summa)} so'm`)
     await yukla()
   } catch (e) {
     am.xato = xatoMatn(e)
@@ -155,7 +162,7 @@ async function amalBajar() {
     if (e?.status === 400) yukla()
   } finally { band.value = false }
 }
-const AMAL_NOM = { tasdiqla: 'Tasdiqlash', rad: 'Rad etish', tahrir: 'Tahrirlash', korish: 'Tafsilot' }
+const AMAL_NOM = { tasdiqla: 'Tasdiqlash', rad: 'Rad etish', tahrir: 'Tahrirlash', korish: 'Tafsilot', saTasdiqla: 'Favqulodda qabul', saRad: 'Favqulodda rad' }
 const AUDIT_NOM = { yaratildi: 'Yaratildi', tahrirlandi: 'Tahrirlandi', tasdiqlandi: 'Tasdiqlandi', rad_etildi: 'Rad etildi' }
 const auditFarq = (a) => {
   const q = [], e = a.eski || {}, y = a.yangi || {}
@@ -191,6 +198,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
       <div class="pl-k"><small>Kassalarda</small><b>{{ fmt(jami.kassalarda) }}</b><em>so'm · barcha kassalar balansi</em></div>
       <div class="pl-k"><small>Agentlar qo'lida</small><b :class="{ 'pl-neg': jami.agentlar_qolida < 0 }">{{ fmt(jami.agentlar_qolida) }}</b><em>so'm · hali topshirilmagan naqd</em></div>
       <div class="pl-k" :class="{ 'pl-k--warn': jami.kutilmoqda_topshiruv > 0 }"><small>Tasdiq kutilayotgan topshiruv</small><b>{{ fmt(jami.kutilmoqda_topshiruv) }}</b><em>so'm{{ kutTopshiruv ? ` · ${kutTopshiruv} ta` : '' }}</em></div>
+      <div v-if="jami.kutilmoqda_super_agent > 0" class="pl-k"><small>Super agent javobini kutmoqda</small><b>{{ fmt(jami.kutilmoqda_super_agent) }}</b><em>so'm · agentlar super agentga yuborgan</em></div>
       <div class="pl-k" :class="{ 'pl-k--warn': jami.kutilmoqda_plastik > 0 }"><small>Tasdiq kutilayotgan plastik</small><b>{{ fmt(jami.kutilmoqda_plastik) }}</b><em>so'm{{ kutPlastik ? ` · ${kutPlastik} ta` : '' }}</em></div>
       <div v-if="jami.taqsimlanmagan" class="pl-k"><small>Taqsimlanmagan (eski)</small><b>{{ fmt(jami.taqsimlanmagan) }}</b><em>so'm · kassaga bog'lanmagan eski yozuvlar</em></div>
     </div>
@@ -297,6 +305,9 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
         <div class="pl-seg">
           <button v-for="h in [['kutilmoqda', 'Kutilmoqda'], ['tasdiqlangan', 'Tasdiqlangan'], ['rad_etildi', 'Rad etilgan'], ['', 'Hammasi']]" :key="h[0]" :class="{ on: tf.holat === h[0] }" @click="tf.holat = h[0]; filtr(tf)">{{ h[1] }}</button>
         </div>
+        <div class="pl-seg" title="Kimga topshirilgan: kassaga (siz tasdiqlaysiz) yoki super agentga (super agent tasdiqlaydi)">
+          <button v-for="q in [['firma', 'Kassaga'], ['super_agent', 'Super agentga'], ['hammasi', 'Hammasi']]" :key="q[0]" :class="{ on: tf.qabul_turi === q[0] }" @click="tf.qabul_turi = q[0]; filtr(tf)">{{ q[1] }}</button>
+        </div>
         <div class="pl-seg">
           <button v-for="u in [['', 'Hammasi'], ['naqd', 'Naqd'], ['karta', 'Karta']]" :key="u[0]" :class="{ on: tf.usul === u[0] }" @click="tf.usul = u[0]; filtr(tf)">{{ u[1] }}</button>
         </div>
@@ -306,7 +317,7 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
       </div>
       <div class="pl-card">
         <table class="pl-tbl">
-          <thead><tr><th>Sana</th><th>Agent</th><th>Usul</th><th class="r">Summa</th><th class="r">Agent qo'lida</th><th>Kassa</th><th>Chek</th><th>Holat</th><th></th></tr></thead>
+          <thead><tr><th>Sana</th><th>Agent</th><th>Usul</th><th class="r">Summa</th><th class="r">Agent qo'lida</th><th>Kimga / kassa</th><th>Chek</th><th>Holat</th><th></th></tr></thead>
           <tbody>
             <tr v-for="r in topshiruv" :key="r.id" class="bos" @click="amalOch('topshiruv', 'korish', r)">
               <td>{{ vaqt(r.sana) }}</td>
@@ -314,24 +325,29 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
               <td><span class="pl-bg" :class="r.usul === 'karta' ? 'pl-bg--pl' : 'pl-bg--ok'">{{ r.usul === 'karta' ? 'Karta' : 'Naqd' }}</span></td>
               <td class="r m">{{ fmt(r.summa) }}<small v-if="r.izoh">{{ r.izoh }}</small></td>
               <td class="r m" :class="{ 'pl-neg': r.agent_qolda < Number(r.summa) && r.holat === 'kutilmoqda' }" :title="r.agent_qolda < Number(r.summa) && r.holat === 'kutilmoqda' ? 'Agent qo\'lidagi naqd topshiruv summasidan kam — tasdiqlab bo\'lmaydi' : ''">{{ r.agent_qolda == null ? '—' : fmt(r.agent_qolda) }}</td>
-              <td>{{ r.kassa_nomi || '—' }}</td>
+              <td>{{ kimga(r) }}</td>
               <td @click.stop><button v-if="r.chek_rasm" class="pl-link" @click="chekOch(r.chek_rasm)">{{ chekNomi(r.chek_rasm) }}</button><span v-else class="pl-mut">{{ r.usul === 'karta' ? "Chek yo'q" : '—' }}</span></td>
               <td>
                 <span class="pl-bg" :class="HOLAT[r.holat]?.[1]">{{ HOLAT[r.holat]?.[0] || r.holat }}</span>
-                <small v-if="r.tasdiqlagan_nomi">{{ r.tasdiqlagan_nomi }} · {{ vaqt(r.tasdiq_vaqt) }}</small>
+                <small v-if="r.tasdiqlagan_nomi">{{ r.tasdiqlagan_nomi }}{{ r.tasdiq_manba === 'web' ? ' (favqulodda)' : '' }} · {{ vaqt(r.tasdiq_vaqt) }}</small>
                 <small v-if="r.rad_sababi" class="pl-neg">{{ r.rad_sababi }}</small>
               </td>
               <td @click.stop>
-                <div v-if="r.holat === 'kutilmoqda' && tasdiqlaydi" class="pl-amal">
+                <div v-if="r.holat === 'kutilmoqda' && tasdiqlaydi && !saTopshiruv(r)" class="pl-amal">
                   <button class="pl-btn sm pl-btn--ok" @click="amalOch('topshiruv', 'tasdiqla', r)">Tasdiqlash</button>
                   <button class="pl-btn sm pl-btn--x" @click="amalOch('topshiruv', 'rad', r)">Rad etish</button>
+                </div>
+                <!-- 2026-12-28: super agentga topshiruv — odatda super agent ilovada tasdiqlaydi; javob bermasa favqulodda -->
+                <div v-else-if="r.holat === 'kutilmoqda' && tasdiqlaydi" class="pl-amal" title="Super agent javob bermasa — uning nomidan (sabab bilan, tarixda saqlanadi)">
+                  <button class="pl-btn sm" @click="amalOch('topshiruv', 'saTasdiqla', r)">Favqulodda qabul</button>
+                  <button class="pl-btn sm pl-btn--x" @click="amalOch('topshiruv', 'saRad', r)">Favqulodda rad</button>
                 </div>
               </td>
             </tr>
           </tbody>
           <tfoot v-if="topshiruv.length"><tr><td colspan="3">Jami: {{ topshiruvJami.soni }} ta</td><td class="r m">{{ fmt(topshiruvJami.summa) }}</td><td colspan="5"></td></tr></tfoot>
         </table>
-        <div v-if="!topshiruv.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ tf.holat === 'kutilmoqda' ? "Tasdiq kutayotgan topshiruv yo'q" : "Bu filtr bo'yicha topshiruv yo'q" }}</b>Agent ilovadan naqd yoki karta orqali pul topshirganda shu yerda chiqadi.</div>
+        <div v-if="!topshiruv.length && !yuklanmoqda && !xato" class="pl-bosh"><b>{{ tf.holat === 'kutilmoqda' ? "Tasdiq kutayotgan topshiruv yo'q" : "Bu filtr bo'yicha topshiruv yo'q" }}</b>{{ tf.qabul_turi === 'super_agent' ? "Agent naqdni super agentiga topshirganda shu yerda chiqadi — super agent ilovada tasdiqlaydi." : "Super agent (yoki super agenti yo'q agent kartadan) pul topshirganda shu yerda chiqadi." }}</div>
         <Skelet v-if="yuklanmoqda && !topshiruv.length"/>
       </div>
       <div v-if="topshiruv.length >= LIMIT || tf.page > 1" class="pl-sah">
@@ -383,6 +399,8 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
             </template>
             <template v-else>
               <dt>Usul</dt><dd>{{ am.r.usul === 'karta' ? 'Karta' : 'Naqd' }}</dd>
+              <template v-if="saTopshiruv(am.r)"><dt>Kimga</dt><dd>Super agent: {{ am.r.super_agent_nomi || '—' }}</dd></template>
+              <template v-if="am.r.tasdiq_manba"><dt>Kim javob berdi</dt><dd>{{ am.r.tasdiq_manba === 'web' ? `Ofis (favqulodda) — ${am.r.tasdiqlagan_nomi || ''}` : `Super agent — ${am.r.tasdiqlagan_nomi || ''}` }}</dd></template>
               <dt>Agent qo'lidagi naqd</dt><dd :class="{ 'pl-neg': am.r.agent_qolda < 0 }">{{ am.r.agent_qolda == null ? '—' : fmt(am.r.agent_qolda) + " so'm" }}</dd>
               <template v-if="am.r.usul === 'karta' || am.r.kassa_nomi"><dt>Kassa</dt><dd>{{ am.r.kassa_nomi || '—' }}</dd></template>
             </template>
@@ -409,7 +427,9 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
             </label>
           </template>
 
-          <label v-if="am.amal === 'rad' || am.amal === 'tahrir'" class="pl-f"><span>Sabab <i>*</i></span>
+          <p v-if="am.amal === 'saTasdiqla'" class="pl-mut" style="margin:0;font-size:12.5px">Favqulodda: super agent nomidan qabul qilinadi — summa agentdan "{{ am.r.super_agent_nomi }}" zimmasiga o'tadi (kassaga emas). Super agent keyin firmaga o'zi topshiradi. Sabab tarixda saqlanadi.</p>
+          <p v-if="am.amal === 'saRad'" class="pl-mut" style="margin:0;font-size:12.5px">Favqulodda: super agent nomidan rad etiladi — pul agentda qoladi, agent sababni ilovada ko'radi.</p>
+          <label v-if="am.amal === 'rad' || am.amal === 'tahrir' || am.amal === 'saTasdiqla' || am.amal === 'saRad'" class="pl-f"><span>Sabab <i>*</i></span>
             <textarea v-model="am.sabab" rows="2" maxlength="500" :placeholder="am.amal === 'rad' ? 'Nima uchun rad etilyapti — agent ko\'radi' : 'Nima uchun o\'zgartirilyapti — tarixda saqlanadi'"/>
           </label>
 
@@ -425,6 +445,8 @@ onMounted(() => { if (route.query.kassa_id && tab.value === 'plastik') pf.kassa_
           <button v-if="am.amal === 'tasdiqla'" class="pl-btn pl-btn--ok" :disabled="band" @click="amalBajar">{{ band ? 'Bajarilmoqda…' : 'Tasdiqlash' }}</button>
           <button v-if="am.amal === 'rad'" class="pl-btn pl-btn--x" :disabled="band" @click="amalBajar">{{ band ? 'Bajarilmoqda…' : 'Rad etish' }}</button>
           <button v-if="am.amal === 'tahrir'" class="pl-btn pl-btn--p" :disabled="band" @click="amalBajar">{{ band ? 'Saqlanmoqda…' : 'Saqlash' }}</button>
+          <button v-if="am.amal === 'saTasdiqla'" class="pl-btn pl-btn--ok" :disabled="band" @click="amalBajar">{{ band ? 'Bajarilmoqda…' : 'Super agent nomidan qabul' }}</button>
+          <button v-if="am.amal === 'saRad'" class="pl-btn pl-btn--x" :disabled="band" @click="amalBajar">{{ band ? 'Bajarilmoqda…' : 'Super agent nomidan rad' }}</button>
         </div>
       </div>
     </div>

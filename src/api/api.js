@@ -467,6 +467,9 @@ export const kassalarApi = {
     getById:  (id)          => request(`/kassalar/topshiruvlar/${id}`),
     tasdiqla: (id, body)    => request(`/kassalar/topshiruvlar/${id}/tasdiqla`, j('POST', body)),
     rad:      (id, body)    => request(`/kassalar/topshiruvlar/${id}/rad`, j('POST', body)),
+    /** 2026-12-28: super agentga topshiruv — favqulodda (super agent nomidan) qabul / rad; body { sabab } majburiy */
+    saTasdiqla: (id, body)  => request(`/kassalar/topshiruvlar/${id}/sa-tasdiqla`, j('POST', body)),
+    saRad:      (id, body)  => request(`/kassalar/topshiruvlar/${id}/sa-rad`, j('POST', body)),
   },
 }
 
