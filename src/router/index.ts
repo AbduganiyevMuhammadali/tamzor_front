@@ -68,6 +68,7 @@ const router = createRouter({
         { path: 'moliya/topshiruvlar', name: 'MoliyaTopshiruvlar', meta: { module: 'moliya', tab: 'topshiruvlar', ...D }, component: () => import('../pages/moliyalar/kassalar.vue') },
         { path: 'moliya/xarajatlar', name: 'MoliyaXarajatlar', meta: { module: 'moliya' },          component: () => import('../pages/moliyalar/xarajatlar.vue') },
         { path: 'moliya/qarzlar',   name: 'MoliyaQarzlar',    meta: { module: 'moliya' },           component: () => import('../pages/moliyalar/qarzlar.vue') },
+        { path: 'moliya/oylik',     name: 'MoliyaOylik',      meta: { module: 'moliya' },           component: () => import('../pages/moliyalar/oylik.vue') },
         { path: 'ombor',              name: 'Ombor',            meta: { module: 'ombor' },            component: () => import('../pages/ombor/index.vue') },
         { path: 'ombor/prixod',     name: 'Prixod',           meta: { module: 'ombor' },            component: () => import('../pages/ombor/prixod/index.vue') },
         { path: 'ombor/prixod/:id', name: 'PrixodForm',       meta: { module: 'ombor' },            component: () => import('../pages/ombor/prixod/form.vue') },

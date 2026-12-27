@@ -173,6 +173,7 @@ export const MODULLAR: Modul[] = [
       { yol: '/moliya/topshiruvlar', nom: 'Topshiruvlar', izoh: 'Agent topshirgan naqd va karta pulini qabul qilish', ikon: IK.kiruvchi, badge: { k: 'moliya.topshiruv', ton: 'ish', matn: 'tasdiq kutmoqda' }, kalit: 'topshiruv naqd topshirish agent qolida inkassatsiya', faqat: 'distributsiya' },
       { yol: '/moliya/xarajatlar', nom: 'Kunlik xarajatlar', izoh: 'Kassadan rasxod: benzin, ovqat, ijara, ish haqi…', ikon: IK.chek, badge: { k: 'moliya.xarajat', ton: 'ish', matn: 'tasdiq kutmoqda' }, kalit: 'rasxod xarajat chiqim benzin ovqat ijara ish haqi' },
       { yol: '/moliya/qarzlar', nom: 'Qarz oldi-berdi', izoh: 'Uchinchi shaxslarga qarz berish va olish', ikon: IK.almash, kalit: 'qarz berish olish uchinchi shaxs dolg zaym' },
+      { yol: '/moliya/oylik', nom: 'Oylik (KPI)', izoh: 'Agent va supervayzer oyligi: xarajat, bonuslar, qo\'shimcha', ikon: IK.pul, kalit: 'oylik kpi ish haqi zarplata maosh bonus supervayzer super agent plan akb oyni yopish' },
     ] },
 
   /* ── Tahlil ── */
