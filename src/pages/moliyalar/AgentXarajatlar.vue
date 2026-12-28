@@ -2,11 +2,12 @@
 /* AGENT XARAJATLARI (backend §43): agent mobil ilovada o'z qo'lidagi naqddan qilgan xarajatini kiritadi
    (toifa, summa, izoh, chek — ixtiyoriy). moliya:approve ruxsati bor xodim tasdiqlaydi — summa agent
    majburiyatidan (topshiradigan pulidan) ayiriladi va Xarajatlar ro'yxatiga tushadi — yoki sabab bilan rad etadi
-   (agent ilovada sababni ko'radi). Agent kutilayotgan xarajatini bekor qila olmaydi. */
+   (agent ilovada sababni ko'radi). Tasdiqlanganini Admin/Programmer sabab bilan o'chiradi — summa agent qo'liga qaytadi. Agent kutilayotgan xarajatini bekor qila olmaydi. */
 import { ref, reactive, computed, onMounted } from 'vue'
 import { xarajatApi, kassalarApi, faylniOch } from '@/api/api'
 import { authStore } from '@/stores/auth'
 import { useToast } from '@/composables/useToast'
+import { sababSora } from '@/composables/useTasdiq'
 
 const emit = defineEmits(['ozgardi'])
 const toast = useToast()
@@ -57,6 +58,26 @@ async function bajar() {
   } finally { band.value = false }
 }
 
+async function ochir(r) {
+  if (band.value) return
+  const sabab = await sababSora({
+    sarlavha: "Tasdiqlangan xarajatni o'chirish", tur: 'xavf', ha: "O'chirish", joy: "Nima uchun o'chirilyapti (kamida 3 ta belgi)",
+    matn: `${r.agent_nomi} · ${r.kategoriya_nomi} · ${fmt(r.summa)} so'm. Xarajatlar ro'yxatidan ham o'chadi, summa agent qo'lidagi naqdga qaytadi.`,
+  })
+  if (sabab === null) return
+  if (sabab.length < 3 || sabab.length > 500) { toast.error("O'chirilmadi", sabab.length < 3 ? 'Sababni yozing (kamida 3 ta belgi)' : 'Sabab 500 belgidan oshmasin'); return }
+  band.value = true
+  try {
+    await xarajatApi.agentOchir(r.id, { sabab })
+    toast.success("Agent xarajati o'chirildi", `${r.agent_nomi} · ${fmt(r.summa)} so'm agent qo'liga qaytdi`)
+    if (rows.value.length === 1 && f.page > 1) f.page--
+    await yukla(); emit('ozgardi')
+  } catch (e) {
+    const x = xatoMatn(e); if (x) toast.error("O'chirilmadi", x)
+    if (e?.status === 400 || e?.status === 404) { yukla(); emit('ozgardi') }
+  } finally { band.value = false }
+}
+
 onMounted(() => { yukla(); agentlarYukla() })
 defineExpose({ yukla })
 </script>
@@ -93,6 +114,9 @@ defineExpose({ yukla })
               <div v-if="r.holat === 'kutilmoqda' && tasdiqlaydi" class="pl-amal">
                 <button class="pl-btn sm pl-btn--ok" @click="amalOch('tasdiqla', r)">Tasdiqlash</button>
                 <button class="pl-btn sm pl-btn--x" @click="amalOch('rad', r)">Rad etish</button>
+              </div>
+              <div v-else-if="r.holat === 'tasdiqlangan' && authStore.isAdmin.value" class="pl-amal">
+                <button class="pl-btn sm pl-btn--x" :disabled="band" @click="ochir(r)">O'chirish</button>
               </div>
             </td>
           </tr>
