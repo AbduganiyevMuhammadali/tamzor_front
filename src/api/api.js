@@ -452,8 +452,6 @@ export const xarajatApi = {
   agentBitta:    (id)          => request(`/xarajatlar/agent/${id}`),
   agentTasdiqla: (id, body)    => request(`/xarajatlar/agent/${id}/tasdiqla`, j('POST', body)),
   agentRad:      (id, body)    => request(`/xarajatlar/agent/${id}/rad`, j('POST', body)),
-  /** Tasdiqlangan agent xarajatini o'chirish { sabab } — faqat Admin/Programmer; summa agent qo'lidagi naqdga qaytadi */
-  agentOchir:    (id, body)    => request(`/xarajatlar/agent/${id}`, j('DELETE', body)),
 }
 
 /* Viloyat narxlari (backend §20) va agentning alohida narxi (§39).

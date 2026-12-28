@@ -101,7 +101,7 @@
             <span class="xr-vaqt">{{ vaqt(r.sana) }}</span>
             <span class="xr-ik" v-html="ikon(r.ikon)"/>
             <span class="xr-row-b">
-              <b>{{ r.nomi }}<span v-if="r.agent_id" class="pl-bg pl-bg--pl" style="margin-left:6px" title="Agent o'z naqdidan qilgan, tasdiqlangan xarajat — o'chirish: Agent xarajatlari bo'limidan (Admin)">Agent</span></b>
+              <b>{{ r.nomi }}<span v-if="r.agent_id" class="pl-bg pl-bg--pl" style="margin-left:6px" title="Agent o'z naqdidan qilgan, tasdiqlangan xarajat — tahrirlab/o'chirib bo'lmaydi">Agent</span></b>
               <small>{{ r.izoh || 'izohsiz' }}</small>
             </span>
             <span class="xr-meta">
