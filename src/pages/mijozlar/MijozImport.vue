@@ -49,7 +49,7 @@
                 <li>Birinchi qator — ustun nomlari. Boshqa tizimdan eksport qilingan ro'yxatni o'zgartirmasdan yuklasangiz bo'ladi: ustunlar avtomatik taniladi, keyingi qadamda tekshirib o'zgartirasiz.</li>
                 <li><b>Bir nechta varaqli fayl</b> (pastdagi tablar agent nomlari bilan): har varaq — bitta agentning mijozlari. Hamma varaq bitta yuklashda kiradi, har varaqni qaysi agentga berishni keyingi qadamda tanlaysiz.</li>
                 <li>Tizimda bor mijoz (telefoni yoki nomi bir xil) yangilanadi, yangisi qo'shiladi. Hech narsa ikki marta yozilmaydi.</li>
-                <li><b>Balans / qarz</b> faqat yangi mijozga yoziladi — mavjud mijozning qarzi savdo va to'lovlardan yuradi.</li>
+                <li><b>Qarzdorlik</b> ustuni (musbat son = mijozning bizga qarzi) mijoz kartasiga boshlang'ich qarz bo'lib yoziladi — yangi mijozga ham, tizimda bor mijozga ham. Qayta yuklash qarzni ikki marta qo'shmaydi.</li>
                 <li>Saqlashdan oldin har bir qator bo'yicha tekshiruv natijasini ko'rasiz.</li>
               </ol>
               <button class="im-link" @click="shablon" :disabled="band">
@@ -113,6 +113,10 @@
                     </div>
                     <div class="im-opt-h">Namuna: {{ balansNamuna }}</div>
                   </div>
+                  <div class="im-opt" v-if="xarita.qarz !== null && xarita.qarz !== undefined">
+                    <div class="im-opt-l">Qarzdorlik</div>
+                    <div class="im-opt-h">Musbat son — mijozning bizga qarzi. Kartaga boshlang'ich qarz bo'lib yoziladi (tizimda bor mijozga ham, agar yangilash yoqilgan bo'lsa); bo'sh katak — tegilmaydi. Namuna: {{ qarzNamuna }}</div>
+                  </div>
                   <label class="im-chk">
                     <input type="checkbox" v-model="sozlama.yangilash"/>
                     <span>Tizimda bor mijozlarni fayldagi ma'lumot bilan yangilash</span>
@@ -146,7 +150,7 @@
 
             <div class="im-notes">
               <div v-if="t.xulosa.qarzdorlar" class="im-note rose">
-                <b>{{ t.xulosa.qarzdorlar }} ta yangi mijozda qarz bor — jami {{ fmt(t.xulosa.qarzJami) }} so'm.</b>
+                <b>{{ t.xulosa.qarzdorlar }} ta mijozga boshlang'ich qarz yoziladi — jami {{ fmt(t.xulosa.qarzJami) }} so'm<template v-if="t.xulosa.qarzMavjud"> (shundan {{ t.xulosa.qarzMavjud }} tasi tizimda bor mijoz)</template>.</b>
                 Bu summa mijoz kartasiga boshlang'ich qoldiq bo'lib yoziladi va Mijozlar qarzi hisobotida ko'rinadi.
               </div>
               <div v-if="t.yangiHududlar.length" class="im-note">Yangi hududlar yaratiladi: <b>{{ t.yangiHududlar.join(', ') }}</b></div>
@@ -162,7 +166,7 @@
 
             <div class="im-tbl-w">
               <table class="im-tbl">
-                <thead><tr><th>№</th><th>Mijoz</th><th>Telefon</th><th>Hudud</th><th>Agent</th><th class="r">Balans</th><th>Natija</th></tr></thead>
+                <thead><tr><th>№</th><th>Mijoz</th><th>Telefon</th><th>Hudud</th><th>Agent</th><th class="r">{{ qarzUstun ? 'Qarz' : 'Balans' }}</th><th>Natija</th></tr></thead>
                 <tbody>
                   <tr v-for="q in korinadigan" :key="(q.varaq || '') + ':' + q.n" :class="'is-' + q.holat">
                     <td class="im-n" :title="q.varaq ? q.varaq + ' varag\'i, ' + q.n + '-qator' : ''">{{ q.n }}</td>
@@ -170,7 +174,8 @@
                     <td class="nw">{{ q.telefon || '—' }}</td>
                     <td>{{ q.hudud || '—' }}</td>
                     <td>{{ q.agent || (q.masul ? q.masul + ' (biriktirilmaydi)' : '—') }}</td>
-                    <td class="r nw" :class="{ 'im-qarz': q.balans < -0.5 }">{{ q.balans === null || q.balans === undefined ? '—' : fmt(q.balans) }}</td>
+                    <td v-if="qarzUstun" class="r nw" :class="{ 'im-qarz': q.qarz > 0.5 }">{{ q.qarz === null || q.qarz === undefined ? '—' : fmt(q.qarz) }}</td>
+                    <td v-else class="r nw" :class="{ 'im-qarz': q.balans < -0.5 }">{{ q.balans === null || q.balans === undefined ? '—' : fmt(q.balans) }}</td>
                     <td>
                       <span class="im-chip" :class="q.holat">{{ HOLAT[q.holat] }}</span>
                       <div v-if="q.sabab" class="im-sabab">{{ q.sabab }}<template v-if="q.ozgarishlar?.length">: {{ ozgarishMatn(q) }}</template></div>
@@ -245,6 +250,7 @@ const MAYDON_NOMI = {
   // 2026-12-15 optom yashirildi: narx_turi: 'Narx turi',
   kredit_limit: 'Kredit limiti', tolov_muddati_kun: "To'lov muddati", lat: 'Kenglik', lng: 'Uzunlik',
   territoriya_id: 'Hudud', kategoriya_id: 'Toifa', agent_id: 'Agent', faol: 'Holati',
+  boshlangich_balans: "Boshlang'ich qarz",
 }
 
 const qadam = ref(1)
@@ -272,6 +278,13 @@ const balansNamuna = computed(() => {
   if (!o.value || xarita.balans === null) return ''
   const v = o.value.qatorlar.map(r => r[xarita.balans]).filter(x => x !== '' && x !== null && Number(String(x).replace(/[^\d.-]/g, '')) !== 0).slice(0, 3)
   return v.length ? v.join(', ') : 'hammasi 0'
+})
+// Qarzdorlik ustuni tanlangan — tekshiruv jadvalida "Qarz" (musbat) ko'rsatiladi
+const qarzUstun = computed(() => !!t.value?.qatorlar?.some(q => q.qarz !== null && q.qarz !== undefined))
+const qarzNamuna = computed(() => {
+  if (!o.value || xarita.qarz === null || xarita.qarz === undefined) return ''
+  const v = o.value.qatorlar.map(r => r[xarita.qarz]).filter(x => x !== '' && x !== null && Number(String(x).replace(/[^\d.-]/g, '')) !== 0)
+  return v.length ? `${v.slice(0, 3).join(', ')} · ${v.length} ta qatorda qarz bor` : 'hammasi 0'
 })
 // Ko'p varaqli fayl va mas'ul shaxs o'rnida varaq nomi turibdi — har varaq bitta agent
 const varaqAgent = computed(() => !!o.value?.varaqlar?.length && o.value.varaqUstun !== null && xarita.masul === o.value.varaqUstun)
@@ -303,7 +316,9 @@ function namuna(k) {
   return (o.value.ustunlar[i]?.namuna || []).join(' · ')
 }
 function ozgarishMatn(q) {
-  return q.ozgarishlar.filter(z => z.maydon !== 'narx_turi').map(z => MAYDON_NOMI[z.maydon] || z.maydon).join(', ')
+  return q.ozgarishlar.filter(z => z.maydon !== 'narx_turi').map(z => z.maydon === 'boshlangich_balans'
+    ? `${MAYDON_NOMI.boshlangich_balans} ${fmt(-z.eski)} → ${fmt(-z.yangi)}`      // balans manfiy = qarz; qarz musbat ko'rsatiladi
+    : MAYDON_NOMI[z.maydon] || z.maydon).join(', ')
 }
 
 function tanlandi(e) { const f = e.target.files?.[0]; if (f) oqi(f); e.target.value = '' }
