@@ -452,6 +452,12 @@ export const xarajatApi = {
   agentBitta:    (id)          => request(`/xarajatlar/agent/${id}`),
   agentTasdiqla: (id, body)    => request(`/xarajatlar/agent/${id}/tasdiqla`, j('POST', body)),
   agentRad:      (id, body)    => request(`/xarajatlar/agent/${id}/rad`, j('POST', body)),
+  /** Faqat tasdiqlangan xarajat (2026-12-28): { summa?, kategoriya?, izoh?, sabab } — sabab majburiy (3–500).
+   *  Summa kamaysa farq agent qo'lidagi naqdga qaytadi, oshsa — agent qo'lidan ayiriladi (yetmasa 400). */
+  agentTahrir:   (id, body)    => request(`/xarajatlar/agent/${id}`, j('PATCH', body)),
+  /** Faqat tasdiqlangan xarajat: kassa chiqimi o'chadi, summa agent qo'lidagi naqdga qaytadi, holat — bekor_qilindi.
+   *  Sabab tanada ham, ?sabab= da ham (DELETE tanasini kesadigan proksi bo'lsa ham yetib boradi). */
+  agentBekor:    (id, sabab)   => request(`/xarajatlar/agent/${id}${qs({ sabab })}`, j('DELETE', { sabab })),
 }
 
 /* Viloyat narxlari (backend §20) va agentning alohida narxi (§39).
