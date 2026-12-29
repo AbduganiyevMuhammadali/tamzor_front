@@ -2,7 +2,9 @@
 /* YUK BERISH — agentga asosiy ombordan tovar berishning oddiy oynasi.
    Uch qadam: agentni tanlang → kerakli tovarlar qatoriga miqdor yozing → "Yuk berish".
    Tavsiya va kun bosqichlariga bog'liq emas: istalgan payt, istalgan agentga, necha marta bo'lsa ham berish mumkin.
-   Tovar darhol agent hisobiga o'tadi va agent uni shu zahoti sota oladi (POST /avtolavka/yuklash, tasdiqla: true). */
+   Tovar darhol agent hisobiga o'tadi va agent uni shu zahoti sota oladi (POST /avtolavka/yuklash, tasdiqla: true).
+   Narx (2026-12-29): agentning O'Z sotuv narxi — /avtolavka/tovarlar?agent_id= dagi agent_narx; serverga narx yuborilmaydi,
+   backend hujjatni shu narxda o'zi yozadi. */
 import { ref, reactive, computed, watch } from 'vue'
 import { avtolavkaApi, agentApi } from '@/api/api'
 import { useToast } from '@/composables/useToast'
@@ -32,7 +34,9 @@ const korinadi = computed(() => {
   return tovarlar.value.filter(t => (!q || t.nomi.toLowerCase().includes(q)) && (!turkum.value || t.turkum === turkum.value) && (!faqatTanlangan.value || son(miqdor[t.id]) > 0))
 })
 const tanlangan = computed(() => tovarlar.value.filter(t => son(miqdor[t.id]) > 0))
-const jami = computed(() => tanlangan.value.reduce((s, t) => ({ dona: s.dona + son(miqdor[t.id]), summa: s.summa + son(miqdor[t.id]) * (Number(t.chakana_narx) || 0) }), { dona: 0, summa: 0 }))
+// Agent tanlangan bo'lsa — uning o'z sotuv narxi, aks holda oxirgi chakana narx
+const narxi = (t) => Number(t.agent_narx ?? t.chakana_narx) || 0
+const jami = computed(() => tanlangan.value.reduce((s, t) => ({ dona: s.dona + son(miqdor[t.id]), summa: s.summa + son(miqdor[t.id]) * narxi(t) }), { dona: 0, summa: 0 }))
 const ortiq = (t) => son(miqdor[t.id]) > mavjud(t) + 0.0005
 const muammo = computed(() => {
   if (!agent.value) return 'Agentni tanlang'
@@ -42,6 +46,10 @@ const muammo = computed(() => {
   return ''
 })
 
+const tovarlarOl = async () => {
+  const tv = await avtolavkaApi.tovarlar(agent.value ? { agent_id: agent.value } : {})
+  tovarlar.value = (Array.isArray(tv) ? tv : tv?.data || tv?.rows || []).slice().sort((a, b) => String(a.nomi).localeCompare(String(b.nomi)))
+}
 async function agentdaYukla() {
   agentda.value = new Map()
   if (!agent.value) return
@@ -52,8 +60,7 @@ async function och() {
   agent.value = props.agentId ? Number(props.agentId) : ''; qidiruv.value = ''; turkum.value = ''; faqatTanlangan.value = false; izoh.value = ''; xato.value = ''
   yuklanmoqda.value = true
   try {
-    const [tv, ag] = await Promise.all([avtolavkaApi.tovarlar(), agentApi.getAll({ diller: false })])
-    tovarlar.value = (Array.isArray(tv) ? tv : tv?.data || tv?.rows || []).slice().sort((a, b) => String(a.nomi).localeCompare(String(b.nomi)))
+    const [, ag] = await Promise.all([tovarlarOl(), agentApi.getAll({ diller: false })])
     // Dillerga tovar "Dillerlar" bo'limidan beriladi (diller narxida, hujjat bilan)
     agentlar.value = (Array.isArray(ag) ? ag : ag?.rows || ag?.data || []).filter(a => a.faol !== false && !a.diller)
     await agentdaYukla()
@@ -69,7 +76,7 @@ async function ber() {
   if (band.value || muammo.value) return
   band.value = true; xato.value = ''
   try {
-    const qatorlar = tanlangan.value.map(t => ({ tovar_id: t.id, dona: son(miqdor[t.id]), narx: Number(t.chakana_narx) || 0 }))
+    const qatorlar = tanlangan.value.map(t => ({ tovar_id: t.id, dona: son(miqdor[t.id]) }))   // narxni backend agentdan oladi
     const h = await avtolavkaApi.yuklashCreate({ agent_id: Number(agent.value), sana: bugun(), tasdiqla: true, izoh: izoh.value.trim() || 'Yuk berildi', qatorlar })
     const ism = agentlar.value.find(a => a.id === Number(agent.value))?.fullname || ''
     toast.success(`${h?.raqam || 'Yuk'} — ${ism}ga berildi`, `${qatorlar.length} xil tovar · ${miq(jami.value.dona)} · agent darhol sota oladi`)
@@ -77,10 +84,11 @@ async function ber() {
   } catch (e) { xato.value = xatoMatn(e); och0() } finally { band.value = false }
 }
 // Xatodan keyin ombor qoldig'i yangilanadi (boshqa joyda o'zgargan bo'lishi mumkin), kiritilgan miqdorlar saqlanadi
-async function och0() { try { const tv = await avtolavkaApi.tovarlar(); tovarlar.value = (Array.isArray(tv) ? tv : tv?.data || tv?.rows || []).slice().sort((a, b) => String(a.nomi).localeCompare(String(b.nomi))) } catch { /* eski ro'yxat qoladi */ } }
+async function och0() { try { await tovarlarOl() } catch { /* eski ro'yxat qoladi */ } }
 
 watch(() => props.ochiq, (v) => { if (v) och() })
-watch(agent, agentdaYukla)
+// Agent almashsa — mashinadagi qoldiq va shu agentning narxlari qayta olinadi (kiritilgan miqdorlar saqlanadi)
+watch(agent, () => { agentdaYukla(); if (props.ochiq && !yuklanmoqda.value) och0() })
 </script>
 
 <template>
@@ -117,7 +125,7 @@ watch(agent, agentdaYukla)
                   </span>
                   <small v-if="ortiq(t)" class="pl-neg">omborda {{ miqdorMatn(mavjud(t), t.id) }}</small>
                 </td>
-                <td class="r m">{{ son(miqdor[t.id]) ? fmt(son(miqdor[t.id]) * (Number(t.chakana_narx) || 0)) : '—' }}</td>
+                <td class="r m">{{ son(miqdor[t.id]) ? fmt(son(miqdor[t.id]) * narxi(t)) : '—' }}</td>
               </tr>
             </tbody>
           </table>

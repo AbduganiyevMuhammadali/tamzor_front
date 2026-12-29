@@ -109,7 +109,7 @@ function tavsiyaniQoy() { (tavsiya.value?.qatorlar || []).forEach((q: any) => { 
 // Tovar qo'shish (autocomplete) — bo'sh matnda ro'yxat yopiladi
 const qidiruvQd = useQidiruv<any[]>({
   matn: qidiruv,
-  yukla: s => (s ? avtolavkaApi.tovarlar({ search: s }) : Promise.resolve([])),
+  yukla: s => (s ? avtolavkaApi.tovarlar({ search: s, agent_id: props.agentId }) : Promise.resolve([])),   // agent_narx — agentning o'z sotuv narxi
   qolla: r => { natijalar.value = (r || []).slice(0, 8) },
   xato: e => { natijalar.value = []; korsat(e?.message || 'Qidiruv xatosi', 'xato') },
 })
@@ -117,7 +117,7 @@ function qosh(t: any) {
   if (!yukQatorlar.value.find((q: any) => q.tovar_id === t.id)) {
     const bs = Number(t.blokdagi_soni) || 1
     qoshimcha.value.push({ tovar_id: t.id, tovar_nomi: t.nomi, turkum: t.turkum, blokdagi_soni: bs,
-      ortacha: 0, mashinada: 0, omborda: Number(t.qoldiq) || 0, narx: Number(t.chakana_narx) || 0, tavsiya: 0 })
+      ortacha: 0, mashinada: 0, omborda: Number(t.qoldiq) || 0, narx: Number(t.agent_narx ?? t.chakana_narx) || 0, tavsiya: 0 })
     yuk[t.id] = Math.min(bs * 2, Number(t.qoldiq) || 0)
   }
   qidiruv.value = ''; natijalar.value = []
