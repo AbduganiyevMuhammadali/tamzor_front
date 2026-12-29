@@ -1252,7 +1252,8 @@ function openEdit(agent) {
     passport:          agent.passport || '',
     tugilgan_sana:     agent.tugilgan_sana || '',
     territoriya_id:    agent.territoriya_id || '',
-    plan_summa:        agent.plan_summa || '',
+    // 2026-12-29: 0 ham haqiqiy qiymat — '' bo'lsa majburiy maydon xatosi chiqib, planni qayta kiritish kerak bo'lardi
+    plan_summa:        agent.plan_summa ?? '',
     bonus_foiz:        agent.bonus_foiz || '',
     ish_boshlagan:     agent.ish_boshlagan || '',
     tashrif_kunlari:   Array.isArray(agent.tashrif_kunlari) ? [...agent.tashrif_kunlari] : [],
@@ -1461,6 +1462,9 @@ function normalizeAgent(a) {
     super_kuzatuv:     a.super_kuzatuv || null,
     diller:            !!a.diller,
     diller_qarz:       a.diller_qarz == null ? null : Number(a.diller_qarz),
+    // 2026-12-29: login tahrir formasiga kerak — yo'q bo'lsa saqlashda bo'sh yuborilib, agentning logini o'chib ketardi
+    login:             a.login || '',
+    avtolavka:         a.avtolavka !== false,
     plan_summa,
     fakt_summa,
     plan_pct,
