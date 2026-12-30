@@ -54,8 +54,8 @@ const kunlar = computed(() => (d.value ? kunlarOraliq(d.value.dan, d.value.gacha
 const rows = computed<any[]>(() => (d.value?.agentlar || []).filter((a: any) => boshlar.value || Object.keys(a.kunlar).length))
 const jami = computed(() => d.value?.jami || { km: 0, uzilish_km: 0, yurgan_kun: 0, ortacha_km: 0, yurgan_agent: 0, eng_kop: null })
 const jamiKun = computed(() => new Map(kunlar.value.map(k => [k, rows.value.reduce((s, r) => s + (r.kunlar[k]?.km || 0), 0)])))
-const qoida = computed(() => d.value?.qoida || { langar_m: 30, max_tezlik_kmh: 151, uzilish_daq: 15 })
-const izoh = (h: any) => `${vaqt(h.boshlanish)}–${vaqt(h.tugash)} · ${h.nuqtalar} ta GPS nuqta${h.uzilish_km ? ` · shundan ${fmtKm(h.uzilish_km)} km ilova yopiq turgan paytda (to'g'ri chiziq bilan)` : ''} · bosing — xaritada`
+const qoida = computed(() => d.value?.qoida || { langar_m: 30, max_tezlik_kmh: 151, uzilish_daq: 15, begona_km: 150 })
+const izoh = (h: any) => `${vaqt(h.boshlanish)}–${vaqt(h.tugash)} · ${h.nuqtalar} ta GPS nuqta${h.uzilish_km ? ` · shundan ${fmtKm(h.uzilish_km)} km ilova yopiq turgan paytda (to'g'ri chiziq bilan)` : ''}${h.begona ? ` · ${h.begona} ta nuqta boshqa telefondan — hisoblanmadi` : ''} · bosing — xaritada`
 
 /* ── Bir kunlik yo'l: oyna + xarita ── */
 const kun = ref<{ r: any; k: string; h: any; iz: any[]; yuk: boolean; xato: string } | null>(null)
@@ -182,6 +182,7 @@ function excel() {
         <li>Masofa agent ilovasi yuborgan GPS nuqtalaridan olinadi. Ilova nuqtani faqat ochiq paytda yuboradi.</li>
         <li>Har kun alohida: 00:00 dan 23:59 gacha (Toshkent vaqti). Ertasi kuni hisob noldan boshlanadi.</li>
         <li>Bir joyda turganda GPS "titrashi" hisobga olinmaydi: masofa {{ qoida.langar_m }} m dan uzoqlashgandagina qo'shiladi. {{ qoida.max_tezlik_kmh }} km/soatdan tez "sakrash" GPS xatosi deb tashlanadi.</li>
+        <li>Agent mijozlari joylashgan hudud markazidan {{ qoida.begona_km }} km dan uzoq nuqtalar hisoblanmaydi: odatda ular agent logini ochilgan boshqa telefondan (masalan, ofisdan) keladi.</li>
         <li>Ilova {{ qoida.uzilish_daq }} daqiqadan ko'p yopiq turgan bo'lsa, ikki nuqta orasi to'g'ri chiziq bilan qo'shiladi — haqiqiy yo'l bundan uzunroq bo'lishi mumkin. Bunday kunlar jadvalda burchakdagi sariq belgi bilan, xaritada punktir chiziq bilan ko'rsatiladi.</li>
       </ul>
     </details>
@@ -194,10 +195,11 @@ function excel() {
         </div>
         <div class="pl-m-bd">
           <p v-if="kun.h.uzilish_km" class="ogoh-tasma">Ilova {{ kun.h.uzilish_soni }} marta {{ qoida.uzilish_daq }} daqiqadan ko'p yopiq turgan: shu oraliqlardagi {{ fmtKm(kun.h.uzilish_km) }} km to'g'ri chiziq bilan qo'shildi (xaritada punktir).</p>
+          <p v-if="kun.h.begona" class="ogoh-tasma">{{ kun.h.begona }} ta nuqta agent ish hududidan {{ qoida.begona_km }} km dan uzoqda — uning logini boshqa telefonda ham ochilgan ko'rinadi. Ular km ga qo'shilmadi.</p>
           <p v-if="kun.xato" class="pl-err">{{ kun.xato }}</p>
           <Skelet v-if="kun.yuk" tur="karta" :qator="1"/>
           <div v-show="!kun.yuk && kun.iz.length" ref="mapEl" class="am-map"/>
-          <div class="am-leg"><span><i class="yol"/>Yurgan yo'li</span><span><i class="pkt"/>Ilova yopiq bo'lgan oraliq</span><span><i class="a"/>Boshlanish</span><span><i class="b"/>Oxirgi nuqta</span></div>
+          <div v-if="kun.iz.length" class="am-leg"><span><i class="yol"/>Yurgan yo'li</span><span><i class="pkt"/>Ilova yopiq bo'lgan oraliq</span><span><i class="a"/>Boshlanish</span><span><i class="b"/>Oxirgi nuqta</span></div>
         </div>
       </div>
     </div>
