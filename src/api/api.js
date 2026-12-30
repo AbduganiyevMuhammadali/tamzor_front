@@ -555,8 +555,9 @@ export const avtolavkaApi = {
   /** { qatorlar (to'liq ro'yxat), izoh?, sabab?, tahrir_sababi? } */
   kochirishTahrir: (id, body)    => request(`/avtolavka/kochirish/${id}`, j('PATCH', body)),
   kochirishBekor:  (id, body)    => request(`/avtolavka/kochirish/${id}/bekor`, j('POST', body)),
-  /** Agent omboridagi sotiladigan qoldiq (tannarxda): [{ tovar_id, nomi, turkum, dona, tannarx }] */
-  agentQoldiq:     (agent_id)    => request(`/avtolavka/agent-qoldiq?agent_id=${agent_id}`),
+  /** Agent omboridagi sotiladigan qoldiq: [{ tovar_id, nomi, turkum, dona, narx, tannarx }].
+   *  narx — qabul qiluvchi agentning (ga_agent_id) o'z sotuv narxi; berilmasa — shu agentniki (2026-12-30) */
+  agentQoldiq:     (agent_id, ga_agent_id) => request(`/avtolavka/agent-qoldiq${qs({ agent_id, ...(ga_agent_id ? { ga_agent_id } : {}) })}`),
   /** Sotuvdan qaytarishlar tarixi: dan, gacha, agent_id, mijoz_id, viloyat_id, holat (kutilmoqda|tasdiqlangan|rad_etildi), page, limit */
   qaytarishlar:    (params = {}) => request(`/avtolavka/qaytarishlar${qs(params)}`),
   qaytarish:       (id)          => request(`/avtolavka/qaytarishlar/${id}`),

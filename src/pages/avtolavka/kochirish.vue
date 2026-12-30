@@ -3,6 +3,8 @@
    Darhol kuchga kiradi (agent tasdig'i yo'q); sotuv emas — pul, reja va KPIga ta'sir qilmaydi, faqat qoldiq o'zgaradi.
    Keyin tahrirlash va bekor qilish mumkin; qabul qilgan agent tovarni sotib yuborgan bo'lsa backend rad etadi.
    Diller agentlar qatnashmaydi. Asosiy ombor ↔ agent harakati bu yerda emas — "Yuk berish va qabul"da.
+   2026-12-30: summa — QABUL QILUVCHI AGENTNING O'Z SOTUV NARXIDA (yuk berish bilan bir xil); ombor harakati tannarxda.
+   Eski backend narx bermasa — tannarx.
    Ruxsat: ko'rish — avtolavka:view/create yoki ombor:view/edit; yozish — avtolavka:create yoki ombor:edit. */
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -83,7 +85,8 @@ const qoldiqBy = computed(() => new Map(qoldiq.value.map(q => [q.tovar_id, q])))
 // Ruxsat etilgan eng ko'p miqdor: agentdagi qoldiq + (tahrirda) shu hujjatda allaqachon ko'chirilgani
 const maks = (id) => Math.round(((qoldiqBy.value.get(id)?.dona || 0) + (asl.get(id) || 0)) * 1000) / 1000
 const qoshiladigan = computed(() => qoldiq.value.filter(q => !m.qatorlar.some(r => r.tovar_id === q.tovar_id)))
-const jamiForma = computed(() => m.qatorlar.reduce((s, r) => ({ dona: s.dona + son(r.dona), summa: s.summa + son(r.dona) * (r.tannarx || 0) }), { dona: 0, summa: 0 }))
+const narxOl = (q) => Number(q?.narx) > 0 ? Number(q.narx) : Number(q?.tannarx) || 0
+const jamiForma = computed(() => m.qatorlar.reduce((s, r) => ({ dona: s.dona + son(r.dona), summa: s.summa + son(r.dona) * r.narx }), { dona: 0, summa: 0 }))
 const qatorXato = (r) => { const d = son(r.dona); return d <= 0 ? 'Miqdorni kiriting' : d > maks(r.tovar_id) + 0.0005 ? `Ko'pi bilan ${miqdorMatn(maks(r.tovar_id), r)}` : '' }
 const muammo = computed(() => {
   if (!m.dan) return 'Kimdan ko\'chirilishini tanlang'
@@ -97,12 +100,22 @@ const muammo = computed(() => {
   return ''
 })
 
-async function qoldiqYukla() {
-  qoldiq.value = []
+let qoldiqNavbat = 0
+// tozala=false — faqat narx yangilanadi ("Kimga" o'zgardi): eski qoldiq ko'rinib turadi, qatorlar "0" deb qizarmaydi
+async function qoldiqYukla(tozala = true) {
+  const n = ++qoldiqNavbat
+  if (tozala) qoldiq.value = []
   if (!m.dan) return
-  m.qoldiqYuklanmoqda = true
-  try { qoldiq.value = await avtolavkaApi.agentQoldiq(m.dan) || [] } catch (e) { m.xato = xatoMatn(e) } finally { m.qoldiqYuklanmoqda = false }
+  if (tozala) m.qoldiqYuklanmoqda = true
+  try {
+    const d = await avtolavkaApi.agentQoldiq(m.dan, m.ga) || []
+    if (n !== qoldiqNavbat) return   // eskirgan javob (agent shu orada o'zgargan)
+    qoldiq.value = d
+    // Yangi hujjatda qatorlar narxi — tanlangan "Kimga" agentning sotuv narxi; tahrirda bor qator o'z narxini saqlaydi
+    if (!m.id) for (const r of m.qatorlar) { const q = qoldiqBy.value.get(r.tovar_id); if (q) r.narx = narxOl(q) }
+  } catch (e) { if (n === qoldiqNavbat) m.xato = xatoMatn(e) } finally { if (n === qoldiqNavbat) m.qoldiqYuklanmoqda = false }
 }
+function gaOzgardi() { if (m.dan) qoldiqYukla(false) }
 function yangiOch() {
   asl = new Map(); sorov.yangila()
   Object.assign(m, { ochiq: true, id: null, raqam: '', dan: f.agent_id || '', ga: '', gaNomi: '', danNomi: '', qatorlar: [], izoh: '', sabab: '', tahrirSababi: '', xato: '', qoshTovar: '' })
@@ -112,7 +125,7 @@ function danOzgardi() { m.qatorlar = []; m.xato = ''; if (String(m.ga) === Strin
 async function tahrirOch(d) {
   asl = new Map((d.qatorlar || []).map(q => [q.tovar_id, q.dona]))
   Object.assign(m, { ochiq: true, id: d.id, raqam: d.raqam, dan: d.dan_agent.id, ga: d.ga_agent.id, danNomi: d.dan_agent.nomi, gaNomi: d.ga_agent.nomi, izoh: d.izoh || '', sabab: d.sabab || '', tahrirSababi: '', xato: '', qoshTovar: '',
-    qatorlar: (d.qatorlar || []).map(q => ({ tovar_id: q.tovar_id, nomi: q.tovar_nomi, dona: miq(q.dona), tannarx: q.tannarx, xato: '' })) })
+    qatorlar: (d.qatorlar || []).map(q => ({ tovar_id: q.tovar_id, nomi: q.tovar_nomi, dona: miq(q.dona), narx: narxOl(q), xato: '' })) })
   t.ochiq = false
   await qoldiqYukla()
 }
@@ -120,9 +133,9 @@ function tovarQosh() {
   const q = qoldiqBy.value.get(Number(m.qoshTovar))
   m.qoshTovar = ''
   if (!q || m.qatorlar.some(r => r.tovar_id === q.tovar_id)) return
-  m.qatorlar.push({ tovar_id: q.tovar_id, nomi: q.nomi, dona: '', tannarx: q.tannarx, xato: '' })
+  m.qatorlar.push({ tovar_id: q.tovar_id, nomi: q.nomi, dona: '', narx: narxOl(q), xato: '' })
 }
-function hammasiniQosh() { for (const q of qoshiladigan.value) m.qatorlar.push({ tovar_id: q.tovar_id, nomi: q.nomi, dona: miq(q.dona), tannarx: q.tannarx, xato: '' }) }
+function hammasiniQosh() { for (const q of qoshiladigan.value) m.qatorlar.push({ tovar_id: q.tovar_id, nomi: q.nomi, dona: miq(q.dona), narx: narxOl(q), xato: '' }) }
 
 async function saqla() {
   if (band.value || muammo.value) return
@@ -196,7 +209,7 @@ onMounted(async () => {
 
     <div class="pl-card">
       <table class="pl-tbl">
-        <thead><tr><th>Raqam</th><th>Sana</th><th>Kimdan</th><th>Kimga</th><th class="r">Tovar</th><th class="r">Jami dona</th><th class="r">Summa (tannarx)</th><th>Izoh / sabab</th><th>Holat</th><th>Operator</th></tr></thead>
+        <thead><tr><th>Raqam</th><th>Sana</th><th>Kimdan</th><th>Kimga</th><th class="r">Tovar</th><th class="r">Jami dona</th><th class="r">Summa (sotuv narxi)</th><th>Izoh / sabab</th><th>Holat</th><th>Operator</th></tr></thead>
         <tbody>
           <tr v-for="r in rows" :key="r.id" class="bos" :class="{ 'ko-bekor': r.holat === 'bekor' }" @click="och(r.id)">
             <td><b>{{ r.raqam }}</b><small v-if="r.tahrirlangan" class="ko-tahrir">tahrirlangan</small></td>
@@ -236,8 +249,8 @@ onMounted(async () => {
           <Skelet v-if="t.yuklanmoqda && !t.d.qatorlar"/>
           <div v-else-if="t.d.qatorlar" class="pl-card">
             <table class="pl-tbl" :class="{ 'ko-bekor': t.d.holat === 'bekor' }">
-              <thead><tr><th>Tovar</th><th class="r">Dona</th><th class="r">Tannarx</th><th class="r">Summa</th></tr></thead>
-              <tbody><tr v-for="q in t.d.qatorlar" :key="q.id"><td>{{ q.tovar_nomi }}</td><td class="r m">{{ miqdorMatn(q.dona, q) }}</td><td class="r">{{ fmt(q.tannarx) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
+              <thead><tr><th>Tovar</th><th class="r">Dona</th><th class="r">Narx</th><th class="r">Summa</th></tr></thead>
+              <tbody><tr v-for="q in t.d.qatorlar" :key="q.id"><td>{{ q.tovar_nomi }}</td><td class="r m">{{ miqdorMatn(q.dona, q) }}</td><td class="r">{{ fmt(narxOl(q)) }}</td><td class="r m">{{ fmt(q.summa) }}</td></tr></tbody>
               <tfoot><tr><td>Jami: {{ t.d.tovar_soni }} xil</td><td class="r m">{{ miq(t.d.jami_dona) }}</td><td></td><td class="r m">{{ fmt(t.d.jami_summa) }}</td></tr></tfoot>
             </table>
           </div>
@@ -273,7 +286,7 @@ onMounted(async () => {
             </label>
             <label class="pl-f"><span>Kimga <i>*</i></span>
               <input v-if="m.id" :value="m.gaNomi" disabled/>
-              <Tanlov ikon="agent" v-else v-model="m.ga" :disabled="!m.dan"><option value="">Agentni tanlang</option><option v-for="a in gaTanlov" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
+              <Tanlov ikon="agent" v-else v-model="m.ga" :disabled="!m.dan" @change="gaOzgardi"><option value="">Agentni tanlang</option><option v-for="a in gaTanlov" :key="a.id" :value="a.id">{{ a.fullname }}</option></Tanlov>
             </label>
           </div>
 
@@ -291,7 +304,7 @@ onMounted(async () => {
                       <small v-if="m.id && asl.get(r.tovar_id)">shundan {{ miq(asl.get(r.tovar_id)) }} shu hujjatda</small>
                     </td>
                     <td class="r"><input v-model="r.dona" class="ko-in" :class="{ 'fx-bad': r.dona !== '' && qatorXato(r) }" inputmode="decimal" placeholder="0" :aria-label="`${r.nomi} miqdori`"/><small v-if="r.dona !== '' && qatorXato(r)" class="pl-neg">{{ qatorXato(r) }}</small></td>
-                    <td class="r m">{{ fmt(son(r.dona) * (r.tannarx || 0)) }}</td>
+                    <td class="r m">{{ fmt(son(r.dona) * r.narx) }}<small class="pl-mut">× {{ fmt(r.narx) }}</small></td>
                     <td class="r"><button type="button" class="pl-btn sm pl-btn--x" title="Qatorni olib tashlash" @click="m.qatorlar.splice(i, 1)">×</button></td>
                   </tr>
                 </tbody>
