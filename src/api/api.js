@@ -279,6 +279,7 @@ export const tahlilApi = {
   xodim:          (p) => tq('xodim', p),
   reyting:        (p) => tq('reyting', p),   // mijozlar reytingi (bosh sahifa bloki va hisobot)
   agentQarz:      (p) => tq('agent-qarz', p), // agentlar hisob-kitobi: do'kon qarzi, astatka, qo'lidagi naqd
+  agentTashrif:   (p) => tq('agent-tashrif', p), // agent har kuni nechta do'konga bordi, savdo bo'ldimi; tafsil=1 — bir kunlik do'konlar
   agentMasofa:    (p) => tq('agent-masofa', p), // agent kuniga qancha km yurgani (GPS); dan=gacha + agent_id + iz=1 — o'sha kungi yo'l
 }
 

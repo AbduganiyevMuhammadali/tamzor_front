@@ -251,12 +251,14 @@ function tugma(e: KeyboardEvent) {
   else if (e.key === 'Escape') { notifOpen.value = false; userOpen.value = false; ishOpen.value = false; mobil.value = false }
 }
 
-/* ── Server bildirishnomalari: avtolavka so'rovlari, yuk qabuli, kun yopilishi, reys yakuni (har 15 s) ── */
+/* ── Server bildirishnomalari: avtolavka so'rovlari, yuk qabuli, kun yopilishi, reys yakuni, agent to'xtashi / GPS yo'q (har 15 s) ── */
 const NOTIF_IKON: Record<string, string> = {
   yuklash_sorov: '<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   yuk_qabul: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>',
   kun_yopildi: '<path d="M4 22V4a1 1 0 0 1 1-1h11l-1.5 4L16 11H5"/>',
   reys_yakunlandi: '<path d="M2 6h11v10H2z"/><path d="M13 9h4.2l3.8 4.2V16h-8"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+  agent_toxtadi: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  gps_yoq: '<path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><path d="M4 4l16 16"/>',
   zakaz: '<path d="M6 2.5h12v19l-3-2-3 2-3-2-3 2z"/><path d="M9 7.5h6M9 11.5h6M9 15.5h3.5"/>',
 }
 const notifIkon = (tur: string) => NOTIF_IKON[tur] || NOTIF_IKON.zakaz

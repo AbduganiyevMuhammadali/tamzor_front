@@ -1,8 +1,11 @@
 <script setup lang="ts">
 /* AGENTLAR YURGAN MASOFA — har agent har kuni necha km yurgani (agent ilovasi yuborgan GPS nuqtalaridan).
-   Har kun alohida hisoblanadi: bir kunning yo'li keyingisiga qo'shilmaydi. Katak bosilsa — o'sha kungi yo'l xaritada.
+   Har kun alohida hisoblanadi: bir kunning yo'li keyingisiga qo'shilmaydi. Katak bosilsa — o'sha kungi yo'l xaritada,
+   yo'lda borgan do'konlari (natija rangi bilan) va 1 soatdan uzun to'xtashlari bilan.
+   ?agent=ID&kun=YYYY-MM-DD — sahifa ochilganda o'sha kunning xaritasi ochiladi (bildirishnomadan keladi).
    Manba va qoidalar — GET /tahlil/agent-masofa (beckend/src/utils/agentMasofa.utils.js). */
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
 // @ts-ignore
 import { tahlilApi, agentApi } from '@/api/api'
 import { fonQatlam } from '@/utils/xarita'
@@ -44,8 +47,16 @@ async function yukla() {
   } catch (e: any) { if (n === navbat && e?.message !== 'session_expired') xato.value = e?.message || "Yuklab bo'lmadi" }
   finally { if (n === navbat) yuklanmoqda.value = false }
 }
-onMounted(() => {
-  yukla()
+const route = useRoute()
+onMounted(async () => {
+  // Bildirishnomadan: ?agent=..&kun=.. — o'sha kunni ko'rsatib, xaritani ochamiz
+  const qa = Number(route.query.agent) || 0, qk = String(route.query.kun || '')
+  if (qa && /^\d{4}-\d{2}-\d{2}$/.test(qk)) {
+    dan.value = qk; gacha.value = qk; agent.value = qa
+    await yukla()
+    const r = d.value?.agentlar?.find((x: any) => x.id === qa)
+    if (r) kunOch(r, qk, true)
+  } else yukla()
   agentApi.spravochnik().then((s: any) => { agentRoyxat.value = (s?.agentlar || []).filter((a: any) => !a.diller); viloyatlar.value = s?.territoriyalar || [] }).catch(() => {})
 })
 function davr(x: typeof DAVRLAR[number]) { dan.value = x.dan; gacha.value = x.gacha; yukla() }
@@ -58,31 +69,52 @@ const qoida = computed(() => d.value?.qoida || { langar_m: 30, max_tezlik_kmh: 1
 const izoh = (h: any) => `${vaqt(h.boshlanish)}–${vaqt(h.tugash)} · ${h.nuqtalar} ta GPS nuqta${h.uzilish_km ? ` · shundan ${fmtKm(h.uzilish_km)} km ilova yopiq turgan paytda (to'g'ri chiziq bilan)` : ''}${h.begona ? ` · ${h.begona} ta nuqta boshqa telefondan — hisoblanmadi` : ''} · bosing — xaritada`
 
 /* ── Bir kunlik yo'l: oyna + xarita ── */
-const kun = ref<{ r: any; k: string; h: any; iz: any[]; yuk: boolean; xato: string } | null>(null)
+const kun = ref<{ r: any; k: string; h: any; iz: any[]; dokonlar: any[]; toxtashlar: any[]; yuk: boolean; xato: string } | null>(null)
 const mapEl = ref<HTMLElement | null>(null)
 let xarita: any = null, kunNavbat = 0
-async function kunOch(r: any, k: string) {
-  const h = r.kunlar[k]; if (!h) return
+async function kunOch(r: any, k: string, majburiy = false) {
+  const h = r.kunlar[k] || (majburiy ? { km: 0, uzilish_km: 0, nuqtalar: 0, boshlanish: null, tugash: null } : null); if (!h) return
   const n = ++kunNavbat
-  kun.value = { r, k, h, iz: [], yuk: true, xato: '' }
+  kun.value = { r, k, h, iz: [], dokonlar: [], toxtashlar: [], yuk: true, xato: '' }
   try {
     const j = await tahlilApi.agentMasofa({ dan: k, gacha: k, agent_id: r.id, iz: 1 })
     if (n !== kunNavbat || !kun.value) return
     kun.value.iz = j.iz || []
+    kun.value.dokonlar = j.dokonlar || []
+    kun.value.toxtashlar = j.toxtashlar || []
   } catch (e: any) { if (n === kunNavbat && kun.value) kun.value.xato = e?.message || "Yo'lni yuklab bo'lmadi" }
   finally { if (n === kunNavbat && kun.value) kun.value.yuk = false }
-  if (n === kunNavbat && kun.value?.iz.length) { await nextTick(); chiz() }
+  if (n === kunNavbat && (kun.value?.iz.length || kun.value?.dokonlar.some((x: any) => x.lat))) { await nextTick(); chiz() }
 }
 function kunYop() { kunNavbat++; kun.value = null; if (xarita) { xarita.remove(); xarita = null } }
 async function chiz() {
   const iz = kun.value?.iz || []
-  if (!mapEl.value || !iz.length) return
+  const dokonlar = (kun.value?.dokonlar || []).filter((x: any) => x.lat != null && x.lng != null)
+  const toxtashlar = kun.value?.toxtashlar || []
+  if (!mapEl.value || (!iz.length && !dokonlar.length)) return
   const L = (await import('leaflet')).default
   // @ts-ignore
   await import('leaflet/dist/leaflet.css')
   if (xarita) { xarita.remove(); xarita = null }
   if (!mapEl.value) return
   xarita = L.map(mapEl.value, { layers: [fonQatlam(L)] })
+  const chegara: [number, number][] = [...iz.map((p: any) => [p[0], p[1]] as [number, number]), ...dokonlar.map((x: any) => [x.lat, x.lng] as [number, number])]
+  if (iz.length) yolQatlam(L, iz)
+  // To'xtashlar — to'q sariq (bir joyda turgan) va kulrang (GPS kelmagan) halqa
+  for (const t of toxtashlar) {
+    const gps = t.tur === 'gps_yoq'
+    L.circleMarker([t.lat, t.lng], { radius: 13, color: gps ? '#64748b' : '#ea580c', weight: 3, dashArray: gps ? '4 4' : undefined, fillColor: gps ? '#94a3b8' : '#fb923c', fillOpacity: .35 })
+      .addTo(xarita).bindTooltip(toxtashMatn(t))
+  }
+  // Borgan do'konlari — natija rangida, tartib raqami bilan
+  dokonlar.forEach((x: any) => {
+    const i = kun.value!.dokonlar.indexOf(x) + 1
+    const ikon = L.divIcon({ className: 'am-dk-w', html: `<span class="am-dk am-dk--${x.natija}">${i}</span>`, iconSize: [24, 24], iconAnchor: [12, 12] })
+    L.marker([x.lat, x.lng], { icon: ikon, zIndexOffset: 500 }).addTo(xarita).bindTooltip(dokonMatn(x, i))
+  })
+  xarita.fitBounds(chegara, { padding: [24, 24], maxZoom: 16 })
+}
+function yolQatlam(L: any, iz: any[]) {
   const uzilish = qoida.value.uzilish_daq * 60000
   // Yo'l — uzluksiz bo'laklar; ilova yopiq turgan oraliq (uzilish) — punktir to'g'ri chiziq
   let bolak: [number, number][] = [[iz[0][0], iz[0][1]]]
@@ -98,8 +130,26 @@ async function chiz() {
   const oxir = iz[iz.length - 1]
   L.circleMarker([iz[0][0], iz[0][1]], { radius: 8, color: '#fff', weight: 3, fillColor: '#10b981', fillOpacity: 1 }).addTo(xarita).bindTooltip(`Boshlanish · ${vaqt(iz[0][2])}`)
   L.circleMarker([oxir[0], oxir[1]], { radius: 8, color: '#fff', weight: 3, fillColor: '#ef4444', fillOpacity: 1 }).addTo(xarita).bindTooltip(`Oxirgi nuqta · ${vaqt(oxir[2])}`)
-  xarita.fitBounds(iz.map((p: any) => [p[0], p[1]]), { padding: [24, 24], maxZoom: 16 })
 }
+const NATIJA: Record<string, string> = { savdo: 'Savdo bo\'ldi', sotmaslik: 'Sotilmadi', natijasiz: 'Natijasiz (savdo ham, sabab ham yo\'q)' }
+const somFmt = (v: number) => new Intl.NumberFormat('ru-RU').format(Math.round(v || 0))
+const daqFmt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} soat${m % 60 ? ` ${m % 60} daq` : ''}` : `${m} daq`)
+const esc = (s: string) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+function dokonMatn(x: any, i: number) {
+  const dav = x.davomiylik_sek ? ` · ${daqFmt(Math.max(1, Math.round(x.davomiylik_sek / 60)))}` : ''
+  const nat = x.natija === 'savdo' ? `Savdo: ${somFmt(x.summa)} so'm` : x.natija === 'sotmaslik' ? `Sotilmadi${x.sabab ? ': ' + esc(x.sabab) : ''}` : NATIJA.natijasiz
+  return `<b>${i}. ${esc(x.mijoz_nomi)}</b><br>${vaqt(x.vaqt)}${dav}<br>${nat}`
+}
+function toxtashMatn(t: any) {
+  const sar = t.tur === 'gps_yoq' ? 'GPS kelmagan' : 'Bir joyda turgan'
+  const joy = t.yaqin_dokon ? `${esc(t.yaqin_dokon.nomi)} yonida (${t.yaqin_dokon.m} m)` : "do'kon yaqinida emas"
+  return `<b>${sar}: ${daqFmt(t.daqiqa)}</b><br>${vaqt(t.boshlanish)}–${t.davom_etmoqda ? 'hozir' : vaqt(t.tugash)}<br>${joy}`
+}
+const kunSanoq = computed(() => {
+  const r = { savdo: 0, sotmaslik: 0, natijasiz: 0, summa: 0 } as Record<string, number>
+  for (const x of kun.value?.dokonlar || []) { r[x.natija]++; r.summa += x.summa || 0 }
+  return r
+})
 onUnmounted(() => { if (xarita) { xarita.remove(); xarita = null } })
 
 function excel() {
@@ -198,8 +248,48 @@ function excel() {
           <p v-if="kun.h.begona" class="ogoh-tasma">{{ kun.h.begona }} ta nuqta agent ish hududidan {{ qoida.begona_km }} km dan uzoqda — uning logini boshqa telefonda ham ochilgan ko'rinadi. Ular km ga qo'shilmadi.</p>
           <p v-if="kun.xato" class="pl-err">{{ kun.xato }}</p>
           <Skelet v-if="kun.yuk" tur="karta" :qator="1"/>
-          <div v-show="!kun.yuk && kun.iz.length" ref="mapEl" class="am-map"/>
-          <div v-if="kun.iz.length" class="am-leg"><span><i class="yol"/>Yurgan yo'li</span><span><i class="pkt"/>Ilova yopiq bo'lgan oraliq</span><span><i class="a"/>Boshlanish</span><span><i class="b"/>Oxirgi nuqta</span></div>
+          <p v-if="!kun.yuk && !kun.xato && !kun.iz.length && !kun.dokonlar.length" class="pl-mut">Bu kunda GPS yo'li ham, tashrif ham yo'q.</p>
+          <div v-show="!kun.yuk && (kun.iz.length || kun.dokonlar.length)" ref="mapEl" class="am-map"/>
+          <div v-if="kun.iz.length || kun.dokonlar.length" class="am-leg">
+            <span v-if="kun.iz.length"><i class="yol"/>Yurgan yo'li</span><span v-if="kun.iz.length"><i class="pkt"/>Ilova yopiq bo'lgan oraliq</span>
+            <span v-if="kun.iz.length"><i class="a"/>Boshlanish</span><span v-if="kun.iz.length"><i class="b"/>Oxirgi nuqta</span>
+            <span><b class="am-dk am-dk--savdo">1</b>Savdo bo'ldi</span><span><b class="am-dk am-dk--sotmaslik">2</b>Sotilmadi</span><span><b class="am-dk am-dk--natijasiz">3</b>Natijasiz</span>
+            <span><i class="tx"/>1 soatdan ko'p turgan</span><span><i class="tx gps"/>1 soatdan ko'p GPS yo'q</span>
+          </div>
+
+          <template v-if="!kun.yuk && kun.dokonlar.length">
+            <div class="am-kn-sar">
+              <b>{{ kun.dokonlar.length }} ta do'konga bordi</b>
+              <span class="am-tg am-tg--savdo">savdo {{ kunSanoq.savdo }}</span>
+              <span class="am-tg am-tg--sotmaslik">sotilmadi {{ kunSanoq.sotmaslik }}</span>
+              <span class="am-tg am-tg--natijasiz">natijasiz {{ kunSanoq.natijasiz }}</span>
+              <span class="pl-mut">· {{ somFmt(kunSanoq.summa) }} so'm</span>
+            </div>
+            <table class="am-kt">
+              <thead><tr><th>#</th><th>Vaqt</th><th>Do'kon</th><th class="r">Turdi</th><th>Natija</th><th class="r">Summa</th></tr></thead>
+              <tbody>
+                <tr v-for="(x, i) in kun.dokonlar" :key="x.mijoz_id">
+                  <td class="pl-mut">{{ i + 1 }}</td>
+                  <td>{{ vaqt(x.vaqt) }}</td>
+                  <td>{{ x.mijoz_nomi }}<small v-if="!x.tashrif" class="pl-mut" title="Check-in qilinmagan: faqat sotuv yoki sabab yozilgan"> · check-in yo'q</small><small v-if="x.lat == null" class="pl-mut"> · joyi noma'lum</small></td>
+                  <td class="r">{{ x.davomiylik_sek ? daqFmt(Math.max(1, Math.round(x.davomiylik_sek / 60))) : '—' }}</td>
+                  <td><span class="am-tg" :class="'am-tg--' + x.natija">{{ x.natija === 'savdo' ? 'Savdo' : x.natija === 'sotmaslik' ? 'Sotilmadi' : 'Natijasiz' }}</span><small v-if="x.sabab" class="pl-mut"> {{ x.sabab }}</small></td>
+                  <td class="r">{{ x.summa ? somFmt(x.summa) : '' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </template>
+          <template v-if="!kun.yuk && kun.toxtashlar.length">
+            <div class="am-kn-sar"><b>1 soatdan ko'p to'xtashlar: {{ kun.toxtashlar.length }}</b></div>
+            <ul class="am-tx-l">
+              <li v-for="t in kun.toxtashlar" :key="t.kalit">
+                <i class="tx" :class="{ gps: t.tur === 'gps_yoq' }"/>
+                <b>{{ vaqt(t.boshlanish) }}–{{ t.davom_etmoqda ? 'hozir' : vaqt(t.tugash) }}</b> · {{ daqFmt(t.daqiqa) }} ·
+                {{ t.tur === 'gps_yoq' ? 'GPS kelmagan' : 'bir joyda turgan' }} ·
+                <span class="pl-mut">{{ t.yaqin_dokon ? `${t.yaqin_dokon.nomi} yonida (${t.yaqin_dokon.m} m)` : "do'kon yaqinida emas" }}</span>
+              </li>
+            </ul>
+          </template>
         </div>
       </div>
     </div>
@@ -229,5 +319,21 @@ function excel() {
 .am-leg span { display:inline-flex; align-items:center; gap:6px; }
 .am-leg i { display:inline-block; width:18px; height:4px; border-radius:2px; background:#8b5cf6; }
 .am-leg i.pkt { background:repeating-linear-gradient(90deg, #8b5cf6 0 5px, transparent 5px 9px); }
+.am-leg i.tx, .am-tx-l i.tx { width:12px; height:12px; border-radius:50%; background:rgba(251,146,60,.4); border:2.5px solid #ea580c; }
+.am-leg i.tx.gps, .am-tx-l i.tx.gps { background:rgba(148,163,184,.4); border:2.5px dashed #64748b; }
+.am-leg b.am-dk { width:18px; height:18px; font-size:10px; border-width:1.5px; }
+:deep(.am-dk-w) { background:none; border:0; }
+.am-dk, :deep(.am-dk) { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.35); color:#fff; font:700 11px/1 system-ui, sans-serif; }
+.am-dk--savdo, :deep(.am-dk--savdo) { background:#16a34a; }
+.am-dk--sotmaslik, :deep(.am-dk--sotmaslik) { background:#d97706; }
+.am-dk--natijasiz, :deep(.am-dk--natijasiz) { background:#64748b; }
+.am-kn-sar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; font-size:13.5px; }
+.am-tg { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; }
+.am-tg--savdo { background:#dcfce7; color:#15803d; } .am-tg--sotmaslik { background:#fef3c7; color:#b45309; } .am-tg--natijasiz { background:#f1f5f9; color:#475569; }
+.am-kt { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; font-variant-numeric:tabular-nums; }
+.am-kt th, .am-kt td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; } .am-kt .r { text-align:right; }
+.am-kt th { font-size:12px; color:var(--mut); font-weight:600; }
+.am-tx-l { list-style:none; margin:8px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:13px; }
+.am-tx-l li { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .am-leg i.a, .am-leg i.b { width:10px; height:10px; border-radius:50%; background:#10b981; } .am-leg i.b { background:#ef4444; }
 </style>
